@@ -12,7 +12,7 @@ Die Oberfläche ist als **Progressive Web App (PWA)** gebaut — sie kann über 
 
 | Seite | Pfad | Beschreibung |
 |---|---|---|
-| **Startseite** | `/` | Suche über alle Quellen, Browse-Kategorien (Neue Animes, Beliebte Animes, Neue Serien, Beliebte Serien, Neue Filme), Zufalls-Anime. Mit konfiguriertem TMDB-Key werden Poster, Bewertungen, FSK, Genres u. v. m. angereichert ([Integrationen](Integrationen-DE)) |
+| **Startseite** | `/` | Suche über alle Quellen, Browse-Kategorien (Neue Animes, Beliebte Animes, Neue Serien, Beliebte Serien, Neue Filme), Zufalls-Anime. Mit konfiguriertem TMDB-Key werden Poster, Bewertungen, FSK, Genres u. v. m. angereichert ([Integrationen](Integrationen-DE)). Reihenfolge, Sichtbarkeit und Bereichs-Layout der Quellen-Blöcke sind konfigurierbar ([Konfiguration → Quellen](Konfiguration-DE)) |
 | **Favoriten** | `/favourites` | Pro Benutzer gespeicherte Serien-Lesezeichen |
 | **Bibliothek** | `/library` | Heruntergeladene Dateien verwalten und abspielen ([Bibliothek](Bibliothek-DE)) |
 | **Queue** | Modal | Download-Warteschlange mit Live-Fortschritt ([Download-System](Download-System-DE)) |

@@ -12,7 +12,7 @@ The interface is built as a **Progressive Web App (PWA)** — it can be "install
 
 | Page | Path | Description |
 |---|---|---|
-| **Home** | `/` | Search across all sources, browse categories (new anime, popular anime, new series, popular series, new movies), random anime. With a TMDB key configured, cards are enriched with posters, ratings, age ratings, genres and more ([Integrations](Integrations)) |
+| **Home** | `/` | Search across all sources, browse categories (new anime, popular anime, new series, popular series, new movies), random anime. With a TMDB key configured, cards are enriched with posters, ratings, age ratings, genres and more ([Integrations](Integrations)). The order, visibility and per-section layout of the source blocks are configurable ([Configuration → Sources](Configuration)) |
 | **Favourites** | `/favourites` | Per-user series bookmarks |
 | **Library** | `/library` | Manage and play downloaded files ([Library](Library)) |
 | **Queue** | modal | Download queue with live progress ([Download System](Download-System)) |

@@ -37,6 +37,37 @@ Standard:
 
 Verfügbare Platzhalter: `{title}`, `{year}`, `{imdbid}`, `{season}`, `{episode}`. Das Schema ist Jellyfin-/Plex-kompatibel (Ordner pro Serie, `Season XX`-Unterordner, `SxxExx`-Dateinamen).
 
+## Quellen (Startseite & Suche)
+
+Die drei eingebauten Quellen — **AniWorld** (Anime), **S.TO** (Serien) und **FilmPalast** (Filme) — lassen sich auf der Settings-Seite sortieren und ein-/ausschalten. Alle Optionen werden **global** in der Datenbank gespeichert und sind **nur für Admins** verfügbar. Sie haben keine Umgebungsvariable (nur DB).
+
+### Reihenfolge & Bereiche (Einstellungen → Design)
+
+Unter *Einstellungen → Design → Reihenfolge der Quellen* legst du fest, in welcher Reihenfolge die Quellen auf der Startseite erscheinen — entweder per **Ziehen** der Zeilen oder über die **Hoch/Runter-Pfeile**. Für AniWorld und S.TO kannst du zusätzlich:
+
+- die Bereiche **Neu** und **Beliebt** unabhängig voneinander ein- oder ausschalten und
+- wählen, ob **Neu** oder **Beliebt** zuerst angezeigt wird.
+
+Sind beide Bereiche einer Quelle ausgeschaltet, wird ihr gesamter Block auf der Startseite ausgeblendet.
+
+### Quellen aktivieren / deaktivieren (Einstellungen → Quellen)
+
+Im Tab **Quellen** schaltest du jede Quelle einzeln an oder aus. Eine deaktivierte Quelle wird auf der Startseite nicht mehr geladen oder angezeigt. Die Option *„Deaktivierte Quellen auch aus den Suchergebnissen ausblenden"* entfernt deaktivierte Quellen zusätzlich aus der Suche.
+
+| Einstellung | DB-Key | Standard | Beschreibung |
+|---|---|---|---|
+| Reihenfolge der Quellen | `home_source_order` | `aniworld,sto,filmpalast` | Reihenfolge der Quellen-Blöcke auf der Startseite |
+| Bereichsreihenfolge (AniWorld) | `home_section_order_aniworld` | `new,popular` | Ob Neu oder Beliebt zuerst kommt |
+| Bereichsreihenfolge (S.TO) | `home_section_order_sto` | `new,popular` | Ob Neu oder Beliebt zuerst kommt |
+| Neu anzeigen (AniWorld) | `source_show_new_aniworld` | `1` | Bereich „Neue Animes" ein-/ausblenden |
+| Beliebt anzeigen (AniWorld) | `source_show_popular_aniworld` | `1` | Bereich „Beliebte Animes" ein-/ausblenden |
+| Neu anzeigen (S.TO) | `source_show_new_sto` | `1` | Bereich „Neue Serien" ein-/ausblenden |
+| Beliebt anzeigen (S.TO) | `source_show_popular_sto` | `1` | Bereich „Beliebte Serien" ein-/ausblenden |
+| AniWorld aktiv | `source_enabled_aniworld` | `1` | AniWorld auf der Startseite anzeigen/laden |
+| S.TO aktiv | `source_enabled_sto` | `1` | S.TO auf der Startseite anzeigen/laden |
+| FilmPalast aktiv | `source_enabled_filmpalast` | `1` | FilmPalast auf der Startseite anzeigen/laden |
+| Deaktivierte aus Suche ausblenden | `sources_hide_in_search` | `0` | Deaktivierte Quellen auch in Suchergebnissen überspringen |
+
 ## AutoSync-Einstellungen
 
 | Einstellung | DB-Key | Standard | Werte |
