@@ -19,7 +19,7 @@ mediaforge
 
 The UI opens at `http://localhost:8080` — on first start a setup token is printed to the terminal, which is used to create the admin account. Details: [Installation](Installation) → [Getting Started](Getting-Started).
 
-> **Coming from AniWorld Downloader?** Your existing data in `~/.aniworld` (settings, download history, users, watchlist, browser profile) is imported automatically on first start into the new `~/.mediaforge` directory — nothing gets lost.
+> **Coming from AniWorld Downloader?** Your existing data in `~/.aniworld` (settings, download history, users, watchlist, browser profile) is imported automatically on first start into the new `~/.mediaforge` directory — nothing gets lost. Details: [Migration from AniWorld](Migration).
 
 ---
 

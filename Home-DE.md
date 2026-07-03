@@ -19,7 +19,7 @@ mediaforge
 
 Danach öffnet sich `http://localhost:8080` — beim ersten Start wird ein Setup-Token im Terminal angezeigt, mit dem das Admin-Konto angelegt wird. Details: [Installation](Installation-DE) → [Erste Schritte](Erste-Schritte-DE).
 
-> **Kommst du von AniWorld Downloader?** Deine vorhandenen Daten in `~/.aniworld` (Einstellungen, Download-Verlauf, Benutzer, Watchlist, Browser-Profil) werden beim ersten Start automatisch in das neue Verzeichnis `~/.mediaforge` übernommen — es geht nichts verloren.
+> **Kommst du von AniWorld Downloader?** Deine vorhandenen Daten in `~/.aniworld` (Einstellungen, Download-Verlauf, Benutzer, Watchlist, Browser-Profil) werden beim ersten Start automatisch in das neue Verzeichnis `~/.mediaforge` übernommen — es geht nichts verloren. Details: [Umzug von AniWorld](Migration-DE).
 
 ---
 

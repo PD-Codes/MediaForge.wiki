@@ -7,6 +7,7 @@
 
 - [Installation](Installation)
 - [Getting Started](Getting-Started)
+- [Migration from AniWorld](Migration)
 - [Configuration](Configuration)
 - [Web UI](Web-UI)
 - [Download System](Download-System)
@@ -41,6 +42,7 @@
 
 - [Installation](Installation-DE)
 - [Erste Schritte](Erste-Schritte-DE)
+- [Umzug von AniWorld](Migration-DE)
 - [Konfiguration](Konfiguration-DE)
 - [Web-UI](Web-UI-DE)
 - [Download-System](Download-System-DE)
