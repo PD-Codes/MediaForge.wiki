@@ -2,7 +2,7 @@
 
 > 🌐 [English](Database) · **Deutsch**
 
-SQLite-Datenbank unter **`~/.aniworld/aniworld.db`** — WAL-Modus, 30 s Busy-Timeout, Verbindungen werden pro Flask-Request gecacht. Ein PID-Lock (`~/.aniworld/aniworld.pid`) warnt, wenn zwei Instanzen dieselbe DB verwenden.
+SQLite-Datenbank unter **`~/.mediaforge/mediaforge.db`** — WAL-Modus, 30 s Busy-Timeout, Verbindungen werden pro Flask-Request gecacht. Ein PID-Lock (`~/.mediaforge/mediaforge.pid`) warnt, wenn zwei Instanzen dieselbe DB verwenden.
 
 ## Tabellen
 
@@ -31,13 +31,13 @@ Schema-Migrationen laufen automatisch beim Start (`ALTER TABLE`-Nachrüstungen i
 
 ## Verschlüsselte Einstellungen
 
-Sensible Keys werden mit **Fernet** verschlüsselt gespeichert (Präfix `enc:`); der Schlüssel wird aus dem Flask-Secret (`~/.aniworld/.flask_secret`) abgeleitet. Betroffen sind u. a.:
+Sensible Keys werden mit **Fernet** verschlüsselt gespeichert (Präfix `enc:`); der Schlüssel wird aus dem Flask-Secret (`~/.mediaforge/.flask_secret`) abgeleitet. Betroffen sind u. a.:
 
 `external_api_key`, `seerr_api_key`, `oidc_client_secret`, `cineinfo_tmdb_api_key`, `mediaplayer_apikey`, `mediascan_jf_apikey`, `notif_telegram_bot_token`, `notif_pushover_app_token`, `notif_discord_webhook_url`, `notif_ntfy_auth_token`, `notif_ntfy_password`, `pushover_user_key`.
 
 Bestehende Klartext-Werte werden beim Start automatisch migriert.
 
-> **Backup-Hinweis:** `aniworld.db` **und** `.flask_secret` immer zusammen sichern — ohne das Secret sind die verschlüsselten Settings nicht wiederherstellbar.
+> **Backup-Hinweis:** `mediaforge.db` **und** `.flask_secret` immer zusammen sichern — ohne das Secret sind die verschlüsselten Settings nicht wiederherstellbar.
 
 ## Zugriffsmuster
 

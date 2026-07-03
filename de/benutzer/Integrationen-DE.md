@@ -83,7 +83,7 @@ Ein optionaler **Crunchyroll-Login** (Unterabschnitt von CineInfo) ergänzt zwei
 
 Mit **Verbindung testen** lassen sich die Zugangsdaten prüfen; bei einem Konto-Login werden das aktive Profil und die Premium-Verfügbarkeit angezeigt.
 
-> Die Integration nutzt einen gebündelten Single-File-Build der [crunchyroll-api](https://github.com/Domekologe/crunchyroll-api)-Bibliothek (`src/aniworld/vendor/crunchyroll_api.py`). Videostreams sind DRM-geschützt und werden **nicht** heruntergeladen — verwendet werden nur Metadaten, Verfügbarkeit und Termindaten.
+> Die Integration nutzt einen gebündelten Single-File-Build der [crunchyroll-api](https://github.com/Domekologe/crunchyroll-api)-Bibliothek (`src/mediaforge/vendor/crunchyroll_api.py`). Videostreams sind DRM-geschützt und werden **nicht** heruntergeladen — verwendet werden nur Metadaten, Verfügbarkeit und Termindaten.
 
 > **Datenschutz-/ToS-Hinweis:** Hierbei wird dein persönliches Crunchyroll-Konto angemeldet. Die Zugangsdaten verlassen deinen Server nicht. Starke automatisierte Nutzung kann den Nutzungsbedingungen von Crunchyroll unterliegen.
 

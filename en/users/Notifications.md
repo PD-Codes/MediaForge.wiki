@@ -23,7 +23,7 @@ The app can notify through six services. Global service configuration (tokens, w
 
 ### Web Push (browser)
 
-Push notifications straight to the browser (even with the tab closed, PWA-friendly). VAPID keys are generated automatically (`~/.aniworld/vapid_keys.json`) — no configuration needed, just click "Enable" in the UI and grant the browser permission. Subscriptions are per user; expired subscriptions are cleaned up automatically.
+Push notifications straight to the browser (even with the tab closed, PWA-friendly). VAPID keys are generated automatically (`~/.mediaforge/vapid_keys.json`) — no configuration needed, just click "Enable" in the UI and grant the browser permission. Subscriptions are per user; expired subscriptions are cleaned up automatically.
 
 ### Telegram
 

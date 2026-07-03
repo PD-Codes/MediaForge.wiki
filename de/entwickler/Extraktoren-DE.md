@@ -29,7 +29,7 @@ Beim App-Start probt `_get_working_providers()` (web/app.py) jeden Eintrag aus `
 
 ## Neuen Extraktor hinzufügen
 
-1. **Datei anlegen:** `src/aniworld/extractors/provider/<hoster>.py`
+1. **Datei anlegen:** `src/mediaforge/extractors/provider/<hoster>.py`
 2. **Funktion implementieren** (Namenskonvention beachten — `<hoster>` klein geschrieben):
 
 ```python
@@ -39,7 +39,7 @@ logger = logging.getLogger(__name__)
 try:
     from ...config import GLOBAL_SESSION, is_source_unavailable
 except ImportError:
-    from aniworld.config import GLOBAL_SESSION, is_source_unavailable
+    from mediaforge.config import GLOBAL_SESSION, is_source_unavailable
 
 
 def get_direct_link_from_<hoster>(embed_url: str) -> str:

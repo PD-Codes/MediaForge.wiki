@@ -5,7 +5,7 @@
 ## Project layout
 
 ```
-src/aniworld/
+src/mediaforge/
 ├── __main__.py / entry.py     # Entry point: always launches the WebUI
 ├── arguments.py               # CLI flags (-wP, -wH, -wN, -d)
 ├── config.py                  # Global config, HTTP session, language/URL patterns
@@ -38,7 +38,7 @@ src/aniworld/
 
 ## Startup flow
 
-1. `aniworld` → `entry.aniworld()`: terminal title, `ensure_patchright_chromium()` (downloads Chromium if needed), argument parsing.
+1. `mediaforge` → `entry.mediaforge()`: terminal title, `ensure_patchright_chromium()` (downloads Chromium if needed), argument parsing.
 2. `start_web_ui()` → `create_app()`:
    - Database initialisation (all tables, migrations)
    - Setup token generation if no admin exists
@@ -69,7 +69,7 @@ All workers are started idempotently via `_ensure_*` functions; in Flask debug m
 Three layers, merged by `create_app()` at startup:
 
 1. **DB (`app_settings`)** — the authoritative source, written by the UI (sensitive keys encrypted, see [Database](Database)).
-2. **`os.environ`** — populated from the DB at startup (`_sync_db_settings_to_env`); lets older code use `os.environ.get("ANIWORLD_*")` everywhere.
+2. **`os.environ`** — populated from the DB at startup (`_sync_db_settings_to_env`); lets older code use `os.environ.get("MEDIAFORGE_*")` everywhere.
 3. **Legacy `.env`** — only imported once (`_migrate_dotenv_to_db`, guarded by the `env_migrated` flag).
 
 ## HTTP layer

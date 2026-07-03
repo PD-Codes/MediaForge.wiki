@@ -35,16 +35,16 @@ pip --version       # oder: pip3 --version
 
 ```bash
 # Letztes stabiles Release
-pip install mrx-aniworld
+pip install mediaforge
 
 # Update auf die neueste Version
-pip install --upgrade mrx-aniworld
+pip install --upgrade mediaforge
 ```
 
 ## Entwicklungsversion (models-Branch)
 
 ```bash
-pip install --upgrade "mrx-aniworld @ git+https://github.com/TheMRX13/MRX-AniWorld-Downloader.git@models"
+pip install --upgrade "mediaforge @ git+https://github.com/PD-Codes/MediaForge.git@main"
 ```
 
 Dev-Installationen zeigen in der UI eine Version wie `2.5.3-dev+abc1234` (Basisversion + Commit-Hash). Der eingebaute Update-Checker vergleicht bei Dev-Installationen den Commit-Hash mit dem neuesten Commit des `models`-Branches, bei Release-Installationen die Versionsnummer mit dem neuesten GitHub-Release.
@@ -53,16 +53,16 @@ Dev-Installationen zeigen in der UI eine Version wie `2.5.3-dev+abc1234` (Basisv
 
 ```bash
 # Standard: WebUI auf http://localhost:8080, Browser öffnet automatisch
-aniworld
+mediaforge
 
 # Eigener Port
-aniworld -wP 9090
+mediaforge -wP 9090
 
 # Für LAN, Docker oder Reverse Proxy auf allen Interfaces lauschen
-aniworld -wH 0.0.0.0
+mediaforge -wH 0.0.0.0
 
 # Kombiniert
-aniworld -wH 0.0.0.0 -wP 9090
+mediaforge -wH 0.0.0.0 -wP 9090
 ```
 
 ### Alle Start-Parameter
@@ -84,13 +84,13 @@ Für Container-Deployment siehe die eigene Seite [Docker](Docker-DE).
 
 ## Datenverzeichnis
 
-Alle Konfigurationsdaten, die SQLite-Datenbank und Hilfsdateien liegen unter `~/.aniworld/`:
+Alle Konfigurationsdaten, die SQLite-Datenbank und Hilfsdateien liegen unter `~/.mediaforge/`:
 
 | Datei | Zweck |
 |---|---|
-| `aniworld.db` | SQLite-Datenbank (Settings, Queue, Benutzer, …) |
+| `mediaforge.db` | SQLite-Datenbank (Settings, Queue, Benutzer, …) |
 | `.flask_secret` | Geheimer Schlüssel für Sessions & Settings-Verschlüsselung |
-| `aniworld.pid` | Instanz-Lock (Warnung bei Doppelstart) |
+| `mediaforge.pid` | Instanz-Lock (Warnung bei Doppelstart) |
 | `vapid_keys.json` | Automatisch erzeugte Web-Push-Schlüssel |
 | `keyword_ids.json` | TMDB-Keyword-Export (nur bei aktivierter erweiterter Suche) |
 

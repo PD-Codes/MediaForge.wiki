@@ -23,7 +23,7 @@ Auf der Setup-Seite werden Benutzername, Passwort (min. 8 Zeichen) und UI-Sprach
 
 ![Screenshot: Setup-Seite](assets/erste-schritte-setup.png)
 
-> **Alternative für Docker/Automation:** Mit den Umgebungsvariablen `ANIWORLD_WEB_ADMIN_USER` und `ANIWORLD_WEB_ADMIN_PASS` wird das Admin-Konto beim ersten Start automatisch angelegt und die Setup-Seite übersprungen.
+> **Alternative für Docker/Automation:** Mit den Umgebungsvariablen `MEDIAFORGE_WEB_ADMIN_USER` und `MEDIAFORGE_WEB_ADMIN_PASS` wird das Admin-Konto beim ersten Start automatisch angelegt und die Setup-Seite übersprungen.
 
 ## 2. Grundeinstellungen prüfen
 

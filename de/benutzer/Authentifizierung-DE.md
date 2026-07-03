@@ -18,13 +18,13 @@ Benutzerverwaltung (anlegen, löschen, Rolle ändern) erfolgt durch Admins auf d
 ## Sessions & Schutzmechanismen
 
 - Sessions sind 24 h gültig (HTTPOnly, SameSite=Lax; Secure-Flag bei HTTPS).
-- **Login-Rate-Limit:** max. 10 Login-Versuche pro Minute (optional Redis-Backend via `ANIWORLD_REDIS_URL`).
+- **Login-Rate-Limit:** max. 10 Login-Versuche pro Minute (optional Redis-Backend via `MEDIAFORGE_REDIS_URL`).
 - **CSRF-Schutz** für Formulare; JSON-API-Routen verlangen `Content-Type: application/json`.
 - Security-Header (CSP, X-Frame-Options DENY, nosniff, Referrer-Policy; HSTS bei HTTPS).
 - Session-Fixation-Schutz: Session wird bei jedem Login neu erzeugt.
-- Der Flask-Secret-Key liegt in `~/.aniworld/.flask_secret` (Dateirechte 0600).
+- Der Flask-Secret-Key liegt in `~/.mediaforge/.flask_secret` (Dateirechte 0600).
 
-> **HTTPS:** Hinter einem TLS-Reverse-Proxy sollte `web_base_url` auf die `https://`-URL gesetzt oder `ANIWORLD_HTTPS=1` exportiert werden — sonst werden Session-Cookies nicht als „Secure“ markiert (die App loggt dann eine Warnung).
+> **HTTPS:** Hinter einem TLS-Reverse-Proxy sollte `web_base_url` auf die `https://`-URL gesetzt oder `MEDIAFORGE_HTTPS=1` exportiert werden — sonst werden Session-Cookies nicht als „Secure“ markiert (die App loggt dann eine Warnung).
 
 ## SSO / OIDC
 
@@ -32,14 +32,14 @@ Single Sign-On über jeden OpenID-Connect-Provider (Keycloak, Authentik, Autheli
 
 | Einstellung | DB-Key | Env-Variable |
 |---|---|---|
-| SSO aktivieren | `web_sso` | `ANIWORLD_WEB_SSO` |
-| Nur SSO (lokalen Login deaktivieren) | `web_force_sso` | `ANIWORLD_WEB_FORCE_SSO` |
-| Issuer-URL | `oidc_issuer_url` | `ANIWORLD_OIDC_ISSUER_URL` |
-| Client-ID | `oidc_client_id` | `ANIWORLD_OIDC_CLIENT_ID` |
-| Client-Secret | `oidc_client_secret` | `ANIWORLD_OIDC_CLIENT_SECRET` |
-| Anzeigename des Buttons | `oidc_display_name` | `ANIWORLD_OIDC_DISPLAY_NAME` |
-| Admin-Benutzername | `oidc_admin_user` | `ANIWORLD_OIDC_ADMIN_USER` |
-| Admin-Subject (`sub`-Claim) | `oidc_admin_subject` | `ANIWORLD_OIDC_ADMIN_SUBJECT` |
+| SSO aktivieren | `web_sso` | `MEDIAFORGE_WEB_SSO` |
+| Nur SSO (lokalen Login deaktivieren) | `web_force_sso` | `MEDIAFORGE_WEB_FORCE_SSO` |
+| Issuer-URL | `oidc_issuer_url` | `MEDIAFORGE_OIDC_ISSUER_URL` |
+| Client-ID | `oidc_client_id` | `MEDIAFORGE_OIDC_CLIENT_ID` |
+| Client-Secret | `oidc_client_secret` | `MEDIAFORGE_OIDC_CLIENT_SECRET` |
+| Anzeigename des Buttons | `oidc_display_name` | `MEDIAFORGE_OIDC_DISPLAY_NAME` |
+| Admin-Benutzername | `oidc_admin_user` | `MEDIAFORGE_OIDC_ADMIN_USER` |
+| Admin-Subject (`sub`-Claim) | `oidc_admin_subject` | `MEDIAFORGE_OIDC_ADMIN_SUBJECT` |
 
 Hinweise:
 

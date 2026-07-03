@@ -4,9 +4,9 @@
 
 All settings are managed **in the WebUI** and stored in the SQLite database (`app_settings` table). A `.env` file is **no longer required**.
 
-> **Migration:** If a legacy `~/.aniworld/.env` still exists, its values are imported into the database **once** on first start (existing DB values are never overwritten). Afterwards the file can be deleted directly from the UI under *Settings → Legacy .env*.
+> **Migration:** If a legacy `~/.mediaforge/.env` still exists, its values are imported into the database **once** on first start (existing DB values are never overwritten). Afterwards the file can be deleted directly from the UI under *Settings → Legacy .env*.
 
-On startup the app additionally exports all stored DB settings into the process environment (`ANIWORLD_*`), so both paths behave identically internally. Environment variables remain useful for **initial configuration via Docker** — values saved from the UI take precedence.
+On startup the app additionally exports all stored DB settings into the process environment (`MEDIAFORGE_*`), so both paths behave identically internally. Environment variables remain useful for **initial configuration via Docker** — values saved from the UI take precedence.
 
 ![Screenshot: settings page](assets/konfiguration-settings.png)
 ![Screenshot: settings page](assets/konfiguration-settings2.png)
@@ -15,17 +15,17 @@ On startup the app additionally exports all stored DB settings into the process 
 
 | Setting | DB key | Env variable | Default | Description |
 |---|---|---|---|---|
-| Download path | `download_path` | `ANIWORLD_DOWNLOAD_PATH` | `~/Downloads` | Base folder for all downloads |
-| Language separation | `lang_separation` | `ANIWORLD_LANG_SEPARATION` | `0` | One subfolder per language (`german-dub`, `english-sub`, …) |
-| Disable English Sub | `disable_english_sub` | `ANIWORLD_DISABLE_ENGLISH_SUB` | `0` | Hides English Sub (relevant for "All Languages" sync) |
+| Download path | `download_path` | `MEDIAFORGE_DOWNLOAD_PATH` | `~/Downloads` | Base folder for all downloads |
+| Language separation | `lang_separation` | `MEDIAFORGE_LANG_SEPARATION` | `0` | One subfolder per language (`german-dub`, `english-sub`, …) |
+| Disable English Sub | `disable_english_sub` | `MEDIAFORGE_DISABLE_ENGLISH_SUB` | `0` | Hides English Sub (relevant for "All Languages" sync) |
 | FilmPalast subfolder | `filmpalast_movie_subfolder` | `FILMPALAST_MOVIE_SUBFOLDER` | `0` | Put movies into their own subfolder |
-| Default language | `download_language` | `ANIWORLD_LANGUAGE` | `German Dub` | Preselection for downloads |
-| Default provider | `download_provider` | `ANIWORLD_PROVIDER` | `VOE` | Preselection for downloads |
-| Naming template | `naming_template` | `ANIWORLD_NAMING_TEMPLATE` | see below | File naming scheme |
-| Web base URL | `web_base_url` | `ANIWORLD_WEB_BASE_URL` | empty | Public URL behind a reverse proxy (enables secure cookies for `https://`) |
-| Media statistics | `media_stats_enabled` | `ANIWORLD_MEDIA_STATS_ENABLED` | `0` | Adds a **Media** category to the statistics page (movie/series/episode counts from the library) |
-| Debug mode | `debug_mode` | `ANIWORLD_DEBUG_MODE` | `0` | Verbose logging — takes effect **live, no restart** (on and off). When the app is started with `--debug` the toggle is locked on and greyed out (with a note). |
-| Web Console | `web_console` | `ANIWORLD_WEB_CONSOLE` | `0` | Shows a read-only, SSH-style console of the live application/FFmpeg output directly in the settings page (admin only) |
+| Default language | `download_language` | `MEDIAFORGE_LANGUAGE` | `German Dub` | Preselection for downloads |
+| Default provider | `download_provider` | `MEDIAFORGE_PROVIDER` | `VOE` | Preselection for downloads |
+| Naming template | `naming_template` | `MEDIAFORGE_NAMING_TEMPLATE` | see below | File naming scheme |
+| Web base URL | `web_base_url` | `MEDIAFORGE_WEB_BASE_URL` | empty | Public URL behind a reverse proxy (enables secure cookies for `https://`) |
+| Media statistics | `media_stats_enabled` | `MEDIAFORGE_MEDIA_STATS_ENABLED` | `0` | Adds a **Media** category to the statistics page (movie/series/episode counts from the library) |
+| Debug mode | `debug_mode` | `MEDIAFORGE_DEBUG_MODE` | `0` | Verbose logging — takes effect **live, no restart** (on and off). When the app is started with `--debug` the toggle is locked on and greyed out (with a note). |
+| Web Console | `web_console` | `MEDIAFORGE_WEB_CONSOLE` | `0` | Shows a read-only, SSH-style console of the live application/FFmpeg output directly in the settings page (admin only) |
 
 ### Naming template
 
@@ -89,10 +89,10 @@ Configure a [Syncplay](https://syncplay.pl) server for the **Watch Together** fe
 
 | Setting | DB key | Env variable | Default | Description |
 |---|---|---|---|---|
-| Server address | `syncplay_server` | `ANIWORLD_SYNCPLAY_SERVER` | empty | Hostname of the Syncplay server (feature is hidden when empty) |
-| Port | `syncplay_port` | `ANIWORLD_SYNCPLAY_PORT` | `8999` | Syncplay server port |
-| Use TLS | `syncplay_tls` | `ANIWORLD_SYNCPLAY_TLS` | `0` | Connect over TLS |
-| Server password | `syncplay_password` | `ANIWORLD_SYNCPLAY_PASSWORD` | empty | Optional server password |
+| Server address | `syncplay_server` | `MEDIAFORGE_SYNCPLAY_SERVER` | empty | Hostname of the Syncplay server (feature is hidden when empty) |
+| Port | `syncplay_port` | `MEDIAFORGE_SYNCPLAY_PORT` | `8999` | Syncplay server port |
+| Use TLS | `syncplay_tls` | `MEDIAFORGE_SYNCPLAY_TLS` | `0` | Connect over TLS |
+| Server password | `syncplay_password` | `MEDIAFORGE_SYNCPLAY_PASSWORD` | empty | Optional server password |
 
 ## Automatic updates (self-update)
 
@@ -114,8 +114,8 @@ When enabled, an available update is installed automatically at the selected tim
 
 | Setting | DB key / env | Default | Description |
 |---|---|---|---|
-| Hard timeout | `watchdog_hang_timeout` / `ANIWORLD_HANG_TIMEOUT` | `1800` s | Maximum total duration of one episode download |
-| Stall timeout | `watchdog_stall_timeout` / `ANIWORLD_STALL_TIMEOUT` | `3600` s | Abort when no progress for this long |
+| Hard timeout | `watchdog_hang_timeout` / `MEDIAFORGE_HANG_TIMEOUT` | `1800` s | Maximum total duration of one episode download |
+| Stall timeout | `watchdog_stall_timeout` / `MEDIAFORGE_STALL_TIMEOUT` | `3600` s | Abort when no progress for this long |
 
 ## Environment-variable-only options
 
@@ -123,10 +123,10 @@ Some options exist only as environment variables (mostly relevant for Docker):
 
 | Variable | Description |
 |---|---|
-| `ANIWORLD_WEB_ADMIN_USER` / `ANIWORLD_WEB_ADMIN_PASS` | Auto-create the admin account on first start |
-| `ANIWORLD_HTTPS` | `1` = force secure cookies (behind a TLS proxy) |
-| `ANIWORLD_REDIS_URL` | Redis storage for the login rate limit (in-memory otherwise) |
-| `ANIWORLD_VAPID_PRIVATE_KEY` / `ANIWORLD_VAPID_PUBLIC_KEY` / `ANIWORLD_VAPID_CLAIMS_EMAIL` | Custom Web Push keys (auto-generated otherwise) |
-| `ANIWORLD_INSTALL_FOLDER` | Location for auto-downloaded binaries (default `~/.aniworld`) |
+| `MEDIAFORGE_WEB_ADMIN_USER` / `MEDIAFORGE_WEB_ADMIN_PASS` | Auto-create the admin account on first start |
+| `MEDIAFORGE_HTTPS` | `1` = force secure cookies (behind a TLS proxy) |
+| `MEDIAFORGE_REDIS_URL` | Redis storage for the login rate limit (in-memory otherwise) |
+| `MEDIAFORGE_VAPID_PRIVATE_KEY` / `MEDIAFORGE_VAPID_PUBLIC_KEY` / `MEDIAFORGE_VAPID_CLAIMS_EMAIL` | Custom Web Push keys (auto-generated otherwise) |
+| `MEDIAFORGE_INSTALL_FOLDER` | Location for auto-downloaded binaries (default `~/.mediaforge`) |
 
 Other settings areas have dedicated pages: [Authentication](Authentication) (SSO/OIDC), [Notifications](Notifications), [Integrations](Integrations) (Jellyfin/Plex/Seerr/MediaScan/CineInfo), [Encoding](Encoding) and [Anime4K Upscaling](Anime4K-Upscaling).

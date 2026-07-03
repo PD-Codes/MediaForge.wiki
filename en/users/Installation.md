@@ -35,16 +35,16 @@ pip --version       # or: pip3 --version
 
 ```bash
 # Latest stable release
-pip install mrx-aniworld
+pip install mediaforge
 
 # Update to the latest version
-pip install --upgrade mrx-aniworld
+pip install --upgrade mediaforge
 ```
 
 ## Development version (models branch)
 
 ```bash
-pip install --upgrade "mrx-aniworld @ git+https://github.com/TheMRX13/MRX-AniWorld-Downloader.git@models"
+pip install --upgrade "mediaforge @ git+https://github.com/PD-Codes/MediaForge.git@main"
 ```
 
 Dev installs show a version like `2.5.3-dev+abc1234` in the UI (base version + commit hash). The built-in update checker compares the commit hash against the latest commit on the `models` branch for dev installs, and the version number against the latest GitHub release for release installs.
@@ -53,16 +53,16 @@ Dev installs show a version like `2.5.3-dev+abc1234` in the UI (base version + c
 
 ```bash
 # Default: WebUI on http://localhost:8080, browser opens automatically
-aniworld
+mediaforge
 
 # Custom port
-aniworld -wP 9090
+mediaforge -wP 9090
 
 # Listen on all interfaces (LAN, Docker, reverse proxy)
-aniworld -wH 0.0.0.0
+mediaforge -wH 0.0.0.0
 
 # Combined
-aniworld -wH 0.0.0.0 -wP 9090
+mediaforge -wH 0.0.0.0 -wP 9090
 ```
 
 ### All launch flags
@@ -84,13 +84,13 @@ For container deployment see the dedicated [Docker](Docker) page.
 
 ## Data directory
 
-All configuration data, the SQLite database and helper files live under `~/.aniworld/`:
+All configuration data, the SQLite database and helper files live under `~/.mediaforge/`:
 
 | File | Purpose |
 |---|---|
-| `aniworld.db` | SQLite database (settings, queue, users, …) |
+| `mediaforge.db` | SQLite database (settings, queue, users, …) |
 | `.flask_secret` | Secret key for sessions & settings encryption |
-| `aniworld.pid` | Instance lock (warns on double start) |
+| `mediaforge.pid` | Instance lock (warns on double start) |
 | `vapid_keys.json` | Auto-generated Web Push keys |
 | `keyword_ids.json` | TMDB keyword export (only with advanced search enabled) |
 

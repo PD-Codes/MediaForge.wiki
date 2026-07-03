@@ -5,7 +5,7 @@
 ## Projektstruktur
 
 ```
-src/aniworld/
+src/mediaforge/
 ├── __main__.py / entry.py     # Einstieg: startet immer die WebUI
 ├── arguments.py               # CLI-Flags (-wP, -wH, -wN, -d)
 ├── config.py                  # Globale Konfiguration, HTTP-Session, Sprach-/URL-Patterns
@@ -38,7 +38,7 @@ src/aniworld/
 
 ## Startablauf
 
-1. `aniworld` → `entry.aniworld()`: Terminal-Titel, `ensure_patchright_chromium()` (lädt Chromium bei Bedarf), Argumente parsen.
+1. `mediaforge` → `entry.mediaforge()`: Terminal-Titel, `ensure_patchright_chromium()` (lädt Chromium bei Bedarf), Argumente parsen.
 2. `start_web_ui()` → `create_app()`:
    - Datenbank-Initialisierung (alle Tabellen, Migrationen)
    - Setup-Token-Generierung, falls kein Admin existiert
@@ -69,7 +69,7 @@ Alle Worker sind über `_ensure_*`-Funktionen idempotent gestartet; im Flask-Deb
 Drei Schichten, die `create_app()` beim Start zusammenführt:
 
 1. **DB (`app_settings`)** — führende Quelle, von der UI geschrieben (sensible Keys verschlüsselt, siehe [Datenbank](Datenbank-DE)).
-2. **`os.environ`** — beim Start aus der DB befüllt (`_sync_db_settings_to_env`); ermöglicht, dass alter Code überall `os.environ.get("ANIWORLD_*")` nutzt.
+2. **`os.environ`** — beim Start aus der DB befüllt (`_sync_db_settings_to_env`); ermöglicht, dass alter Code überall `os.environ.get("MEDIAFORGE_*")` nutzt.
 3. **Legacy `.env`** — wird nur noch einmalig importiert (`_migrate_dotenv_to_db`, bewacht durch `env_migrated`-Flag).
 
 ## HTTP-Schicht

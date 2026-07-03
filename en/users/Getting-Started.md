@@ -23,7 +23,7 @@ On the setup page you choose username, password (min. 8 characters) and UI langu
 
 ![Screenshot: setup page](assets/erste-schritte-setup.png)
 
-> **Alternative for Docker/automation:** With the environment variables `ANIWORLD_WEB_ADMIN_USER` and `ANIWORLD_WEB_ADMIN_PASS` the admin account is created automatically on first start and the setup page is skipped.
+> **Alternative for Docker/automation:** With the environment variables `MEDIAFORGE_WEB_ADMIN_USER` and `MEDIAFORGE_WEB_ADMIN_PASS` the admin account is created automatically on first start and the setup page is skipped.
 
 ## 2. Check the basic settings
 

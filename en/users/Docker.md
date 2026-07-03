@@ -2,20 +2,20 @@
 
 > 🌐 **English** · [Deutsch](Docker-DE)
 
-Official image: **`ghcr.io/themrx13/mrx-aniworld-downloader:latest`** (Debian-based, includes FFmpeg, mpv, Xvfb and Patchright Chromium for captchas).
+Official image: **`ghcr.io/pd-codes/mediaforge:latest`** (Debian-based, includes FFmpeg, mpv, Xvfb and Patchright Chromium for captchas).
 
 ## docker-compose (recommended)
 
 ```yaml
 services:
-  aniworld:
-    container_name: aniworld-downloader
-    image: ghcr.io/themrx13/mrx-aniworld-downloader:latest
+  mediaforge:
+    container_name: mediaforge
+    image: ghcr.io/pd-codes/mediaforge:latest
     ports:
       - "8080:8080"
     volumes:
       - ./Downloads:/app/Downloads          # downloads on the host
-      - aniworld-data:/home/aniworld/.aniworld  # configuration & database
+      - mediaforge-data:/home/mediaforge/.mediaforge  # configuration & database
     # security hardening
     cap_drop:
       - ALL
@@ -28,17 +28,17 @@ services:
     restart: unless-stopped
 
 volumes:
-  aniworld-data:
+  mediaforge-data:
 ```
 
-> **Important:** Create `./Downloads` before the first start (`mkdir -p Downloads`) — otherwise Docker creates the folder as `root` and you get permission errors (the container runs as the unprivileged user `aniworld`).
+> **Important:** Create `./Downloads` before the first start (`mkdir -p Downloads`) — otherwise Docker creates the folder as `root` and you get permission errors (the container runs as the unprivileged user `mediaforge`).
 
 ## First-time setup
 
 On first start the **setup token appears in the container log**:
 
 ```bash
-docker compose logs -f aniworld
+docker compose logs -f mediaforge
 # → open http://<HostIP>:8080/setup?token=<token>
 ```
 
@@ -46,36 +46,36 @@ Alternatively, create the admin account directly via environment variables (skip
 
 ```yaml
     environment:
-      ANIWORLD_WEB_ADMIN_USER: "admin"
-      ANIWORLD_WEB_ADMIN_PASS: "changeme"
+      MEDIAFORGE_WEB_ADMIN_USER: "admin"
+      MEDIAFORGE_WEB_ADMIN_PASS: "changeme"
 ```
 
 ## Optional environment variables
 
-All settings are configurable via the WebUI and stored in the database (volume `aniworld-data`). Env variables are only useful for initial configuration/automation:
+All settings are configurable via the WebUI and stored in the database (volume `mediaforge-data`). Env variables are only useful for initial configuration/automation:
 
 ```yaml
     environment:
       # SSO / OIDC (see Authentication)
-      ANIWORLD_WEB_SSO: "1"
-      ANIWORLD_WEB_FORCE_SSO: "1"
-      ANIWORLD_OIDC_ISSUER_URL: "https://keycloak.example.com/realms/myrealm"
-      ANIWORLD_OIDC_CLIENT_ID: "aniworld"
-      ANIWORLD_OIDC_CLIENT_SECRET: "secret"
+      MEDIAFORGE_WEB_SSO: "1"
+      MEDIAFORGE_WEB_FORCE_SSO: "1"
+      MEDIAFORGE_OIDC_ISSUER_URL: "https://keycloak.example.com/realms/myrealm"
+      MEDIAFORGE_OIDC_CLIENT_ID: "mediaforge"
+      MEDIAFORGE_OIDC_CLIENT_SECRET: "secret"
       # reverse proxy
-      ANIWORLD_WEB_BASE_URL: "https://aniworld.example.com"
+      MEDIAFORGE_WEB_BASE_URL: "https://mediaforge.example.com"
 ```
 
 ## Technical details
 
-- The container runs `aniworld -wP 8080 -wN -wH 0.0.0.0` behind an **Xvfb** display (`:99`) — required so the captcha browser has a "real" display even headless.
+- The container runs `mediaforge -wP 8080 -wN -wH 0.0.0.0` behind an **Xvfb** display (`:99`) — required so the captcha browser has a "real" display even headless.
 - Timezone/locale default to `Europe/Berlin` / `de_DE.UTF-8` (overridable via `TZ`/`LANG`) — realistic values improve the captcha success rate.
 - Built-in **healthcheck**: verifies every 30 s that the WebUI responds.
-- Download path inside the container: `/app/Downloads` (preset via `ANIWORLD_DOWNLOAD_PATH`).
+- Download path inside the container: `/app/Downloads` (preset via `MEDIAFORGE_DOWNLOAD_PATH`).
 
 ## Reverse proxy (nginx, Traefik, …)
 
-1. Set `ANIWORLD_WEB_BASE_URL` to the public `https://` URL (or in the UI under Settings) — this generates correct absolute URLs and enables secure cookies.
+1. Set `MEDIAFORGE_WEB_BASE_URL` to the public `https://` URL (or in the UI under Settings) — this generates correct absolute URLs and enables secure cookies.
 2. Register `https://<domain>/oidc/callback` as the redirect URI at your OIDC provider.
 3. No WebSocket support needed; plain HTTP proxying is sufficient.
 
@@ -86,4 +86,4 @@ docker compose pull
 docker compose up -d
 ```
 
-Configuration and queue survive thanks to the `aniworld-data` volume.
+Configuration and queue survive thanks to the `mediaforge-data` volume.

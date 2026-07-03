@@ -83,7 +83,7 @@ An optional **Crunchyroll login** (sub-section of CineInfo) adds two things that
 
 Use **Test connection** to validate the credentials; for an account login it reports the active profile and whether premium features are available.
 
-> The integration uses a vendored single-file build of the [crunchyroll-api](https://github.com/Domekologe/crunchyroll-api) library (`src/aniworld/vendor/crunchyroll_api.py`). Video streams are DRM-protected and are **not** downloaded — only metadata, availability and schedule data are used.
+> The integration uses a vendored single-file build of the [crunchyroll-api](https://github.com/Domekologe/crunchyroll-api) library (`src/mediaforge/vendor/crunchyroll_api.py`). Video streams are DRM-protected and are **not** downloaded — only metadata, availability and schedule data are used.
 
 > **Privacy / ToS note:** this logs in to your personal Crunchyroll account. Credentials never leave your server. Heavy automated use may be subject to Crunchyroll's terms of service.
 

@@ -18,13 +18,13 @@ User management (create, delete, change role) is done by admins on the settings 
 ## Sessions & protections
 
 - Sessions are valid for 24 h (HTTPOnly, SameSite=Lax; Secure flag with HTTPS).
-- **Login rate limit:** max. 10 login attempts per minute (optional Redis backend via `ANIWORLD_REDIS_URL`).
+- **Login rate limit:** max. 10 login attempts per minute (optional Redis backend via `MEDIAFORGE_REDIS_URL`).
 - **CSRF protection** for forms; JSON API routes require `Content-Type: application/json`.
 - Security headers (CSP, X-Frame-Options DENY, nosniff, Referrer-Policy; HSTS with HTTPS).
 - Session fixation protection: the session is recreated on every login.
-- The Flask secret key lives in `~/.aniworld/.flask_secret` (file mode 0600).
+- The Flask secret key lives in `~/.mediaforge/.flask_secret` (file mode 0600).
 
-> **HTTPS:** Behind a TLS reverse proxy, set `web_base_url` to the `https://` URL or export `ANIWORLD_HTTPS=1` — otherwise session cookies are not marked "Secure" (the app logs a warning).
+> **HTTPS:** Behind a TLS reverse proxy, set `web_base_url` to the `https://` URL or export `MEDIAFORGE_HTTPS=1` — otherwise session cookies are not marked "Secure" (the app logs a warning).
 
 ## SSO / OIDC
 
@@ -32,14 +32,14 @@ Single sign-on with any OpenID Connect provider (Keycloak, Authentik, Authelia, 
 
 | Setting | DB key | Env variable |
 |---|---|---|
-| Enable SSO | `web_sso` | `ANIWORLD_WEB_SSO` |
-| SSO only (disable local login) | `web_force_sso` | `ANIWORLD_WEB_FORCE_SSO` |
-| Issuer URL | `oidc_issuer_url` | `ANIWORLD_OIDC_ISSUER_URL` |
-| Client ID | `oidc_client_id` | `ANIWORLD_OIDC_CLIENT_ID` |
-| Client secret | `oidc_client_secret` | `ANIWORLD_OIDC_CLIENT_SECRET` |
-| Button display name | `oidc_display_name` | `ANIWORLD_OIDC_DISPLAY_NAME` |
-| Admin username | `oidc_admin_user` | `ANIWORLD_OIDC_ADMIN_USER` |
-| Admin subject (`sub` claim) | `oidc_admin_subject` | `ANIWORLD_OIDC_ADMIN_SUBJECT` |
+| Enable SSO | `web_sso` | `MEDIAFORGE_WEB_SSO` |
+| SSO only (disable local login) | `web_force_sso` | `MEDIAFORGE_WEB_FORCE_SSO` |
+| Issuer URL | `oidc_issuer_url` | `MEDIAFORGE_OIDC_ISSUER_URL` |
+| Client ID | `oidc_client_id` | `MEDIAFORGE_OIDC_CLIENT_ID` |
+| Client secret | `oidc_client_secret` | `MEDIAFORGE_OIDC_CLIENT_SECRET` |
+| Button display name | `oidc_display_name` | `MEDIAFORGE_OIDC_DISPLAY_NAME` |
+| Admin username | `oidc_admin_user` | `MEDIAFORGE_OIDC_ADMIN_USER` |
+| Admin subject (`sub` claim) | `oidc_admin_subject` | `MEDIAFORGE_OIDC_ADMIN_SUBJECT` |
 
 Notes:
 

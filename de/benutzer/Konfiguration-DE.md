@@ -4,9 +4,9 @@
 
 Alle Einstellungen werden **in der WebUI** vorgenommen und in der SQLite-Datenbank gespeichert (`app_settings`-Tabelle). Eine `.env`-Datei wird **nicht mehr benötigt**.
 
-> **Migration:** Existiert noch ein altes `~/.aniworld/.env`, werden dessen Werte beim ersten Start **einmalig** in die Datenbank importiert (vorhandene DB-Werte werden nicht überschrieben). Danach kann die Datei über *Einstellungen → Legacy .env* direkt aus der UI gelöscht werden.
+> **Migration:** Existiert noch ein altes `~/.mediaforge/.env`, werden dessen Werte beim ersten Start **einmalig** in die Datenbank importiert (vorhandene DB-Werte werden nicht überschrieben). Danach kann die Datei über *Einstellungen → Legacy .env* direkt aus der UI gelöscht werden.
 
-Beim Start schreibt die App alle gespeicherten DB-Settings zusätzlich in die Prozess-Umgebung (`ANIWORLD_*`), sodass intern beide Wege identisch funktionieren. Umgebungsvariablen sind weiterhin nützlich für die **Erstkonfiguration per Docker** — von der UI gespeicherte Werte haben Vorrang.
+Beim Start schreibt die App alle gespeicherten DB-Settings zusätzlich in die Prozess-Umgebung (`MEDIAFORGE_*`), sodass intern beide Wege identisch funktionieren. Umgebungsvariablen sind weiterhin nützlich für die **Erstkonfiguration per Docker** — von der UI gespeicherte Werte haben Vorrang.
 
 ![Screenshot: Einstellungsseite](assets/konfiguration-settings.png)
 ![Screenshot: Einstellungsseite](assets/konfiguration-settings2.png)
@@ -15,17 +15,17 @@ Beim Start schreibt die App alle gespeicherten DB-Settings zusätzlich in die Pr
 
 | Einstellung | DB-Key | Env-Variable | Standard | Beschreibung |
 |---|---|---|---|---|
-| Download-Pfad | `download_path` | `ANIWORLD_DOWNLOAD_PATH` | `~/Downloads` | Basisordner für alle Downloads |
-| Sprachen-Trennung | `lang_separation` | `ANIWORLD_LANG_SEPARATION` | `0` | Pro Sprache ein Unterordner (`german-dub`, `english-sub`, …) |
-| English Sub deaktivieren | `disable_english_sub` | `ANIWORLD_DISABLE_ENGLISH_SUB` | `0` | Blendet English Sub aus (relevant für „All Languages“-Sync) |
+| Download-Pfad | `download_path` | `MEDIAFORGE_DOWNLOAD_PATH` | `~/Downloads` | Basisordner für alle Downloads |
+| Sprachen-Trennung | `lang_separation` | `MEDIAFORGE_LANG_SEPARATION` | `0` | Pro Sprache ein Unterordner (`german-dub`, `english-sub`, …) |
+| English Sub deaktivieren | `disable_english_sub` | `MEDIAFORGE_DISABLE_ENGLISH_SUB` | `0` | Blendet English Sub aus (relevant für „All Languages“-Sync) |
 | FilmPalast-Unterordner | `filmpalast_movie_subfolder` | `FILMPALAST_MOVIE_SUBFOLDER` | `0` | Filme in eigenen Unterordner legen |
-| Standard-Sprache | `download_language` | `ANIWORLD_LANGUAGE` | `German Dub` | Vorauswahl beim Download |
-| Standard-Provider | `download_provider` | `ANIWORLD_PROVIDER` | `VOE` | Vorauswahl beim Download |
-| Namensvorlage | `naming_template` | `ANIWORLD_NAMING_TEMPLATE` | siehe unten | Dateinamen-Schema |
-| Web-Base-URL | `web_base_url` | `ANIWORLD_WEB_BASE_URL` | leer | Öffentliche URL hinter Reverse Proxy (aktiviert u. a. Secure-Cookies bei `https://`) |
-| Medien-Statistik | `media_stats_enabled` | `ANIWORLD_MEDIA_STATS_ENABLED` | `0` | Fügt der Statistikseite eine Kategorie **Media** hinzu (Film-/Serien-/Episodenzahlen aus der Mediathek) |
-| Debug-Modus | `debug_mode` | `ANIWORLD_DEBUG_MODE` | `0` | Ausführliches Logging — wirkt **live, ohne Neustart** (Ein und Aus). Beim Start mit `--debug` ist der Schalter fest aktiviert und ausgegraut (mit Hinweis). |
-| Web-Konsole | `web_console` | `ANIWORLD_WEB_CONSOLE` | `0` | Zeigt eine schreibgeschützte, SSH-artige Konsole der Live-Ausgabe der App/FFmpeg direkt auf der Einstellungsseite (nur Admin) |
+| Standard-Sprache | `download_language` | `MEDIAFORGE_LANGUAGE` | `German Dub` | Vorauswahl beim Download |
+| Standard-Provider | `download_provider` | `MEDIAFORGE_PROVIDER` | `VOE` | Vorauswahl beim Download |
+| Namensvorlage | `naming_template` | `MEDIAFORGE_NAMING_TEMPLATE` | siehe unten | Dateinamen-Schema |
+| Web-Base-URL | `web_base_url` | `MEDIAFORGE_WEB_BASE_URL` | leer | Öffentliche URL hinter Reverse Proxy (aktiviert u. a. Secure-Cookies bei `https://`) |
+| Medien-Statistik | `media_stats_enabled` | `MEDIAFORGE_MEDIA_STATS_ENABLED` | `0` | Fügt der Statistikseite eine Kategorie **Media** hinzu (Film-/Serien-/Episodenzahlen aus der Mediathek) |
+| Debug-Modus | `debug_mode` | `MEDIAFORGE_DEBUG_MODE` | `0` | Ausführliches Logging — wirkt **live, ohne Neustart** (Ein und Aus). Beim Start mit `--debug` ist der Schalter fest aktiviert und ausgegraut (mit Hinweis). |
+| Web-Konsole | `web_console` | `MEDIAFORGE_WEB_CONSOLE` | `0` | Zeigt eine schreibgeschützte, SSH-artige Konsole der Live-Ausgabe der App/FFmpeg direkt auf der Einstellungsseite (nur Admin) |
 
 ### Namensvorlage (Naming Template)
 
@@ -97,10 +97,10 @@ Konfiguriert einen [Syncplay](https://syncplay.pl)-Server für die **Gemeinsam-a
 
 | Einstellung | DB-Schlüssel | Env-Variable | Standard | Beschreibung |
 |---|---|---|---|---|
-| Serveradresse | `syncplay_server` | `ANIWORLD_SYNCPLAY_SERVER` | leer | Hostname des Syncplay-Servers (Funktion ist ausgeblendet, wenn leer) |
-| Port | `syncplay_port` | `ANIWORLD_SYNCPLAY_PORT` | `8999` | Port des Syncplay-Servers |
-| TLS verwenden | `syncplay_tls` | `ANIWORLD_SYNCPLAY_TLS` | `0` | Verbindung über TLS |
-| Server-Passwort | `syncplay_password` | `ANIWORLD_SYNCPLAY_PASSWORD` | leer | Optionales Server-Passwort |
+| Serveradresse | `syncplay_server` | `MEDIAFORGE_SYNCPLAY_SERVER` | leer | Hostname des Syncplay-Servers (Funktion ist ausgeblendet, wenn leer) |
+| Port | `syncplay_port` | `MEDIAFORGE_SYNCPLAY_PORT` | `8999` | Port des Syncplay-Servers |
+| TLS verwenden | `syncplay_tls` | `MEDIAFORGE_SYNCPLAY_TLS` | `0` | Verbindung über TLS |
+| Server-Passwort | `syncplay_password` | `MEDIAFORGE_SYNCPLAY_PASSWORD` | leer | Optionales Server-Passwort |
 
 ![Screenshot: Syncplay](assets/konfiguration-settings2.png)
 
@@ -126,8 +126,8 @@ Wenn aktiviert, wird ein verfügbares Update automatisch zur gewählten Uhrzeit 
 
 | Einstellung | DB-Key / Env | Standard | Beschreibung |
 |---|---|---|---|
-| Hard-Timeout | `watchdog_hang_timeout` / `ANIWORLD_HANG_TIMEOUT` | `1800` s | Maximale Gesamtdauer eines Episoden-Downloads |
-| Stall-Timeout | `watchdog_stall_timeout` / `ANIWORLD_STALL_TIMEOUT` | `3600` s | Abbruch, wenn so lange kein Fortschritt |
+| Hard-Timeout | `watchdog_hang_timeout` / `MEDIAFORGE_HANG_TIMEOUT` | `1800` s | Maximale Gesamtdauer eines Episoden-Downloads |
+| Stall-Timeout | `watchdog_stall_timeout` / `MEDIAFORGE_STALL_TIMEOUT` | `3600` s | Abbruch, wenn so lange kein Fortschritt |
 
 ## Nur per Umgebungsvariable
 
@@ -135,10 +135,10 @@ Einige Optionen existieren ausschließlich als Env-Variable (relevant v. a. für
 
 | Variable | Beschreibung |
 |---|---|
-| `ANIWORLD_WEB_ADMIN_USER` / `ANIWORLD_WEB_ADMIN_PASS` | Admin-Konto beim ersten Start automatisch anlegen |
-| `ANIWORLD_HTTPS` | `1` = Secure-Cookies erzwingen (hinter TLS-Proxy) |
-| `ANIWORLD_REDIS_URL` | Redis als Storage für das Login-Rate-Limit (sonst In-Memory) |
-| `ANIWORLD_VAPID_PRIVATE_KEY` / `ANIWORLD_VAPID_PUBLIC_KEY` / `ANIWORLD_VAPID_CLAIMS_EMAIL` | Eigene Web-Push-Schlüssel (sonst automatisch generiert) |
-| `ANIWORLD_INSTALL_FOLDER` | Ablageort für automatisch geladene Binaries (Standard `~/.aniworld`) |
+| `MEDIAFORGE_WEB_ADMIN_USER` / `MEDIAFORGE_WEB_ADMIN_PASS` | Admin-Konto beim ersten Start automatisch anlegen |
+| `MEDIAFORGE_HTTPS` | `1` = Secure-Cookies erzwingen (hinter TLS-Proxy) |
+| `MEDIAFORGE_REDIS_URL` | Redis als Storage für das Login-Rate-Limit (sonst In-Memory) |
+| `MEDIAFORGE_VAPID_PRIVATE_KEY` / `MEDIAFORGE_VAPID_PUBLIC_KEY` / `MEDIAFORGE_VAPID_CLAIMS_EMAIL` | Eigene Web-Push-Schlüssel (sonst automatisch generiert) |
+| `MEDIAFORGE_INSTALL_FOLDER` | Ablageort für automatisch geladene Binaries (Standard `~/.mediaforge`) |
 
 Weitere Einstellungsbereiche haben eigene Seiten: [Authentifizierung](Authentifizierung-DE) (SSO/OIDC), [Benachrichtigungen](Benachrichtigungen-DE), [Integrationen](Integrationen-DE) (Jellyfin/Plex/Seerr/MediaScan/CineInfo), [Encoding](Encoding-DE) und [Anime4K-Upscaling](Anime4K-Upscaling-DE).

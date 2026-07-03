@@ -23,7 +23,7 @@ Die App kann über sechs Dienste benachrichtigen. Globale Dienst-Konfiguration (
 
 ### Web Push (Browser)
 
-Push-Benachrichtigungen direkt im Browser (auch bei geschlossenem Tab, PWA-tauglich). VAPID-Schlüssel werden automatisch generiert (`~/.aniworld/vapid_keys.json`) — keine Konfiguration nötig, nur in der UI „Aktivieren“ und die Browser-Berechtigung erteilen. Abos sind benutzergebunden; abgelaufene Abos werden automatisch entfernt.
+Push-Benachrichtigungen direkt im Browser (auch bei geschlossenem Tab, PWA-tauglich). VAPID-Schlüssel werden automatisch generiert (`~/.mediaforge/vapid_keys.json`) — keine Konfiguration nötig, nur in der UI „Aktivieren“ und die Browser-Berechtigung erteilen. Abos sind benutzergebunden; abgelaufene Abos werden automatisch entfernt.
 
 ### Telegram
 

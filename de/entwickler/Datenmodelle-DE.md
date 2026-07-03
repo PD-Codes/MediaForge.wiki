@@ -15,7 +15,7 @@ Jede Streaming-Quelle ist als `Provider`-Dataclass registriert: URL-Patterns (Se
 `resolve_provider(url)` normalisiert die URL (z. B. `/serie/stream/<slug>` → `/serie/<slug>`, Trailing-Slash) und liefert den passenden Provider — oder wirft `ValueError("Unsupported URL")`.
 
 ```python
-from aniworld.providers import resolve_provider
+from mediaforge.providers import resolve_provider
 
 prov = resolve_provider("https://aniworld.to/anime/stream/one-piece")
 series = prov.series_cls(url="https://aniworld.to/anime/stream/one-piece")
@@ -48,7 +48,7 @@ ep.download(cancel_event=event)        # blockiert; bricht bei gesetztem Event a
 ```
 
 - **`provider_data`** (Property): Mapping `(Audio, Subtitles) → {Hoster → Embed-URL}` — Grundlage für Sprachprüfungen (z. B. in AutoSync) und die Hoster-Auswahl.
-- **`download()`**: Extraktor aufrufen → Direktlink → yt-dlp/FFmpeg → Zieldatei gemäß `ANIWORLD_NAMING_TEMPLATE`; setzt Sprach-Tags (`deu`/`eng`/`jpn`) auf Audio-/Subtitle-Spuren. Der Pfad der fertigen Datei liegt danach in `_episode_path`.
+- **`download()`**: Extraktor aufrufen → Direktlink → yt-dlp/FFmpeg → Zieldatei gemäß `MEDIAFORGE_NAMING_TEMPLATE`; setzt Sprach-Tags (`deu`/`eng`/`jpn`) auf Audio-/Subtitle-Spuren. Der Pfad der fertigen Datei liegt danach in `_episode_path`.
 - Fortschritt wird global über `models/common/common.get_ffmpeg_progress()` veröffentlicht (Phase `download` = yt-dlp, `ffmpeg` = Muxing) — die Queue-UI und `/api/v1/status` lesen daraus.
 
 ## Sprachsystem (`config.py`)
@@ -66,4 +66,4 @@ s.to nutzt dieselben Keys mit eigenen Labels (1 = German Dub, 2 = English Dub, 3
 
 ## URL-Patterns
 
-In `config.py` als kompilierte Regexe definiert (`ANIWORLD_SERIES_PATTERN`, `…_SEASON_…`, `…_EPISODE_…`, analog `SERIENSTREAM_*`, plus `FILMPALAST_EPISODE_PATTERN` in `providers.py`). AniWorld-Episode-URLs decken auch Filme ab (`/filme/film-N`).
+In `config.py` als kompilierte Regexe definiert (`MEDIAFORGE_SERIES_PATTERN`, `…_SEASON_…`, `…_EPISODE_…`, analog `SERIENSTREAM_*`, plus `FILMPALAST_EPISODE_PATTERN` in `providers.py`). AniWorld-Episode-URLs decken auch Filme ab (`/filme/film-N`).
