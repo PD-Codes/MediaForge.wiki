@@ -1,0 +1,92 @@
+# Integrationen
+
+> 🌐 [English](Integrations) · **Deutsch**
+
+Alle Integrationen werden auf der Seite **Integrationen** (`/integrations`) konfiguriert.
+
+![Screenshot: Integrationen-Seite](assets/integrationen-uebersicht.png)
+
+## MediaPlayer: Jellyfin & Plex
+
+Nach erfolgreichen Downloads stößt die App automatisch einen **Library-Refresh** auf dem Medienserver an, damit neue Folgen sofort auftauchen.
+
+### Jellyfin
+
+- **Server-URL** und **API-Key** eintragen (API-Key in Jellyfin unter *Administration → API-Schlüssel* erzeugen).
+- Test-Button prüft die Verbindung und zeigt den Servernamen.
+
+### Plex
+
+- **Plex-URL** eintragen; die Anmeldung läuft bequem per **Plex-OAuth (PIN-Verfahren)** direkt aus der UI — der Token wird automatisch gespeichert.
+- Optional eine bestimmte **Library-Section** wählen (sonst werden alle aktualisiert).
+- Die UI kann zusätzlich anzeigen, ob der Server gerade scannt.
+
+## MediaScan (Bestandsabgleich)
+
+MediaScan lädt die komplette Bibliothek des Medienservers (Serien + Filme mit TMDB/IMDB/TVDB-IDs) in einen lokalen Cache. Damit kann die UI beim Stöbern markieren, **was bereits in der eigenen Mediathek vorhanden ist**.
+
+- Quelle: Jellyfin (eigene URL + API-Key) oder Plex (eigene URL; der Plex-Token wird mit der MediaPlayer-Integration geteilt — eine OAuth-Anmeldung reicht).
+- Aktualisierung: automatisch alle 24 h, ca. 2 Minuten nach jedem erfolgreichen Download (damit der Server die Datei erst aufnehmen kann) sowie manuell per Button.
+- Fehlende TMDB-IDs werden, wo möglich, lokal über den CineInfo-Cache aus IMDB-IDs aufgelöst (relevant für Plex-Anime mit alten Agents).
+
+## Overseerr / Jellyseerr („Seerr“)
+
+- **Seerr-URL** und **API-Key** hinterlegen.
+- Die Seite **Seerr-Anfragen** (`/seerr`) zeigt offene und genehmigte, noch nicht verfügbare Anfragen (Serien + Filme) mit Postern, Beschreibung und angefragten Staffeln.
+- Anfragen können direkt **genehmigt**, **abgelehnt** oder **ausgeblendet** werden — und natürlich direkt als Download gestartet werden.
+
+![Screenshot: Seerr-Anfragen](assets/integrationen-seerr.png)
+
+## CineInfo (TMDB)
+
+Mit einem (kostenlosen) **TMDB-API-Key** reichert die App die Browse- und Suchansichten mit Metadaten an:
+
+| Option | Beschreibung |
+|---|---|
+| Land | Region für Streaming-Anbieter & FSK (Standard `DE`) |
+| Streaming-Anbieter anzeigen | Wo läuft der Titel offiziell? |
+| Genres, FSK, Bewertung | Badges auf den Karten |
+| Empfehlungen | „Das könnte dir gefallen“ auf Detailseiten |
+| Trailer | YouTube-Trailer einbetten |
+| Hover-Infos | Bewertung/Genres/FSK beim Überfahren der Karten |
+| Erweiterte Suche | Aktiviert die Seite `/advanced-search` |
+| Kalender | Aktiviert die Seite `/calendar`, mit Unterpunkten für Seerr-Anfragen, Mediathek-Serien und das Aktualisierungsintervall |
+
+TMDB-Antworten werden 24 h lokal gecacht (inkl. automatischer Bereinigung); der Cache lässt sich in der UI leeren.
+
+> **Titel-Lokalisierung:** Im Detail-Dialog wird der Serientitel nur dann durch den TMDB-Titel ersetzt, wenn der Treffer eindeutig passt (Ähnlichkeitsprüfung gegen Original- und lokalisierten Titel). Bei unsicheren Treffern bleibt der Original-Titel der Quelle erhalten — so überschreibt z. B. ein Spin-off nicht den echten Serientitel.
+
+### Erweiterte Suche
+
+TMDB-Discover mit Filtern für Genres, Keywords (mit Autovervollständigung über den täglich heruntergeladenen TMDB-Keyword-Export), Streaming-Anbieter und Region — Treffer lassen sich direkt auf den Streaming-Seiten suchen und herunterladen.
+
+### Kalender
+
+Zeigt kommende Ausstrahlungstermine von Episoden und Filmstarts für deine AutoSync-Jobs, Seerr-Anfragen und Mediathek-Serien. Wird hier aktiviert und mit Unterpunkten für die Überlagerungsquellen und das Aktualisierungsintervall konfiguriert. Ein Hintergrund-Watcher cached die Termindaten — die vollständige Beschreibung steht unter [Kalender](Kalender-DE).
+
+### Crunchyroll
+
+Ein optionaler **Crunchyroll-Login** (Unterabschnitt von CineInfo) ergänzt zwei Dinge, die reine TMDB-Daten nicht immer liefern:
+
+- **Provider-Pill für aktuelle Simulcasts.** Ist ein Titel bei Crunchyroll verfügbar, wird im Detail-Dialog eine Crunchyroll-Pill angezeigt — auch für brandneue Simulcasts, die die Provider-Liste von TMDB noch nicht kennt. Die Verfügbarkeitsantwort wird 24 h gecacht.
+- **Kalender-Synchronisierung.** Crunchyroll-Veröffentlichungstermine können dem [Kalender](Kalender-DE) als eigene Quelle hinzugefügt werden.
+
+| Option | Beschreibung |
+|---|---|
+| Crunchyroll-Integration aktivieren | Hauptschalter für alle Crunchyroll-Funktionen |
+| E-Mail / Passwort / Sprache | Konto-Login. Das **Passwort wird verschlüsselt gespeichert** (Fernet, wie die anderen Secrets). Das Sitzungs-Token wird in einer verschlüsselten Datei zwischengespeichert, damit nicht bei jeder Anfrage neu angemeldet wird. |
+| Profil | Wählt, aus welchem Konto-Profil die Watchlist gelesen wird (über *Verbindung testen* geladen). |
+| Anonymer Modus | Nur öffentliche Metadaten, ohne Konto — Provider-Pills funktionieren, Watchlist-Sync nicht |
+| Crunchyroll-Provider-Pill | Schaltet die oben beschriebene zusätzliche Pill |
+| ↳ Crunchyroll-Simulcast-Kalender synchronisieren | Fügt das **Lineup der aktuellen + nächsten Simulcast-Season** zum [Kalender](Kalender-DE) hinzu. Die Titel kommen aus der Crunchyroll-**API** (bis ~80 Serien, 30 min Cache); die tatsächlichen Termine werden über **TMDB** aufgelöst und nutzen denselben Kalender-Cache wie AutoSync/Seerr |
+| ↳ Mit meiner Watchlist/Liste synchronisieren | Hebt Kalendereinträge hervor, die auf deiner Crunchyroll-Watchlist stehen; ist die Simulcast-Synchronisierung aus, werden nur deine Watchlist-Veröffentlichungen angezeigt. Benötigt ein Konto. |
+
+Mit **Verbindung testen** lassen sich die Zugangsdaten prüfen; bei einem Konto-Login werden das aktive Profil und die Premium-Verfügbarkeit angezeigt.
+
+> Die Integration nutzt einen gebündelten Single-File-Build der [crunchyroll-api](https://github.com/Domekologe/crunchyroll-api)-Bibliothek (`src/aniworld/vendor/crunchyroll_api.py`). Videostreams sind DRM-geschützt und werden **nicht** heruntergeladen — verwendet werden nur Metadaten, Verfügbarkeit und Termindaten.
+
+> **Datenschutz-/ToS-Hinweis:** Hierbei wird dein persönliches Crunchyroll-Konto angemeldet. Die Zugangsdaten verlassen deinen Server nicht. Starke automatisierte Nutzung kann den Nutzungsbedingungen von Crunchyroll unterliegen.
+
+## DNS
+
+Die DNS-Integration (Cloudflare/Google/Quad9/Custom DoH) ist unter [Konfiguration](Konfiguration-DE#dns-einstellungen) beschrieben.
