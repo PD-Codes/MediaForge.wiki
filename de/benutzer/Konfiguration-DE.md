@@ -39,7 +39,7 @@ Verfügbare Platzhalter: `{title}`, `{year}`, `{imdbid}`, `{season}`, `{episode}
 
 ## Quellen (Startseite & Suche)
 
-Die drei eingebauten Quellen — **AniWorld** (Anime), **SerienStream** (Serien) und **FilmPalast** (Filme) — lassen sich auf der Settings-Seite sortieren und ein-/ausschalten. Alle Optionen werden **global** in der Datenbank gespeichert und sind **nur für Admins** verfügbar. Sie haben keine Umgebungsvariable (nur DB).
+Die fünf eingebauten Quellen — **AniWorld** (Anime), **SerienStream** (Serien), **FilmPalast** (Filme), **MegaKino** (Filme & Serien) und **hanime** (Erwachsene / 18+, standardmäßig aus) — lassen sich auf der Settings-Seite sortieren und ein-/ausschalten. Alle Optionen werden **global** in der Datenbank gespeichert und sind **nur für Admins** verfügbar. Sie haben keine Umgebungsvariable (nur DB).
 
 ### Reihenfolge & Bereiche (Einstellungen → Design)
 
@@ -48,7 +48,7 @@ Unter *Einstellungen → Design → Reihenfolge der Quellen* legst du fest, in w
 - die Bereiche **Neu** und **Beliebt** unabhängig voneinander ein- oder ausschalten und
 - wählen, ob **Neu** oder **Beliebt** zuerst angezeigt wird.
 
-Sind beide Bereiche einer Quelle ausgeschaltet, wird ihr gesamter Block auf der Startseite ausgeblendet.
+Sind beide Bereiche einer Quelle ausgeschaltet, wird ihr gesamter Block auf der Startseite ausgeblendet. MegaKino (Neu/Beliebt × Filme/Serien) und hanime (Neu/Trending) lassen sich genauso sortieren und ein-/ausschalten.
 
 ### Quellen aktivieren / deaktivieren (Einstellungen → Quellen)
 
@@ -56,16 +56,26 @@ Im Tab **Quellen** schaltest du jede Quelle einzeln an oder aus. Eine deaktivier
 
 | Einstellung | DB-Key | Standard | Beschreibung |
 |---|---|---|---|
-| Reihenfolge der Quellen | `home_source_order` | `aniworld,sto,filmpalast` | Reihenfolge der Quellen-Blöcke auf der Startseite |
+| Reihenfolge der Quellen | `home_source_order` | `aniworld,sto,filmpalast,megakino,hanime` | Reihenfolge der Quellen-Blöcke auf der Startseite |
 | Bereichsreihenfolge (AniWorld) | `home_section_order_aniworld` | `new,popular` | Ob Neu oder Beliebt zuerst kommt |
 | Bereichsreihenfolge (SerienStream) | `home_section_order_sto` | `new,popular` | Ob Neu oder Beliebt zuerst kommt |
+| Bereichsreihenfolge (MegaKino) | `home_section_order_megakino` | `new_movies,popular_movies,new_series,popular_series` | Reihenfolge der vier MegaKino-Bereiche |
+| Bereichsreihenfolge (hanime) | `home_section_order_hanime` | `new,trending` | Reihenfolge der hanime-Bereiche |
 | Neu anzeigen (AniWorld) | `source_show_new_aniworld` | `1` | Bereich „Neue Animes" ein-/ausblenden |
 | Beliebt anzeigen (AniWorld) | `source_show_popular_aniworld` | `1` | Bereich „Beliebte Animes" ein-/ausblenden |
 | Neu anzeigen (SerienStream) | `source_show_new_sto` | `1` | Bereich „Neue Serien" ein-/ausblenden |
 | Beliebt anzeigen (SerienStream) | `source_show_popular_sto` | `1` | Bereich „Beliebte Serien" ein-/ausblenden |
+| Neue Filme anzeigen (MegaKino) | `source_show_new_movies_megakino` | `1` | MegaKino-Bereich „Neue Filme" ein-/ausblenden |
+| Beliebte Filme anzeigen (MegaKino) | `source_show_popular_movies_megakino` | `1` | MegaKino-Bereich „Beliebte Filme" ein-/ausblenden |
+| Neue Serien anzeigen (MegaKino) | `source_show_new_series_megakino` | `1` | MegaKino-Bereich „Neue Serien" ein-/ausblenden |
+| Beliebte Serien anzeigen (MegaKino) | `source_show_popular_series_megakino` | `1` | MegaKino-Bereich „Beliebte Serien" ein-/ausblenden |
+| Neu anzeigen (hanime) | `source_show_new_hanime` | `1` | hanime-Bereich „Neu" ein-/ausblenden |
+| Trending anzeigen (hanime) | `source_show_trending_hanime` | `1` | hanime-Bereich „Trending" ein-/ausblenden |
 | AniWorld aktiv | `source_enabled_aniworld` | `1` | AniWorld auf der Startseite anzeigen/laden |
 | SerienStream aktiv | `source_enabled_sto` | `1` | SerienStream auf der Startseite anzeigen/laden |
 | FilmPalast aktiv | `source_enabled_filmpalast` | `1` | FilmPalast auf der Startseite anzeigen/laden |
+| MegaKino aktiv | `source_enabled_megakino` | `1` | MegaKino auf der Startseite anzeigen/laden |
+| hanime aktiv | `source_enabled_hanime` | `0` | hanime (18+) anzeigen/laden — standardmäßig aus, Aktivierung erfordert Altersbestätigung |
 | Deaktivierte aus Suche ausblenden | `sources_hide_in_search` | `0` | Deaktivierte Quellen auch in Suchergebnissen überspringen |
 
 ## AutoSync-Einstellungen

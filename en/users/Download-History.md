@@ -11,7 +11,7 @@ The Download History (`/history`) is a persistent, searchable log of **every ind
 One entry is written **per episode** the moment a download attempt finishes:
 
 - Every attempt is stored with a status: **Done**, **Failed** (with the error text), **Cancelled** (on abort, the running episode plus all pending episodes of the job) or **Skipped** (already present or skipped by the user, with the reason).
-- Movies (FilmPalast) are recorded too and labelled **Movie** instead of `SxxExx`.
+- Movies (FilmPalast, MegaKino) are recorded too and labelled **Movie** instead of `SxxExx`.
 - Recording happens automatically — there is no setting to enable; it is always on. Downloads completed **before** the feature existed are naturally not back-filled.
 
 Each record holds: title, season/episode, start & end time, duration, file size, average speed, provider, language, source (Manual / AutoSync / Seerr), the user who added it, and the target file path.

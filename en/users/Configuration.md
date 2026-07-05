@@ -39,7 +39,7 @@ Available placeholders: `{title}`, `{year}`, `{imdbid}`, `{season}`, `{episode}`
 
 ## Sources (start page & search)
 
-The three built-in sources — **AniWorld** (anime), **SerienStream** (series) and **FilmPalast** (movies) — can be reordered and toggled from the settings page. All options are stored **globally** in the database and are **admin only**. They have no environment variable (DB only).
+The five built-in sources — **AniWorld** (anime), **SerienStream** (series), **FilmPalast** (movies), **MegaKino** (movies & series) and **hanime** (adult / 18+, off by default) — can be reordered and toggled from the settings page. All options are stored **globally** in the database and are **admin only**. They have no environment variable (DB only).
 
 ### Order & sections (Settings → Design)
 
@@ -48,7 +48,7 @@ Under *Settings → Design → Source order* you decide how the sources appear o
 - toggle the **New** and **Popular** sections on or off independently, and
 - choose whether **New** or **Popular** is shown first.
 
-If both sections of a source are turned off, its whole block is hidden on the start page.
+If both sections of a source are turned off, its whole block is hidden on the start page. MegaKino (New/Popular × Movies/Series) and hanime (New/Trending) can be reordered and toggled the same way.
 
 ### Enable / disable sources (Settings → Sources)
 
@@ -56,16 +56,26 @@ The **Sources** tab lets you switch each source on or off. A disabled source is 
 
 | Setting | DB key | Default | Description |
 |---|---|---|---|
-| Source order | `home_source_order` | `aniworld,sto,filmpalast` | Order of the source blocks on the start page |
+| Source order | `home_source_order` | `aniworld,sto,filmpalast,megakino,hanime` | Order of the source blocks on the start page |
 | Section order (AniWorld) | `home_section_order_aniworld` | `new,popular` | Whether New or Popular is shown first |
 | Section order (SerienStream) | `home_section_order_sto` | `new,popular` | Whether New or Popular is shown first |
+| Section order (MegaKino) | `home_section_order_megakino` | `new_movies,popular_movies,new_series,popular_series` | Order of MegaKino's four sections |
+| Section order (hanime) | `home_section_order_hanime` | `new,trending` | Order of hanime's sections |
 | Show New (AniWorld) | `source_show_new_aniworld` | `1` | Show/hide the "New Anime" section |
 | Show Popular (AniWorld) | `source_show_popular_aniworld` | `1` | Show/hide the "Popular Anime" section |
 | Show New (SerienStream) | `source_show_new_sto` | `1` | Show/hide the "New Series" section |
 | Show Popular (SerienStream) | `source_show_popular_sto` | `1` | Show/hide the "Popular Series" section |
+| Show New Movies (MegaKino) | `source_show_new_movies_megakino` | `1` | Show/hide MegaKino's "New Movies" section |
+| Show Popular Movies (MegaKino) | `source_show_popular_movies_megakino` | `1` | Show/hide MegaKino's "Popular Movies" section |
+| Show New Series (MegaKino) | `source_show_new_series_megakino` | `1` | Show/hide MegaKino's "New Series" section |
+| Show Popular Series (MegaKino) | `source_show_popular_series_megakino` | `1` | Show/hide MegaKino's "Popular Series" section |
+| Show New (hanime) | `source_show_new_hanime` | `1` | Show/hide hanime's "New" section |
+| Show Trending (hanime) | `source_show_trending_hanime` | `1` | Show/hide hanime's "Trending" section |
 | AniWorld enabled | `source_enabled_aniworld` | `1` | Show/load AniWorld on the start page |
 | SerienStream enabled | `source_enabled_sto` | `1` | Show/load SerienStream on the start page |
 | FilmPalast enabled | `source_enabled_filmpalast` | `1` | Show/load FilmPalast on the start page |
+| MegaKino enabled | `source_enabled_megakino` | `1` | Show/load MegaKino on the start page |
+| hanime enabled | `source_enabled_hanime` | `0` | Show/load hanime (18+) — off by default, enabling needs an age confirmation |
 | Hide disabled from search | `sources_hide_in_search` | `0` | Also skip disabled sources in search results |
 
 ## AutoSync settings

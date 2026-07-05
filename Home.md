@@ -4,7 +4,7 @@
 
 **Version 2.5.7** · Python ≥ 3.9 · Windows / macOS / Linux / Docker · WebUI-only
 
-MediaForge is a WebUI-based tool for downloading anime, series and movies from [aniworld.to](https://aniworld.to), [serienstream.to](https://serienstream.to) and [filmpalast.to](https://filmpalast.to). The project is a fork of the original AniWorld-Downloader, actively maintained and extended by TheMRX13 and Domekologe. The CLI has been completely removed — the `mediaforge` command launches the web interface directly.
+MediaForge is a WebUI-based tool for downloading anime, series and movies from [aniworld.to](https://aniworld.to), [serienstream.to](https://serienstream.to), [filmpalast.to](https://filmpalast.to), [megakino.to](https://megakino.to) and [hanime.tv](https://hanime.tv) (18+, off by default). The project is a fork of the original AniWorld-Downloader, actively maintained and extended by TheMRX13 and Domekologe. The CLI has been completely removed — the `mediaforge` command launches the web interface directly.
 
 ![Screenshot: WebUI landing page](https://cdn.domekologe.eu/d6c3daa9-2e80-4cdb-8191-5c700b811e2e/9f2fee2a-6b6c-43dd-986c-be2433542317/037e0d0b-d961-44d7-994d-d48c91e05f11.png)
 

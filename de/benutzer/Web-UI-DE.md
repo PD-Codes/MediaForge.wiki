@@ -46,6 +46,8 @@ Die Suchleiste auf der Startseite durchsucht je nach gewählter Quelle:
 - **AniWorld** — Anime-Suche über die aniworld.to-API
 - **serienstream.to** — Seriensuche über serienstream.to
 - **FilmPalast** — Filmsuche über die Autocomplete-API; Treffer-URLs werden automatisch validiert (auch bei Umlauten im Titel)
+- **MegaKino** — Film- & Seriensuche über die megakino.to-JSON-API
+- **hanime** — Erwachsenen-Suche (18+); wird nur abgefragt, wenn die Quelle aktiviert ist
 
 ## Sprachen & Provider bei der Auswahl
 

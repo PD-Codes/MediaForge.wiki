@@ -37,7 +37,7 @@ All settings are stored in the database; a `.env` file is no longer needed (deta
 
 ## 3. First download
 
-1. Type a title into the search bar on the **home page**. The source selector switches between AniWorld (anime), serienstream.to (series) and FilmPalast (movies).
+1. Type a title into the search bar on the **home page**. The source selector switches between AniWorld (anime), SerienStream (series), FilmPalast (movies), MegaKino (movies & series) and hanime (18+, off by default).
 2. Click a result — seasons and episodes are loaded.
 3. Select episodes, pick **language** and **provider**, optionally a custom target path.
 4. Hit **Download** — the job is placed in the queue (sidebar button "Queue").

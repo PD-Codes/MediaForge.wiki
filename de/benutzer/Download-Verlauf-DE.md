@@ -11,7 +11,7 @@ Der Download-Verlauf (`/history`) ist ein dauerhaftes, durchsuchbares Protokoll 
 Pro Episode wird ein Eintrag geschrieben, sobald ein Download-Versuch abgeschlossen ist:
 
 - Jeder Versuch wird mit einem Status gespeichert: **Fertig**, **Fehlgeschlagen** (mit Fehlertext), **Abgebrochen** (bei Abbruch die laufende plus alle ausstehenden Episoden des Jobs) oder **Übersprungen** (bereits vorhanden oder vom Nutzer übersprungen, mit Grund).
-- Filme (FilmPalast) werden ebenfalls erfasst und mit **Film** statt `SxxExx` gekennzeichnet.
+- Filme (FilmPalast, MegaKino) werden ebenfalls erfasst und mit **Film** statt `SxxExx` gekennzeichnet.
 - Die Aufzeichnung läuft automatisch — es gibt keinen Schalter zum Aktivieren; sie ist immer an. Downloads, die **vor** Einführung der Funktion abgeschlossen wurden, werden naturgemäß nicht rückwirkend erfasst.
 
 Jeder Eintrag enthält: Titel, Staffel/Episode, Start- & Endzeit, Dauer, Dateigröße, Ø-Geschwindigkeit, Provider, Sprache, Quelle (Manuell / AutoSync / Seerr), den hinzufügenden Benutzer und den Ziel-Dateipfad.

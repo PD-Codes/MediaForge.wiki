@@ -46,6 +46,8 @@ The search bar on the home page queries, depending on the selected source:
 - **AniWorld** — anime search via the aniworld.to API
 - **serienstream.to** — series search via serienstream.to
 - **FilmPalast** — movie search via the autocomplete API; result URLs are validated automatically (umlauts in titles are handled)
+- **MegaKino** — movie & series search via the megakino.to JSON API
+- **hanime** — adult (18+) search; only queried when the source is enabled
 
 ## Languages & providers in the picker
 

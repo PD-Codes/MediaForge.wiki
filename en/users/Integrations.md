@@ -110,4 +110,6 @@ Each check uses the **same reachability + real-site verification as the [DNS tes
 - **Degraded** — reachable but the content couldn't be confirmed (e.g. a Cloudflare challenge page).
 - **Offline** — unreachable, or a block/ISP page was detected.
 
-The dashboard lists every tracked source as a full-width row with uptime %, average response time, a heartbeat history (hover a bar to see the time, status and response time) and the last error message. It refreshes itself live every few seconds — no page reload.
+The dashboard lists every tracked source as a full-width row with uptime %, average response time, a heartbeat history and the last error message. It refreshes itself live every few seconds — no page reload.
+
+**Time range & detail view.** Above the monitors a **range selector** lets you look back over the history: presets (`1h`, `6h`, `24h`, `3d`, `7d`, limited to your retention) plus a **custom** from/to window. The selected range is split into a fixed number of history bars; each bar aggregates its slice (red = an outage occurred, orange = degraded, green = all up). Slices with **no data** (gaps, monitor was off, before it was enabled) show a **grey dashed** bar and read *"No data available"*. Hovering a bar shows the time span, status, number of checks, average response and any error; **clicking (or tapping) a bar** expands a detail panel under that monitor listing the individual heartbeats in that slice. Uptime %, average response and check count all reflect the selected range; *Last check* always shows the most recent probe.

@@ -12,7 +12,7 @@ src/mediaforge/
 ├── env.py                     # Legacy-.env-Merge (nur falls Datei existiert)
 ├── logger.py                  # Logging-Setup
 ├── autodeps.py                # Auto-Download von Abhängigkeiten (Chromium, mpv, …)
-├── providers.py               # Quellen-Registry (AniWorld, SerienStream, FilmPalast)
+├── providers.py               # Quellen-Registry (AniWorld, SerienStream, FilmPalast, MegaKino, hanime)
 ├── search.py                  # Suche + Browse-Listen (neue/beliebte Animes & Serien)
 ├── extractors/
 │   └── provider/              # Ein Modul pro Video-Hoster (voe.py, vidoza.py, …)
