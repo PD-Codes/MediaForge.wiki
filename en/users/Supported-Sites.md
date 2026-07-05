@@ -13,6 +13,7 @@ These are the websites you can pass URLs from:
 | AniWorld | aniworld.to | ✅ Working | Anime, German/English dub & sub |
 | SerienStream | s.to | ✅ Working | Series, German/English dub |
 | FilmPalast | filmpalast.to | ✅ Working | Movies, German dub |
+| MegaKino | megakino9.com | ✅ Working | Movies & series, German dub (one post = one season) |
 
 ## Video extractors
 
@@ -38,6 +39,7 @@ The video hosters used behind the scenes to deliver the stream:
 - **AniWorld** — VOE, Filemoon, Vidmoly
 - **SerienStream** — VOE, Vidoza
 - **FilmPalast** — VOE (soon Vidara and Vidsonic)
+- **MegaKino** — VOE
 
 ## See also
 

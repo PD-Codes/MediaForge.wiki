@@ -13,6 +13,7 @@ Von diesen Seiten können URLs übergeben werden:
 | AniWorld | aniworld.to | ✅ Funktioniert | Anime, Deutsch/Englisch Dub & Sub |
 | SerienStream | s.to | ✅ Funktioniert | Serien, Deutsch/Englisch Dub |
 | FilmPalast | filmpalast.to | ✅ Funktioniert | Filme, Deutsch Dub |
+| MegaKino | megakino9.com | ✅ Funktioniert | Filme & Serien, Deutsch Dub (ein Post = eine Staffel) |
 
 ## Video-Extraktoren
 
@@ -38,6 +39,7 @@ Die Hoster, die im Hintergrund den Stream liefern:
 - **AniWorld** — VOE, Filemoon, Vidmoly
 - **SerienStream** — VOE, Vidoza
 - **FilmPalast** — VOE (bald Vidara und Vidsonic)
+- **MegaKino** — VOE
 
 ## Siehe auch
 

@@ -11,6 +11,8 @@ Jede Streaming-Quelle ist als `Provider`-Dataclass registriert: URL-Patterns (Se
 | AniWorld | `AniworldSeries` | `AniworldSeason` | `AniworldEpisode` |
 | SerienStream (s.to) | `SerienstreamSeries` | `SerienstreamSeason` | `SerienstreamEpisode` |
 | FilmPalast | — | — | `FilmPalastEpisode` (Filme haben keine Staffel-Struktur) |
+| MegaKino (Serie) | `MegakinoSeries` | `MegakinoSeason` | `MegakinoEpisode` (ein Post = eine Staffel; synthetische `…?episode=N`-URLs) |
+| MegaKino (Film) | — | — | `MegakinoMovie` |
 
 `resolve_provider(url)` normalisiert die URL (z. B. `/serie/stream/<slug>` → `/serie/<slug>`, Trailing-Slash) und liefert den passenden Provider — oder wirft `ValueError("Unsupported URL")`.
 
