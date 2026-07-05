@@ -27,8 +27,9 @@ Die Hoster, die im Hintergrund den Stream liefern:
 | Vidmoly | ✅ Funktioniert | 06/26 |
 | Filemoon | ✅ Funktioniert | 04/26 |
 | Doodstream | ✅ Funktioniert | 04/26 |
-| Vidara | ✅ Funktioniert | 04/26 |
+| Vidara | ✅ Funktioniert | 07/26 |
 | Veev | ✅ Funktioniert | 06/26 |
+| Vidavaca | ✅ Funktioniert | 07/26 |
 | Vidsonic | ⏳ Nicht implementiert | — |
 | Upbolt | ⏳ Nicht implementiert | — |
 | Streamtape | ⏳ Nicht implementiert | — |
@@ -40,7 +41,7 @@ Die Hoster, die im Hintergrund den Stream liefern:
 - **AniWorld** — VOE, Filemoon, Vidmoly
 - **SerienStream** — VOE, Vidoza
 - **FilmPalast** — VOE (bald Vidara und Vidsonic)
-- **MegaKino** — VOE
+- **MegaKino** — VOE, Vidara, Vidavaca
 - **hanime** — eigener AES-128-HLS-Stream (kein Fremd-Hoster); Metadaten und der signierte Stream werden über einen Headless-Browser aufgelöst
 
 ## Siehe auch

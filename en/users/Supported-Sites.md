@@ -27,8 +27,9 @@ The video hosters used behind the scenes to deliver the stream:
 | Vidmoly | ✅ Working | 06/26 |
 | Filemoon | ✅ Working | 04/26 |
 | Doodstream | ✅ Working | 04/26 |
-| Vidara | ✅ Working | 04/26 |
+| Vidara | ✅ Working | 07/26 |
 | Veev | ✅ Working | 06/26 |
+| Vidavaca | ✅ Working | 07/26 |
 | Vidsonic | ⏳ Not implemented | — |
 | Upbolt | ⏳ Not implemented | — |
 | Streamtape | ⏳ Not implemented | — |
@@ -40,7 +41,7 @@ The video hosters used behind the scenes to deliver the stream:
 - **AniWorld** — VOE, Filemoon, Vidmoly
 - **SerienStream** — VOE, Vidoza
 - **FilmPalast** — VOE (soon Vidara and Vidsonic)
-- **MegaKino** — VOE
+- **MegaKino** — VOE, Vidara, Vidavaca
 - **hanime** — its own AES-128 HLS stream (no third-party hoster); metadata and the signed stream are resolved through a headless browser
 
 ## See also
