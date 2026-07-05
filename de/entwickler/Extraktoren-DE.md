@@ -35,11 +35,15 @@ kommt also nicht an die Daten. Der Provider teilt seine Arbeit deshalb auf:
   (Pro-Slug-Lock), sodass das Öffnen eines Titels nur einen Browser startet.
 
 Der Extraktor `extractors/provider/hanime.py` stellt `get_direct_link_from_hanime`
-(liefert die m3u8 über den Scraper) und `download_from_hanime` bereit — Letzteres
-läuft in **einem FFmpeg-Durchlauf** (`-allowed_extensions ALL`, `crypto` in der
-Protocol-Whitelist, Referer für den `sign.bin`-Key). FFmpeg entschlüsselt AES-128
-nativ, daher kein `pycryptodomex` nötig und kein yt-dlp→FFmpeg-Delegations-Spam;
-die Manifest-Dauer ergibt einen echten Fortschrittsbalken (als *Download*-Phase).
+(liefert die m3u8 über den Scraper) und `download_from_hanime` bereit.
+
+Der Stream ist **AES-128-verschlüsselt**, daher kann yt-dlp ihn nicht direkt
+herunterladen — die Segmente müssen zuerst entschlüsselt werden. Den Download
+übernimmt deshalb ein einzelner **FFmpeg**-Durchlauf, der die Segmente holt und
+AES-128 nativ entschlüsselt (`-allowed_extensions ALL`, weil die Segmente als
+`.html` getarnt sind; `crypto` in der Protocol-Whitelist; und ein Referer, damit
+der `sign.bin`-Key geladen werden kann). Die bekannte Manifest-Dauer ergibt einen
+echten Fortschrittsbalken.
 
 ## Auto-Discovery
 
