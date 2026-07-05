@@ -63,12 +63,15 @@ Danach öffnet sich `http://localhost:8080` — beim ersten Start wird ein Setup
 | aniworld.to | Anime (Dub + Sub) | `/anime/stream/<slug>` |
 | serienstream.to | Serien | `/serie/<slug>` |
 | filmpalast.to | Filme | `/stream/<slug>` |
+| megakino.to | Filme & Serien | `/watch/<slug>/<id>` |
+| hanime.tv | Erwachsene / 18+ (Hentai) | `/videos/hentai/<slug>` |
 
 ## Sprachen & Provider
 
 **Sprachen (aniworld.to):** German Dub · English Sub · German Sub · English Dub
 **Sprachen (serienstream.to):** German Dub · English Dub · English Dub (German Sub)
-**Aktive Hoster:** VOE · Vidmoly · Vidoza · VeeV
+**Aktive Hoster:** VOE · Vidoza · Vidmoly · Vidara · VeeV · Vidavaca (hanime nutzt einen eigenen HLS-Stream)
+**⏳ Nicht implementiert:** Filemoon · Doodstream · LoadX · Luluvdo · Streamtape · Firestream · Vidsonic · Upbolt
 
 ## Links
 
