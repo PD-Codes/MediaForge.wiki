@@ -71,7 +71,6 @@ Danach öffnet sich `http://localhost:8080` — beim ersten Start wird ein Setup
 **Sprachen (aniworld.to):** German Dub · English Sub · German Sub · English Dub
 **Sprachen (serienstream.to):** German Dub · English Dub · English Dub (German Sub)
 **Aktive Hoster:** VOE · Vidoza · Vidmoly · Vidara · VeeV · Vidavaca (hanime nutzt einen eigenen HLS-Stream)
-**⏳ Nicht implementiert:** Filemoon · Doodstream · LoadX · Luluvdo · Streamtape · Firestream · Vidsonic · Upbolt
 
 ## Links
 

@@ -71,7 +71,6 @@ The UI opens at `http://localhost:8080` — on first start a setup token is prin
 **Languages (aniworld.to):** German Dub · English Sub · German Sub · English Dub
 **Languages (serienstream.to):** German Dub · English Dub · English Dub (German Sub)
 **Active hosts:** VOE · Vidoza · Vidmoly · Vidara · VeeV · Vidavaca (hanime uses its own HLS stream)
-**⏳ Not implemented:** Filemoon · Doodstream · LoadX · Luluvdo · Streamtape · Firestream · Vidsonic · Upbolt
 
 ## Links
 
