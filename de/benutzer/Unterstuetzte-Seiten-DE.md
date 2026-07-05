@@ -14,6 +14,7 @@ Von diesen Seiten können URLs übergeben werden:
 | SerienStream | s.to | ✅ Funktioniert | Serien, Deutsch/Englisch Dub |
 | FilmPalast | filmpalast.to | ✅ Funktioniert | Filme, Deutsch Dub |
 | MegaKino | megakino9.com | ✅ Funktioniert | Filme & Serien, Deutsch Dub (ein Post = eine Staffel) |
+| hanime | hanime.tv | ✅ Funktioniert | **Nicht jugendfrei / 18+**, standardmäßig deaktiviert — in den Einstellungen mit Altersbestätigung aktivierbar. Hentai; japanischer Ton + Untertitel; ein Franchise gilt als eine Serie |
 
 ## Video-Extraktoren
 
@@ -40,6 +41,7 @@ Die Hoster, die im Hintergrund den Stream liefern:
 - **SerienStream** — VOE, Vidoza
 - **FilmPalast** — VOE (bald Vidara und Vidsonic)
 - **MegaKino** — VOE
+- **hanime** — eigener AES-128-HLS-Stream (kein Fremd-Hoster); Metadaten und der signierte Stream werden über einen Headless-Browser aufgelöst
 
 ## Siehe auch
 

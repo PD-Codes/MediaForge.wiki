@@ -13,6 +13,7 @@ Every streaming source is registered as a `Provider` dataclass: URL patterns (se
 | FilmPalast | — | — | `FilmPalastEpisode` (movies have no season structure) |
 | MegaKino (series) | `MegakinoSeries` | `MegakinoSeason` | `MegakinoEpisode` (one post = one season; synthetic `…?episode=N` URLs) |
 | MegaKino (movie) | — | — | `MegakinoMovie` |
+| hanime (18+) | `HanimeSeries` | `HanimeSeason` | `HanimeEpisode` (franchise = series; synthetic `…?ep=N` URLs; browser-resolved AES-128 HLS) |
 
 `resolve_provider(url)` normalises the URL (e.g. `/serie/stream/<slug>` → `/serie/<slug>`, trailing slash) and returns the matching provider — or raises `ValueError("Unsupported URL")`.
 

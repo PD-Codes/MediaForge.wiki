@@ -17,6 +17,30 @@ Enabled (`SUPPORTED_PROVIDERS` in `config.py`):
 
 Present but disabled (commented out in `SUPPORTED_PROVIDERS`): Doodstream, Filemoon, LoadX, Luluvdo, Streamtape, Vidara.
 
+## hanime (special case — browser-based, no third-party hoster)
+
+hanime.tv doesn't use an external video hoster; it serves its own **AES-128
+encrypted HLS**. Since its Astro rewrite the site also **signs every `/api/v8`
+request** (handshake via `auth.hanime.tv` + a per-request signature) and the
+player only loads the stream **after the poster is clicked**, so plain HTTP
+can't reach the data. The provider therefore splits its work:
+
+- **Browsing / search** — the unsigned `search.htv-services.com` host, plain
+  HTTP (no browser). This is why start-page cards load instantly.
+- **Detail + stream** — a headless browser (`patchright`, same dependency as
+  VeeV) in `models/hanime_tv/browser.py`. `fetch_video(slug)` reads metadata
+  from the page's `ld+json` + DOM (title, poster, tags, censored, franchise
+  episodes) and, when a stream is needed, clicks the play overlay and
+  intercepts the `…highwinds-cdn.com/….m3u8` request. Results are cached for
+  5 min with a per-slug lock so opening a title spawns only one browser.
+
+The extractor `extractors/provider/hanime.py` exposes `get_direct_link_from_hanime`
+(returns the m3u8 via the scraper) and `download_from_hanime`, which runs **one
+FFmpeg pass** (`-allowed_extensions ALL`, `crypto` in the protocol whitelist,
+Referer for the `sign.bin` key). FFmpeg decrypts AES-128 natively, so no
+`pycryptodomex` is needed and there is no yt-dlp→FFmpeg delegation spam; the
+manifest duration gives a real progress bar (reported as the *Download* phase).
+
 ## Auto-discovery
 
 `extractors/__init__.py` imports **all modules** from `extractors/provider/` and registers every function whose name starts with `get_direct_link_from_` or `get_preview_image_link_from_` in the `provider_functions` dict:

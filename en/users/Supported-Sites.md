@@ -14,6 +14,7 @@ These are the websites you can pass URLs from:
 | SerienStream | s.to | ✅ Working | Series, German/English dub |
 | FilmPalast | filmpalast.to | ✅ Working | Movies, German dub |
 | MegaKino | megakino9.com | ✅ Working | Movies & series, German dub (one post = one season) |
+| hanime | hanime.tv | ✅ Working | **Adult / 18+**, disabled by default — enable in Settings with an age confirmation. Hentai; Japanese audio + subtitles; a franchise counts as one series |
 
 ## Video extractors
 
@@ -40,6 +41,7 @@ The video hosters used behind the scenes to deliver the stream:
 - **SerienStream** — VOE, Vidoza
 - **FilmPalast** — VOE (soon Vidara and Vidsonic)
 - **MegaKino** — VOE
+- **hanime** — its own AES-128 HLS stream (no third-party hoster); metadata and the signed stream are resolved through a headless browser
 
 ## See also
 
