@@ -41,7 +41,7 @@ Individual episodes, seasons or entire titles can be sent to the upscale queue s
 
 ## Add to Auto-Sync
 
-A series can be added to [AutoSync](AutoSync) directly via the **"Add to Auto-Sync"** action in its menu. Because the library only knows folder names, the app first searches **AniWorld** and **s.to** for the title and only proceeds if it is actually found there. If several sources match, a picker lets you choose which one (each result shows its source site and a match score). The standard AutoSync configuration dialog then opens (language, provider, path, episode filter). Movies are excluded, as AutoSync is episode-based.
+A series can be added to [AutoSync](AutoSync) directly via the **"Add to Auto-Sync"** action in its menu. Because the library only knows folder names, the app first searches **AniWorld** and **serienstream.to** for the title and only proceeds if it is actually found there. If several sources match, a picker lets you choose which one (each result shows its source site and a match score). The standard AutoSync configuration dialog then opens (language, provider, path, episode filter). Movies are excluded, as AutoSync is episode-based.
 
 ## External API
 

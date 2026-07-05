@@ -12,7 +12,7 @@ Auf der AutoSync-Seite (`/autosync`) wird pro Serie ein Job angelegt mit:
 
 | Feld | Beschreibung |
 |---|---|
-| Serien-URL | aniworld.to- oder s.to-Serie |
+| Serien-URL | aniworld.to- oder serienstream.to-Serie |
 | Sprache | Eine Sprache oder **All Languages** (lädt jede verfügbare Sprache; `English Sub` kann global ausgeschlossen werden) |
 | Provider | Hoster für die Downloads |
 | Custom Path | Optionales eigenes Download-Ziel |
@@ -23,7 +23,7 @@ Auf der AutoSync-Seite (`/autosync`) wird pro Serie ein Job angelegt mit:
 
 Ein Job wird über die **Suchseite** angelegt: im Serien-Dialog öffnet der Button **„Auto-Sync einrichten“** den Konfigurationsdialog (Sprache, Provider, Pfad, Episoden-Filter). Bestehende Jobs lassen sich auf der AutoSync-Seite über **Bearbeiten** anpassen.
 
-Ein Job lässt sich auch direkt aus der **[Bibliothek](Bibliothek-DE)** anlegen: Die Aktion **„Zu Auto-Sync hinzufügen“** sucht den Titel zuerst auf AniWorld und s.to — so werden nur Titel hinzugefügt, die tatsächlich auf einer Seite existieren. Werden mehrere Quellen gefunden, wählst du aus, welche verwendet wird; danach öffnet sich derselbe Konfigurationsdialog. Siehe [Zu Auto-Sync hinzufügen](Bibliothek-DE#zu-auto-sync-hinzufügen).
+Ein Job lässt sich auch direkt aus der **[Bibliothek](Bibliothek-DE)** anlegen: Die Aktion **„Zu Auto-Sync hinzufügen“** sucht den Titel zuerst auf AniWorld und serienstream.to — so werden nur Titel hinzugefügt, die tatsächlich auf einer Seite existieren. Werden mehrere Quellen gefunden, wählst du aus, welche verwendet wird; danach öffnet sich derselbe Konfigurationsdialog. Siehe [Zu Auto-Sync hinzufügen](Bibliothek-DE#zu-auto-sync-hinzufügen).
 
 Der **Zeitplan** (Intervall oder Wochenplan) gilt global für alle Jobs und wird in den [Einstellungen](Konfiguration-DE) gesetzt — siehe [Zeitplan](#zeitplan-intervall-oder-wochenplan). Der Worker prüft alle 10 Sekunden, welche Jobs fällig sind; Änderungen wirken sofort.
 
@@ -34,7 +34,7 @@ Standardmäßig synchronisiert ein Job **alle** Staffeln. Über den Filter im Ei
 - **Alles synchronisieren** — alle Staffeln und Episoden, inklusive künftiger. Keine Auswahl nötig (die Staffelliste wird in diesem Modus ausgeblendet).
 - **Nur Ausgewähltes** — die Staffeln der Serie werden geladen und sind aufklappbar; pro Staffel wählst du per Klick einzelne Episoden als Chips an/ab. Das Häkchen an der Staffel = ganze Staffel inkl. künftiger Folgen; eine Teilauswahl wird als Bereich gespeichert (z. B. `1-12`). Nicht angehakte Staffeln werden nicht gesynct, neue Staffeln bleiben außen vor, bis du sie freischaltest.
 
-**aniworld vs. s.to:** Die Auswahl basiert auf der echten Staffelliste der Serie — du musst die Unterschiede der Seiten nicht kennen. Auf s.to erscheinen Specials als `Staffel 0` in der Liste; auf aniworld liegen Filme/OVAs in einer eigenen **„Filme/Specials“**-Sammlung.
+**aniworld vs. serienstream.to:** Die Auswahl basiert auf der echten Staffelliste der Serie — du musst die Unterschiede der Seiten nicht kennen. Auf serienstream.to erscheinen Specials als `Staffel 0` in der Liste; auf aniworld liegen Filme/OVAs in einer eigenen **„Filme/Specials“**-Sammlung.
 
 **Filme/Specials** haben einen eigenen Schalter (kein Episoden-Filter) und einen **separaten Download-Pfad**, sodass Serie und Filme in getrennten Ordnern landen können. FilmPalast-Filme sind davon nicht betroffen.
 

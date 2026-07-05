@@ -20,7 +20,7 @@ SyncPlay is a **native, server-authoritative** watch-together feature built enti
 
 - **Down:** Server-Sent Events — `GET /api/syncplay/stream?token=…` streams JSON events.
 - **Up:** plain `POST /api/syncplay/*` for actions.
-- The **token** is a per-member room session token (`secrets.token_urlsafe`). It identifies the member *and* doubles as the guest auth token.
+- The **token** is a per-member room session token (`secretserienstream.token_urlsafe`). It identifies the member *and* doubles as the guest auth token.
 
 ## Rooms & members
 

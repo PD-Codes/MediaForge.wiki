@@ -28,6 +28,7 @@ The interface is built as a **Progressive Web App (PWA)** — it can be "install
 | **AutoSync** | `/autosync` | Automatic series synchronisation ([AutoSync](AutoSync)) |
 | **Statistics** | `/stats` | Download, queue and sync statistics |
 | **Download History** | `/history` | Searchable per-episode log with start/end time and details ([Download History](Download-History)) |
+| **UpTime** | `/uptime` | Uptime-Kuma-style live monitoring of the source sites — appears when enabled under Integrations → UpTime ([Integrations](Integrations#uptime-monitoring)) |
 
 ### System
 
@@ -43,12 +44,12 @@ The interface is built as a **Progressive Web App (PWA)** — it can be "install
 The search bar on the home page queries, depending on the selected source:
 
 - **AniWorld** — anime search via the aniworld.to API
-- **s.to** — series search via serienstream.to
+- **serienstream.to** — series search via serienstream.to
 - **FilmPalast** — movie search via the autocomplete API; result URLs are validated automatically (umlauts in titles are handled)
 
 ## Languages & providers in the picker
 
-| Key | aniworld.to | s.to |
+| Key | aniworld.to | serienstream.to |
 |---|---|---|
 | 1 | German Dub | German Dub |
 | 2 | English Sub | English Dub |

@@ -41,7 +41,7 @@ Einzelne Episoden, Staffeln oder ganze Titel können direkt aus der Bibliothek i
 
 ## Zu Auto-Sync hinzufügen
 
-Eine Serie lässt sich über die Aktion **„Zu Auto-Sync hinzufügen“** im Menü direkt zum [AutoSync](AutoSync-DE) hinzufügen. Da die Bibliothek nur Ordnernamen kennt, sucht die App den Titel zuerst auf **AniWorld** und **s.to** und fährt nur fort, wenn er dort tatsächlich gefunden wird. Werden mehrere Quellen gefunden, wählst du über eine Auswahl, welche verwendet wird (jeder Treffer zeigt seine Quelle und einen Übereinstimmungswert). Anschließend öffnet sich der übliche AutoSync-Konfigurationsdialog (Sprache, Provider, Pfad, Episoden-Filter). Filme sind ausgenommen, da AutoSync episodenbasiert ist.
+Eine Serie lässt sich über die Aktion **„Zu Auto-Sync hinzufügen“** im Menü direkt zum [AutoSync](AutoSync-DE) hinzufügen. Da die Bibliothek nur Ordnernamen kennt, sucht die App den Titel zuerst auf **AniWorld** und **serienstream.to** und fährt nur fort, wenn er dort tatsächlich gefunden wird. Werden mehrere Quellen gefunden, wählst du über eine Auswahl, welche verwendet wird (jeder Treffer zeigt seine Quelle und einen Übereinstimmungswert). Anschließend öffnet sich der übliche AutoSync-Konfigurationsdialog (Sprache, Provider, Pfad, Episoden-Filter). Filme sind ausgenommen, da AutoSync episodenbasiert ist.
 
 ## Externe API
 

@@ -12,7 +12,7 @@ On the AutoSync page (`/autosync`) you create one job per series with:
 
 | Field | Description |
 |---|---|
-| Series URL | aniworld.to or s.to series |
+| Series URL | aniworld.to or serienstream.to series |
 | Language | A single language or **All Languages** (downloads every available language; `English Sub` can be excluded globally) |
 | Provider | Host used for the downloads |
 | Custom path | Optional dedicated download target |
@@ -23,7 +23,7 @@ On the AutoSync page (`/autosync`) you create one job per series with:
 
 A job is created from the **search page**: in the series dialog the **"Set up Auto-Sync"** button opens the configuration dialog (language, provider, path, episode filter). Existing jobs can be changed via **Edit** on the AutoSync page.
 
-You can also create a job straight from the **[Library](Library)**: the **"Add to Auto-Sync"** action on a series first searches AniWorld and s.to for that title — so only titles that actually exist on a site are added. If several sources match, you pick which one to use, then the same configuration dialog opens. See [Add to Auto-Sync](Library#add-to-auto-sync).
+You can also create a job straight from the **[Library](Library)**: the **"Add to Auto-Sync"** action on a series first searches AniWorld and serienstream.to for that title — so only titles that actually exist on a site are added. If several sources match, you pick which one to use, then the same configuration dialog opens. See [Add to Auto-Sync](Library#add-to-auto-sync).
 
 The **schedule** (interval or weekly plan) is global for all jobs and is set in [Settings](Configuration) — see [Schedule](#schedule-interval-or-weekly-plan). The worker checks every 10 seconds which jobs are due; changes take effect immediately.
 
@@ -34,7 +34,7 @@ By default a job syncs **all** seasons. The filter in the setup/edit dialog lets
 - **Sync everything** — all seasons and episodes, including future ones. No selection needed (the season list is hidden in this mode).
 - **Only selected** — the series' seasons are loaded and expandable; per season you click individual episodes as chips to include/exclude. The season checkbox = the whole season incl. future episodes; a partial selection is stored as a range (e.g. `1-12`). Unchecked seasons are not synced, and brand-new seasons stay out until you enable them.
 
-**aniworld vs. s.to:** the selection is based on the series' real season list — you don't need to know the sites' differences. On s.to, specials appear as `Season 0` in the list; on aniworld, movies/OVAs live in a dedicated **"Movies/specials"** collection.
+**aniworld vs. serienstream.to:** the selection is based on the series' real season list — you don't need to know the sites' differences. On serienstream.to, specials appear as `Season 0` in the list; on aniworld, movies/OVAs live in a dedicated **"Movies/specials"** collection.
 
 **Movies/specials** have their own toggle (no per-episode filter) and a **separate download path**, so series and movies can land in different folders. FilmPalast movies are unaffected.
 

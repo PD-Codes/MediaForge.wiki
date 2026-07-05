@@ -4,7 +4,7 @@
 
 **Version 2.5.7** · Python ≥ 3.9 · Windows / macOS / Linux / Docker · WebUI-only
 
-MediaForge ist ein WebUI-basiertes Tool zum Herunterladen von Anime, Serien und Filmen von [aniworld.to](https://aniworld.to), [s.to](https://s.to) und [filmpalast.to](https://filmpalast.to). Das Projekt ist ein Fork des ursprünglichen AniWorld-Downloaders und wird von TheMRX13 und Domekologe aktiv weiterentwickelt. Die CLI wurde vollständig entfernt — der Befehl `mediaforge` startet direkt die Weboberfläche.
+MediaForge ist ein WebUI-basiertes Tool zum Herunterladen von Anime, Serien und Filmen von [aniworld.to](https://aniworld.to), [serienstream.to](https://serienstream.to) und [filmpalast.to](https://filmpalast.to). Das Projekt ist ein Fork des ursprünglichen AniWorld-Downloaders und wird von TheMRX13 und Domekologe aktiv weiterentwickelt. Die CLI wurde vollständig entfernt — der Befehl `mediaforge` startet direkt die Weboberfläche.
 
 ![Screenshot: WebUI Startseite](https://cdn.domekologe.eu/d6c3daa9-2e80-4cdb-8191-5c700b811e2e/9f2fee2a-6b6c-43dd-986c-be2433542317/037e0d0b-d961-44d7-994d-d48c91e05f11.png)
 
@@ -61,13 +61,13 @@ Danach öffnet sich `http://localhost:8080` — beim ersten Start wird ein Setup
 | Quelle | Inhalte | URL-Schema |
 |---|---|---|
 | aniworld.to | Anime (Dub + Sub) | `/anime/stream/<slug>` |
-| s.to / serienstream.to | Serien | `/serie/<slug>` |
+| serienstream.to | Serien | `/serie/<slug>` |
 | filmpalast.to | Filme | `/stream/<slug>` |
 
 ## Sprachen & Provider
 
 **Sprachen (aniworld.to):** German Dub · English Sub · German Sub · English Dub
-**Sprachen (s.to):** German Dub · English Dub · English Dub (German Sub)
+**Sprachen (serienstream.to):** German Dub · English Dub · English Dub (German Sub)
 **Aktive Hoster:** VOE · Vidmoly · Vidoza · VeeV
 
 ## Links

@@ -90,3 +90,24 @@ Mit **Verbindung testen** lassen sich die Zugangsdaten prüfen; bei einem Konto-
 ## DNS
 
 Die DNS-Integration (Cloudflare/Google/Quad9/Custom DoH) ist unter [Konfiguration](Konfiguration-DE#dns-einstellungen) beschrieben.
+
+
+## UpTime-Überwachung
+
+Natives, eingebautes Monitoring der Quellen-Seiten — kein externes Uptime Kuma nötig. Aktiviere es unter **Integrationen → UpTime**; anschließend erscheint ein **UpTime**-Eintrag in der Seitenleiste mit einem Live-Dashboard unter `/uptime`.
+
+| Option | Beschreibung |
+|---|---|
+| UpTime-Überwachung aktivieren | Hauptschalter — startet die Hintergrund-Überwachung und fügt den Seitenleisten-Eintrag hinzu |
+| Prüfintervall | Wie oft jede Seite geprüft wird (Minimum 1 Minute) |
+| Speicherdauer | Wie lange die Verlaufsdaten aufbewahrt werden (maximal 7 Tage) |
+| Timeout | Anfrage-Timeout pro Prüfung (5–120 s) |
+| Überwachte Quellen | Wähle, welche Quellen-Seiten (AniWorld, SerienStream, FilmPalast, MegaKino, hanime) überwacht werden |
+
+Jede Prüfung nutzt **dieselbe Erreichbarkeits- und Echtheits-Verifizierung wie der [DNS-Test](Konfiguration-DE#dns-einstellungen)** — eine Seite gilt nur als online, wenn der echte Inhalt antwortet; eine ISP-/CUII-Sperrseite wird **nicht** als online gewertet. Zustände je Seite:
+
+- **Online** — erreichbar und die echte Seite wurde verifiziert.
+- **Eingeschränkt** — erreichbar, aber der Inhalt konnte nicht bestätigt werden (z. B. eine Cloudflare-Challenge-Seite).
+- **Offline** — nicht erreichbar oder eine Sperr-/ISP-Seite wurde erkannt.
+
+Das Dashboard zeigt jede überwachte Quelle als volle Reihe mit Uptime-%, durchschnittlicher Antwortzeit, einem Heartbeat-Verlauf (mit der Maus über einen Balken fahren zeigt Zeitpunkt, Status und Antwortzeit) und der letzten Fehlermeldung. Es aktualisiert sich alle paar Sekunden live — ohne die Seite neu zu laden.

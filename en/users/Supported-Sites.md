@@ -11,7 +11,7 @@ These are the websites you can pass URLs from:
 | Site | URL | Status | Notes |
 | --- | --- | --- | --- |
 | AniWorld | aniworld.to | ✅ Working | Anime, German/English dub & sub |
-| SerienStream | s.to | ✅ Working | Series, German/English dub |
+| SerienStream | serienstream.to | ✅ Working | Series, German/English dub (the old `s.to` domain was deactivated) |
 | FilmPalast | filmpalast.to | ✅ Working | Movies, German dub |
 | MegaKino | megakino.to | ✅ Working | Movies & series, German dub (one post = one season) |
 | hanime | hanime.tv | ✅ Working | **Adult / 18+**, disabled by default — enable in Settings with an age confirmation. Hentai; Japanese audio + subtitles; a franchise counts as one series |

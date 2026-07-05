@@ -11,7 +11,7 @@ Von diesen Seiten können URLs übergeben werden:
 | Seite | URL | Status | Hinweise |
 | --- | --- | --- | --- |
 | AniWorld | aniworld.to | ✅ Funktioniert | Anime, Deutsch/Englisch Dub & Sub |
-| SerienStream | s.to | ✅ Funktioniert | Serien, Deutsch/Englisch Dub |
+| SerienStream | serienstream.to | ✅ Funktioniert | Serien, Deutsch/Englisch Dub (die alte `s.to`-Domain wurde deaktiviert) |
 | FilmPalast | filmpalast.to | ✅ Funktioniert | Filme, Deutsch Dub |
 | MegaKino | megakino.to | ✅ Funktioniert | Filme & Serien, Deutsch Dub (ein Post = eine Staffel) |
 | hanime | hanime.tv | ✅ Funktioniert | **Nicht jugendfrei / 18+**, standardmäßig deaktiviert — in den Einstellungen mit Altersbestätigung aktivierbar. Hentai; japanischer Ton + Untertitel; ein Franchise gilt als eine Serie |

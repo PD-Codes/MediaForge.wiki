@@ -74,7 +74,7 @@ All internal endpoints require a logged-in session; POST/PUT/DELETE require `Con
 | Method | Path | Description |
 |---|---|---|
 | GET/POST | `/api/autosync` | List / create jobs *(create: admin)*; body incl. `language`, `provider`, `custom_path_id`, `episode_filter` (JSON), `movie_custom_path_id` |
-| POST | `/api/autosync/site-search` | Resolve a title to candidate series on AniWorld/s.to (used by the Library "Add to Auto-Sync"); body `{title}`, returns `results[]` with `site`, `site_label`, `title`, `url`, `score` |
+| POST | `/api/autosync/site-search` | Resolve a title to candidate series on AniWorld/serienstream.to (used by the Library "Add to Auto-Sync"); body `{title}`, returns `results[]` with `site`, `site_label`, `title`, `url`, `score` |
 | PUT/DELETE | `/api/autosync/<id>` | Update (incl. `episode_filter`, `movie_custom_path_id`, `group_name`) / delete *(admin)* |
 | POST | `/api/autosync/<id>/sync`, `/api/autosync/sync-all` | Sync immediately |
 | GET/POST | `/api/autosync/export`, `/api/autosync/import`, `/api/autosync/batch` | Backup / restore / bulk add. `batch` actions: `enable`, `disable`, `set_path`, `set_group` (+`group_name`), `remove_group`, `delete` |

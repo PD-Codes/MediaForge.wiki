@@ -37,7 +37,7 @@ Alle Einstellungen werden in der Datenbank gespeichert; eine `.env`-Datei wird n
 
 ## 3. Erster Download
 
-1. Auf der **Startseite** in die Suchleiste den Titel eingeben. Über die Quellen-Auswahl kann zwischen AniWorld (Anime), s.to (Serien) und FilmPalast (Filme) gewechselt werden.
+1. Auf der **Startseite** in die Suchleiste den Titel eingeben. Über die Quellen-Auswahl kann zwischen AniWorld (Anime), serienstream.to (Serien) und FilmPalast (Filme) gewechselt werden.
 2. Treffer anklicken — Staffeln und Episoden werden geladen.
 3. Episoden auswählen, **Sprache** und **Provider** wählen, optional einen eigenen Zielpfad (Custom Path).
 4. **Download** starten — der Auftrag landet in der Queue (Sidebar-Button „Queue“).

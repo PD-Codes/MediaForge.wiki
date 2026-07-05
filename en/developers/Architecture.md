@@ -18,7 +18,7 @@ src/mediaforge/
 │   └── provider/              # One module per video host (voe.py, vidoza.py, …)
 ├── models/
 │   ├── aniworld_to/           # Series / Season / Episode for aniworld.to
-│   ├── s_to/                  # Series / Season / Episode for s.to
+│   ├── s_to/                  # Series / Season / Episode for serienstream.to
 │   ├── filmpalast_to/         # Episode (movie) for filmpalast.to
 │   └── common/                # Download logic: yt-dlp + FFmpeg, progress
 ├── playwright/

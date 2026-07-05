@@ -90,3 +90,24 @@ Use **Test connection** to validate the credentials; for an account login it rep
 ## DNS
 
 The DNS integration (Cloudflare/Google/Quad9/custom DoH) is described under [Configuration](Configuration#dns-settings).
+
+
+## UpTime monitoring
+
+Native, built-in monitoring of the source sites — no external Uptime Kuma needed. Enable it under **Integrations → UpTime**; an **UpTime** entry then appears in the sidebar with a live dashboard at `/uptime`.
+
+| Option | Description |
+|---|---|
+| Enable UpTime monitoring | Master switch — starts the background monitor and adds the sidebar entry |
+| Check interval | How often each site is checked (minimum 1 minute) |
+| Retention | How long heartbeats are kept (maximum 7 days) |
+| Timeout | Request timeout per check (5–120 s) |
+| Tracked sources | Choose which source sites (AniWorld, SerienStream, FilmPalast, MegaKino, hanime) are monitored |
+
+Each check uses the **same reachability + real-site verification as the [DNS test](Configuration#dns-settings)**, so a site counts as up only when the genuine content answers — an ISP/CUII block page is **not** treated as online. States per site:
+
+- **Online** — reachable and the real site was verified.
+- **Degraded** — reachable but the content couldn't be confirmed (e.g. a Cloudflare challenge page).
+- **Offline** — unreachable, or a block/ISP page was detected.
+
+The dashboard lists every tracked source as a full-width row with uptime %, average response time, a heartbeat history (hover a bar to see the time, status and response time) and the last error message. It refreshes itself live every few seconds — no page reload.

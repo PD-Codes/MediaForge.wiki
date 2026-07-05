@@ -39,11 +39,11 @@ Available placeholders: `{title}`, `{year}`, `{imdbid}`, `{season}`, `{episode}`
 
 ## Sources (start page & search)
 
-The three built-in sources — **AniWorld** (anime), **S.TO** (series) and **FilmPalast** (movies) — can be reordered and toggled from the settings page. All options are stored **globally** in the database and are **admin only**. They have no environment variable (DB only).
+The three built-in sources — **AniWorld** (anime), **SerienStream** (series) and **FilmPalast** (movies) — can be reordered and toggled from the settings page. All options are stored **globally** in the database and are **admin only**. They have no environment variable (DB only).
 
 ### Order & sections (Settings → Design)
 
-Under *Settings → Design → Source order* you decide how the sources appear on the start page — either by **dragging** the rows or using the **up/down arrows**. For AniWorld and S.TO you can additionally:
+Under *Settings → Design → Source order* you decide how the sources appear on the start page — either by **dragging** the rows or using the **up/down arrows**. For AniWorld and SerienStream you can additionally:
 
 - toggle the **New** and **Popular** sections on or off independently, and
 - choose whether **New** or **Popular** is shown first.
@@ -58,13 +58,13 @@ The **Sources** tab lets you switch each source on or off. A disabled source is 
 |---|---|---|---|
 | Source order | `home_source_order` | `aniworld,sto,filmpalast` | Order of the source blocks on the start page |
 | Section order (AniWorld) | `home_section_order_aniworld` | `new,popular` | Whether New or Popular is shown first |
-| Section order (S.TO) | `home_section_order_sto` | `new,popular` | Whether New or Popular is shown first |
+| Section order (SerienStream) | `home_section_order_sto` | `new,popular` | Whether New or Popular is shown first |
 | Show New (AniWorld) | `source_show_new_aniworld` | `1` | Show/hide the "New Anime" section |
 | Show Popular (AniWorld) | `source_show_popular_aniworld` | `1` | Show/hide the "Popular Anime" section |
-| Show New (S.TO) | `source_show_new_sto` | `1` | Show/hide the "New Series" section |
-| Show Popular (S.TO) | `source_show_popular_sto` | `1` | Show/hide the "Popular Series" section |
+| Show New (SerienStream) | `source_show_new_sto` | `1` | Show/hide the "New Series" section |
+| Show Popular (SerienStream) | `source_show_popular_sto` | `1` | Show/hide the "Popular Series" section |
 | AniWorld enabled | `source_enabled_aniworld` | `1` | Show/load AniWorld on the start page |
-| S.TO enabled | `source_enabled_sto` | `1` | Show/load S.TO on the start page |
+| SerienStream enabled | `source_enabled_sto` | `1` | Show/load SerienStream on the start page |
 | FilmPalast enabled | `source_enabled_filmpalast` | `1` | Show/load FilmPalast on the start page |
 | Hide disabled from search | `sources_hide_in_search` | `0` | Also skip disabled sources in search results |
 
@@ -112,7 +112,7 @@ If your ISP's DNS blocks the streaming sites, an alternative resolver can be sel
 | `quad9` | 9.9.9.9 (DoH) |
 | `custom` | Your own server IP |
 
-The switch works on two levels: the app's HTTP requests use DNS-over-HTTPS (niquests), and `socket.getaddrinfo` is patched so subprocesses like FFmpeg use the chosen server too. A built-in **DNS test** checks reachability of aniworld.to, s.to and filmpalast.to.
+The switch works on two levels: the app's HTTP requests use DNS-over-HTTPS (niquests), and `socket.getaddrinfo` is patched so subprocesses like FFmpeg use the chosen server too. A built-in **DNS test** checks all source sites (aniworld.to, serienstream.to, filmpalast.to, megakino.to, hanime.tv). It verifies not only reachability but that the **real site** answers: resolved IPs are labelled with their CDN provider (e.g. Cloudflare), and an ISP/CUII **block page is flagged as such** instead of counting as reachable. The same check powers [UpTime monitoring](Integrations#uptime-monitoring).
 
 ## Syncplay
 

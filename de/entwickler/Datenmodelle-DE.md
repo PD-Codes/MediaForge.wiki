@@ -9,7 +9,7 @@ Jede Streaming-Quelle ist als `Provider`-Dataclass registriert: URL-Patterns (Se
 | Quelle | series_cls | season_cls | episode_cls |
 |---|---|---|---|
 | AniWorld | `AniworldSeries` | `AniworldSeason` | `AniworldEpisode` |
-| SerienStream (s.to) | `SerienstreamSeries` | `SerienstreamSeason` | `SerienstreamEpisode` |
+| SerienStream (serienstream.to) | `SerienstreamSeries` | `SerienstreamSeason` | `SerienstreamEpisode` |
 | FilmPalast | — | — | `FilmPalastEpisode` (Filme haben keine Staffel-Struktur) |
 | MegaKino (Serie) | `MegakinoSeries` | `MegakinoSeason` | `MegakinoEpisode` (ein Post = eine Staffel; synthetische `…?episode=N`-URLs) |
 | MegaKino (Film) | — | — | `MegakinoMovie` |
@@ -30,7 +30,7 @@ Lazy-ladende Properties (HTML wird erst beim ersten Zugriff geholt und gecacht):
 
 `title`, `title_cleaned`, `description`, `genres`, `release_year`, `poster_url`, `directors`, `actors`, `producer`, `country`, `age_rating`, `rating`, `imdb` (IMDB-ID), `mal_id` (nur AniWorld), `has_movies`, `seasons`, `season_count`.
 
-> Hinweis Poster-URLs: Manche s.to-Serien verwenden im Poster-Pfad eine Hash-ID statt des Serien-Slugs — die Extraktion ist entsprechend generalisiert.
+> Hinweis Poster-URLs: Manche serienstream.to-Serien verwenden im Poster-Pfad eine Hash-ID statt des Serien-Slugs — die Extraktion ist entsprechend generalisiert.
 
 ## Season
 
@@ -65,7 +65,7 @@ Site-Sprach-Keys werden auf semantische Enums gemappt:
 | 3 | German Sub | JAPANESE | GERMAN |
 | 4 | English Dub | ENGLISH | — |
 
-s.to nutzt dieselben Keys mit eigenen Labels (1 = German Dub, 2 = English Dub, 3 = English Dub mit German Sub). Hilfs-Maps: `LANG_KEY_MAP`, `LANG_LABELS`, `LANG_CODE_MAP` (ISO-639-2 für FFmpeg-Tags) und die Inversen.
+serienstream.to nutzt dieselben Keys mit eigenen Labels (1 = German Dub, 2 = English Dub, 3 = English Dub mit German Sub). Hilfs-Maps: `LANG_KEY_MAP`, `LANG_LABELS`, `LANG_CODE_MAP` (ISO-639-2 für FFmpeg-Tags) und die Inversen.
 
 ## URL-Patterns
 

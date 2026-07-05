@@ -39,11 +39,11 @@ Verfügbare Platzhalter: `{title}`, `{year}`, `{imdbid}`, `{season}`, `{episode}
 
 ## Quellen (Startseite & Suche)
 
-Die drei eingebauten Quellen — **AniWorld** (Anime), **S.TO** (Serien) und **FilmPalast** (Filme) — lassen sich auf der Settings-Seite sortieren und ein-/ausschalten. Alle Optionen werden **global** in der Datenbank gespeichert und sind **nur für Admins** verfügbar. Sie haben keine Umgebungsvariable (nur DB).
+Die drei eingebauten Quellen — **AniWorld** (Anime), **SerienStream** (Serien) und **FilmPalast** (Filme) — lassen sich auf der Settings-Seite sortieren und ein-/ausschalten. Alle Optionen werden **global** in der Datenbank gespeichert und sind **nur für Admins** verfügbar. Sie haben keine Umgebungsvariable (nur DB).
 
 ### Reihenfolge & Bereiche (Einstellungen → Design)
 
-Unter *Einstellungen → Design → Reihenfolge der Quellen* legst du fest, in welcher Reihenfolge die Quellen auf der Startseite erscheinen — entweder per **Ziehen** der Zeilen oder über die **Hoch/Runter-Pfeile**. Für AniWorld und S.TO kannst du zusätzlich:
+Unter *Einstellungen → Design → Reihenfolge der Quellen* legst du fest, in welcher Reihenfolge die Quellen auf der Startseite erscheinen — entweder per **Ziehen** der Zeilen oder über die **Hoch/Runter-Pfeile**. Für AniWorld und SerienStream kannst du zusätzlich:
 
 - die Bereiche **Neu** und **Beliebt** unabhängig voneinander ein- oder ausschalten und
 - wählen, ob **Neu** oder **Beliebt** zuerst angezeigt wird.
@@ -58,13 +58,13 @@ Im Tab **Quellen** schaltest du jede Quelle einzeln an oder aus. Eine deaktivier
 |---|---|---|---|
 | Reihenfolge der Quellen | `home_source_order` | `aniworld,sto,filmpalast` | Reihenfolge der Quellen-Blöcke auf der Startseite |
 | Bereichsreihenfolge (AniWorld) | `home_section_order_aniworld` | `new,popular` | Ob Neu oder Beliebt zuerst kommt |
-| Bereichsreihenfolge (S.TO) | `home_section_order_sto` | `new,popular` | Ob Neu oder Beliebt zuerst kommt |
+| Bereichsreihenfolge (SerienStream) | `home_section_order_sto` | `new,popular` | Ob Neu oder Beliebt zuerst kommt |
 | Neu anzeigen (AniWorld) | `source_show_new_aniworld` | `1` | Bereich „Neue Animes" ein-/ausblenden |
 | Beliebt anzeigen (AniWorld) | `source_show_popular_aniworld` | `1` | Bereich „Beliebte Animes" ein-/ausblenden |
-| Neu anzeigen (S.TO) | `source_show_new_sto` | `1` | Bereich „Neue Serien" ein-/ausblenden |
-| Beliebt anzeigen (S.TO) | `source_show_popular_sto` | `1` | Bereich „Beliebte Serien" ein-/ausblenden |
+| Neu anzeigen (SerienStream) | `source_show_new_sto` | `1` | Bereich „Neue Serien" ein-/ausblenden |
+| Beliebt anzeigen (SerienStream) | `source_show_popular_sto` | `1` | Bereich „Beliebte Serien" ein-/ausblenden |
 | AniWorld aktiv | `source_enabled_aniworld` | `1` | AniWorld auf der Startseite anzeigen/laden |
-| S.TO aktiv | `source_enabled_sto` | `1` | S.TO auf der Startseite anzeigen/laden |
+| SerienStream aktiv | `source_enabled_sto` | `1` | SerienStream auf der Startseite anzeigen/laden |
 | FilmPalast aktiv | `source_enabled_filmpalast` | `1` | FilmPalast auf der Startseite anzeigen/laden |
 | Deaktivierte aus Suche ausblenden | `sources_hide_in_search` | `0` | Deaktivierte Quellen auch in Suchergebnissen überspringen |
 
@@ -118,7 +118,7 @@ Falls die Streaming-Seiten vom eigenen ISP-DNS blockiert werden, kann ein altern
 | `quad9` | 9.9.9.9 (DoH) |
 | `custom` | Eigene Server-IP |
 
-Die Umstellung wirkt auf zwei Ebenen: HTTP-Anfragen der App nutzen DNS-over-HTTPS (niquests), und `socket.getaddrinfo` wird gepatcht, damit auch Subprozesse wie FFmpeg den gewählten Server verwenden. Ein eingebauter **DNS-Test** prüft die Erreichbarkeit von aniworld.to, s.to und filmpalast.to.
+Die Umstellung wirkt auf zwei Ebenen: HTTP-Anfragen der App nutzen DNS-over-HTTPS (niquests), und `socket.getaddrinfo` wird gepatcht, damit auch Subprozesse wie FFmpeg den gewählten Server verwenden. Ein eingebauter **DNS-Test** prüft alle Quellen-Seiten (aniworld.to, serienstream.to, filmpalast.to, megakino.to, hanime.tv). Er prüft nicht nur die Erreichbarkeit, sondern ob die **echte Seite** antwortet: aufgelöste IPs werden mit ihrem CDN-Anbieter beschriftet (z. B. Cloudflare), und eine ISP-/CUII-**Sperrseite wird als solche erkannt**, statt als erreichbar zu gelten. Dieselbe Prüfung treibt das [UpTime-Monitoring](Integrationen-DE#uptime-überwachung) an.
 
 ![Screenshot: DNS](assets/settings-network.png)
 

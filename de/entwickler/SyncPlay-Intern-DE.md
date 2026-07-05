@@ -20,7 +20,7 @@ SyncPlay ist ein **natives, server-autoritatives** Watch-Together-Feature, kompl
 
 - **Runter:** Server-Sent Events — `GET /api/syncplay/stream?token=…` streamt JSON-Events.
 - **Hoch:** einfaches `POST /api/syncplay/*` für Aktionen.
-- Der **Token** ist ein Raum-Session-Token pro Mitglied (`secrets.token_urlsafe`). Er identifiziert das Mitglied *und* dient zugleich als Gast-Auth-Token.
+- Der **Token** ist ein Raum-Session-Token pro Mitglied (`secretserienstream.token_urlsafe`). Er identifiziert das Mitglied *und* dient zugleich als Gast-Auth-Token.
 
 ## Räume & Mitglieder
 

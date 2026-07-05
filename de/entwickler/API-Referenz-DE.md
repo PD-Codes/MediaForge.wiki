@@ -74,7 +74,7 @@ Alle internen Endpoints erfordern eine eingeloggte Session; POST/PUT/DELETE verl
 | Methode | Pfad | Beschreibung |
 |---|---|---|
 | GET/POST | `/api/autosync` | Jobs auflisten / anlegen *(Anlegen: Admin)*; Body u. a. `language`, `provider`, `custom_path_id`, `episode_filter` (JSON), `movie_custom_path_id` |
-| POST | `/api/autosync/site-search` | Titel zu Kandidaten-Serien auf AniWorld/s.to auflösen (für „Zu Auto-Sync hinzufügen“ in der Bibliothek); Body `{title}`, liefert `results[]` mit `site`, `site_label`, `title`, `url`, `score` |
+| POST | `/api/autosync/site-search` | Titel zu Kandidaten-Serien auf AniWorld/serienstream.to auflösen (für „Zu Auto-Sync hinzufügen“ in der Bibliothek); Body `{title}`, liefert `results[]` mit `site`, `site_label`, `title`, `url`, `score` |
 | PUT/DELETE | `/api/autosync/<id>` | Ändern (auch `episode_filter`, `movie_custom_path_id`, `group_name`) / löschen *(Admin)* |
 | POST | `/api/autosync/<id>/sync`, `/api/autosync/sync-all` | Sofort synchronisieren |
 | GET/POST | `/api/autosync/export`, `/api/autosync/import`, `/api/autosync/batch` | Sichern / Wiederherstellen / Mehrfach-Anlage. `batch`-Aktionen: `enable`, `disable`, `set_path`, `set_group` (+`group_name`), `remove_group`, `delete` |
