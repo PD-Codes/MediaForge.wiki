@@ -14,6 +14,9 @@ FFmpeg ist zwingend erforderlich — ohne FFmpeg funktionieren Downloads nicht. 
 
 Beim ersten Start lädt die App außerdem automatisch einen Patchright-Chromium-Browser herunter. Dieser wird für das Lösen von Captchas benötigt (siehe [Download-System](Download-System-DE)).
 
+> [!WARNING]
+> **NAS-Geräte (UGREEN, Synology):** Beide werden **unterstützt**, allerdings ist der Code **nicht** für diese beiden NAS-Plattformen **optimiert** (und wird es auch nicht) — mit **wiederkehrenden Problemen ist zu rechnen**. Wir helfen gerne bei der **Installation**, optimieren MediaForge aber nicht für UGREEN oder Synology. Für einen möglichst reibungslosen Betrieb [Docker](Docker-DE) auf einem normalen Linux-, Windows- oder macOS-Host verwenden.
+
 ## Python installieren
 
 Falls `python --version` keine Version `3.9` oder neuer anzeigt, zuerst Python installieren:

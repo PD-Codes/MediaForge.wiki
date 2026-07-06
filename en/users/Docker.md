@@ -4,6 +4,9 @@
 
 Official image: **`ghcr.io/pd-codes/mediaforge:latest`** (Debian-based, includes FFmpeg, mpv, Xvfb and Patchright Chromium for captchas).
 
+> [!WARNING]
+> **NAS devices (UGREEN, Synology):** Both are **supported**, but MediaForge's code is **not optimized** for these two NAS platforms and will not be — so **expect recurring issues** (Docker permissions, storage/DSM quirks, the captcha browser). We're happy to **help with installation**, but we do not optimize MediaForge for UGREEN or Synology. For the smoothest experience, use a standard Linux, Windows or macOS Docker host.
+
 ## docker-compose (recommended)
 
 ```yaml
