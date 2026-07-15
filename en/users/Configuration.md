@@ -158,6 +158,16 @@ When enabled, an available update is installed automatically at the selected tim
 | Hard timeout | `watchdog_hang_timeout` / `MEDIAFORGE_HANG_TIMEOUT` | `1800` s | Maximum total duration of one episode download |
 | Stall timeout | `watchdog_stall_timeout` / `MEDIAFORGE_STALL_TIMEOUT` | `3600` s | Abort when no progress for this long |
 
+## Telemetry
+
+Telemetry is **opt-in** and consent-gated: a first-run dialog asks for consent, and **nothing is sent without it**. Consent is staged:
+
+- **Stage 1** — crash reports, system info and an anonymous install ID
+- **Stage 2** — feature usage flags (which features are used at all)
+- **Stage 3** — feature detail statistics
+
+The install ID is a **random UUID** with no link to you or your system; it can be regenerated at any time via **"Reset identity"**.
+
 ## Environment-variable-only options
 
 Some options exist only as environment variables (mostly relevant for Docker):
@@ -169,5 +179,6 @@ Some options exist only as environment variables (mostly relevant for Docker):
 | `MEDIAFORGE_REDIS_URL` | Redis storage for the login rate limit (in-memory otherwise) |
 | `MEDIAFORGE_VAPID_PRIVATE_KEY` / `MEDIAFORGE_VAPID_PUBLIC_KEY` / `MEDIAFORGE_VAPID_CLAIMS_EMAIL` | Custom Web Push keys (auto-generated otherwise) |
 | `MEDIAFORGE_INSTALL_FOLDER` | Location for auto-downloaded binaries (default `~/.mediaforge`) |
+| `MEDIAFORGE_CAPTCHA_DEBUG_LOG` | `1` = mirror the captcha browser's console/network errors into the app log (noisy, troubleshooting only) |
 
 Other settings areas have dedicated pages: [Authentication](Authentication) (SSO/OIDC), [Notifications](Notifications), [Integrations](Integrations) (Jellyfin/Plex/Seerr/MediaScan/CineInfo), [Encoding](Encoding) and [Anime4K Upscaling](Anime4K-Upscaling).

@@ -32,6 +32,17 @@ The **Detect hardware** button tests the FFmpeg encoders available on your syste
 
 Selectable per mode: `copy` (default), `aac` or `ac3`.
 
+## Encoding timing & queue
+
+The **Encoding timing** setting decides *when* the transcode happens:
+
+- **`during download`** (default) — the stream is transcoded inline while it is being downloaded, as before.
+- **`after download (own queue)`** — for `h264`/`h265`, the download itself becomes a fast stream copy; the actual transcode is deferred to a separate **Encoding Queue**. `copy` and `expert` modes are unaffected.
+
+Encoding starts **per episode**: as soon as one episode finishes downloading it is queued for encoding — so episode 1 can already be encoding while episode 2 is still downloading.
+
+The Encoding Queue has its own worker and its own queue modal in the sidebar (with a badge); entries can be cancelled or removed. The **replace original** setting (default: on) controls whether the encoded file replaces the downloaded one.
+
 ## Scope
 
 - These settings affect the **download** (FFmpeg muxing).

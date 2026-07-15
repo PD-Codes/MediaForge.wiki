@@ -170,6 +170,16 @@ Wenn aktiviert, wird ein verfügbares Update automatisch zur gewählten Uhrzeit 
 | Hard-Timeout | `watchdog_hang_timeout` / `MEDIAFORGE_HANG_TIMEOUT` | `1800` s | Maximale Gesamtdauer eines Episoden-Downloads |
 | Stall-Timeout | `watchdog_stall_timeout` / `MEDIAFORGE_STALL_TIMEOUT` | `3600` s | Abbruch, wenn so lange kein Fortschritt |
 
+## Telemetrie
+
+Telemetrie ist **Opt-in** und an eine Einwilligung gebunden: Ein Dialog beim ersten Start fragt nach der Zustimmung — **ohne Einwilligung wird nichts gesendet**. Die Zustimmung ist gestuft:
+
+- **Stufe 1** — Absturzberichte, Systeminfos und eine anonyme Installations-ID
+- **Stufe 2** — Feature-Nutzungs-Flags (welche Features überhaupt genutzt werden)
+- **Stufe 3** — Detail-Statistiken zur Feature-Nutzung
+
+Die Installations-ID ist eine **zufällige UUID** ohne Bezug zu dir oder deinem System; sie lässt sich jederzeit über **„Identität zurücksetzen"** neu erzeugen.
+
 ## Nur per Umgebungsvariable
 
 Einige Optionen existieren ausschließlich als Env-Variable (relevant v. a. für Docker):
@@ -181,5 +191,6 @@ Einige Optionen existieren ausschließlich als Env-Variable (relevant v. a. für
 | `MEDIAFORGE_REDIS_URL` | Redis als Storage für das Login-Rate-Limit (sonst In-Memory) |
 | `MEDIAFORGE_VAPID_PRIVATE_KEY` / `MEDIAFORGE_VAPID_PUBLIC_KEY` / `MEDIAFORGE_VAPID_CLAIMS_EMAIL` | Eigene Web-Push-Schlüssel (sonst automatisch generiert) |
 | `MEDIAFORGE_INSTALL_FOLDER` | Ablageort für automatisch geladene Binaries (Standard `~/.mediaforge`) |
+| `MEDIAFORGE_CAPTCHA_DEBUG_LOG` | `1` = spiegelt die Konsolen-/Netzwerkfehler des Captcha-Browsers ins App-Log (gesprächig, nur zur Fehlersuche) |
 
 Weitere Einstellungsbereiche haben eigene Seiten: [Authentifizierung](Authentifizierung-DE) (SSO/OIDC), [Benachrichtigungen](Benachrichtigungen-DE), [Integrationen](Integrationen-DE) (Jellyfin/Plex/Seerr/MediaScan/CineInfo), [Encoding](Encoding-DE) und [Anime4K-Upscaling](Anime4K-Upscaling-DE).

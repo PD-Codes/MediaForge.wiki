@@ -21,6 +21,8 @@
 - [SyncPlay](SyncPlay)
 - [Anime4K Upscaling](Anime4K-Upscaling)
 - [Encoding](Encoding)
+- [Modules](Modules)
+- [Backup](Backup)
 - [Docker](Docker)
 - [Supported Sites](Supported-Sites)
 
@@ -56,6 +58,8 @@
 - [SyncPlay](SyncPlay-DE)
 - [Anime4K-Upscaling](Anime4K-Upscaling-DE)
 - [Encoding](Encoding-DE)
+- [Module](Module-DE)
+- [Backup](Backup-DE)
 - [Docker](Docker-DE)
 - [Unterstützte Seiten](Unterstuetzte-Seiten-DE)
 

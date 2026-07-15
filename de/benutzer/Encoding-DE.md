@@ -32,6 +32,17 @@ Der Button **Hardware erkennen** testet die verfügbaren FFmpeg-Encoder auf dem 
 
 Pro Modus wählbar: `copy` (Standard), `aac` oder `ac3`.
 
+## Encoding-Zeitpunkt & Queue
+
+Die Einstellung **Encoding-Zeitpunkt** legt fest, *wann* transcodiert wird:
+
+- **`während des Downloads`** (Standard) — der Stream wird wie bisher direkt beim Herunterladen transcodiert.
+- **`nach dem Download (eigene Queue)`** — bei `h264`/`h265` wird der Download selbst zu einer schnellen Stream-Kopie; das eigentliche Transcoding wandert in eine separate **Encoding-Queue**. Die Modi `copy` und `expert` sind davon nicht betroffen.
+
+Das Encoding startet **pro Episode**: Sobald eine Episode fertig heruntergeladen ist, wird sie zum Encoden eingereiht — Episode 1 kann also schon encodiert werden, während Episode 2 noch lädt.
+
+Die Encoding-Queue hat einen eigenen Worker und ein eigenes Queue-Modal in der Sidebar (mit Badge); Einträge lassen sich abbrechen oder entfernen. Die Einstellung **Original ersetzen** (Standard: an) bestimmt, ob die encodierte Datei die heruntergeladene ersetzt.
+
 ## Abgrenzung
 
 - Diese Einstellungen betreffen den **Download** (FFmpeg-Muxing).

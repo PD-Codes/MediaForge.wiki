@@ -46,6 +46,12 @@ Nach einem App-Absturz werden `running`-Einträge beim Neustart automatisch auf 
 
 Stößt ein Extraktor auf eine Captcha-Seite (z. B. Cloudflare Turnstile), startet die App einen **unsichtbaren Patchright-Chromium** mit Stealth-Maßnahmen und integriertem Werbeblocker. Die Captcha-Ansicht wird als Live-Screenshot in die WebUI gestreamt; Klicks in der UI werden an den Browser weitergeleitet. Admins können jedes Captcha lösen, normale Benutzer nur das ihrer eigenen Downloads.
 
+Unterstützt werden u. a. **Cloudflare Turnstile**, **reCAPTCHA-/hCaptcha-Checkboxen** (auch mehrere übereinander in einem Modal sowie gefälschte seiteneigene „Ich bin kein Roboter"-Checkboxen) und **ALTCHA**-Proof-of-Work-Widgets. Ein einzelnes Modal kann mehrere Challenge-Typen kombinieren und gilt erst als gelöst, wenn **alle** gelöst sind.
+
+Im **Hintergrund-Modus** zieht der Solver niemals den Fenster-Fokus an sich; nur der sichtbare/manuelle Modus holt das Fenster in den Vordergrund.
+
+Zur Fehlersuche spiegelt die Umgebungsvariable `MEDIAFORGE_CAPTCHA_DEBUG_LOG=1` die Konsolen-/Netzwerkfehler des Captcha-Browsers ins App-Log — gesprächig, nur für gezieltes Troubleshooting gedacht.
+
 ## Speicherort & Dateinamen
 
 - **Basis:** Download-Pfad aus den Einstellungen (Standard `~/Downloads`) oder ein **Custom Path** pro Auftrag.

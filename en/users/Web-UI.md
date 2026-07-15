@@ -17,6 +17,7 @@ The interface is built as a **Progressive Web App (PWA)** — it can be "install
 | **Library** | `/library` | Manage and play downloaded files ([Library](Library)) |
 | **Queue** | modal | Download queue with live progress ([Download System](Download-System)) |
 | **Upscale queue** | modal | Anime4K upscaler queue ([Anime4K Upscaling](Anime4K-Upscaling)) |
+| **Encoding queue** | modal | Queue of deferred after-download encodes ([Encoding](Encoding#encoding-timing--queue)) |
 | **Advanced search** | `/advanced-search` | TMDB Discover with genres, keywords, streaming providers (only visible when enabled in CineInfo) |
 | **Calendar** | `/calendar` | Upcoming episode air dates & movie releases for AutoSync, Seerr and Library titles (only visible when enabled in CineInfo) ([Calendar](Calendar)) |
 
@@ -38,6 +39,8 @@ The interface is built as a **Progressive Web App (PWA)** — it can be "install
 | **Integrations** | `/integrations` | Jellyfin/Plex, MediaScan, Seerr, CineInfo/TMDB ([Integrations](Integrations)) |
 | **Encoding** | `/encoding` | Re-encoding settings, admin only ([Encoding](Encoding)) |
 | **Settings** | `/settings` | Global settings + user management, admin only ([Configuration](Configuration)) |
+
+Menu entries contributed by [Modules](Modules) carry a small **"M" pill** next to their name, so you can tell built-in pages and module pages apart at a glance.
 
 ## Search
 
@@ -68,8 +71,9 @@ The statistics page (`/stats`) aggregates download, queue and sync metrics — c
 
 When **Media statistics** is enabled in [Settings → General](Configuration), an extra **Media** category appears, sourced from the [Library](Library) and kept current by its file watcher:
 
-- **Movies (total)**, **Series (total)**, **Series (complete)**, **Series (incomplete)** and **Episode count**.
+- **Movies (total)**, **Series (total)**, **Series (complete)**, **Series (incomplete)**, **Episode count** and **Duplicates**.
 - **Series (incomplete)** is clickable and opens a modal listing every series with gaps — missing episodes inside a season or a missing season — together with the location and the missing slots (e.g. `S1E3, S2`).
+- **Duplicates** is clickable and opens a modal listing media that exists more than once with the same identity — same series/movie title, season and episode (and, in language-separation mode, the same language) — but with differing files. The most common case is the same episode kept in two resolutions (e.g. 480p and 720p): resolution and codec are deliberately **not** part of the match, so differing quality is exactly what gets flagged. Movies are matched by their filename so distinct films in one folder are not grouped together. For each duplicate the modal shows every copy's resolution, codec and full file path, so you can locate and remove the versions you don't want.
 
 Completeness is determined purely from the local library by detecting numbering gaps; a series that is only missing its newest, not-yet-released/-downloaded episodes (no gap) counts as complete.
 
@@ -109,3 +113,4 @@ Admins can enable a read-only **Web Console** under [Settings → General](Confi
 - **Version display:** Bottom of the sidebar (`vX.Y.Z`, with commit hash for dev installs).
 - **Light/dark theme** and a responsive layout for mobile devices.
 - **Prefetch:** A background worker warms browse lists, posters and TMDB data every 15 minutes so the home page loads instantly.
+- **Dev infos:** Posts in the dev infos view can be marked as read individually; the sidebar badge shows the unread count and updates immediately. The read state is instance-wide, not per user.

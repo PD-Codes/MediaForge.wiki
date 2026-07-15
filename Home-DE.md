@@ -2,7 +2,7 @@
 
 > 🌐 [English](Home) · **Deutsch**
 
-**Version 2.5.7** · Python ≥ 3.9 · Windows / macOS / Linux / Docker · WebUI-only
+**Version 1.2.3** · Python ≥ 3.9 · Windows / macOS / Linux / Docker · WebUI-only
 
 MediaForge ist ein WebUI-basiertes Tool zum Herunterladen von Anime, Serien und Filmen von [aniworld.to](https://aniworld.to), [serienstream.to](https://serienstream.to), [filmpalast.to](https://filmpalast.to), [megakino.to](https://megakino.to) und [hanime.tv](https://hanime.tv) (18+, standardmäßig aus). Das Projekt ist ein Fork des ursprünglichen AniWorld-Downloaders und wird von TheMRX13 und Domekologe aktiv weiterentwickelt. Die CLI wurde vollständig entfernt — der Befehl `mediaforge` startet direkt die Weboberfläche.
 
@@ -41,7 +41,9 @@ Danach öffnet sich `http://localhost:8080` — beim ersten Start wird ein Setup
 | [Integrationen](Integrationen-DE) | Jellyfin, Plex, Overseerr/Jellyseerr, MediaScan, CineInfo |
 | [SyncPlay](SyncPlay-DE) | Filme & Serien gemeinsam perfekt synchron schauen; Räume, Chat, Moderation, Auto-Next |
 | [Anime4K-Upscaling](Anime4K-Upscaling-DE) | KI-Upscaling mit Anime4K-Shadern |
-| [Encoding](Encoding-DE) | Video-Reencoding beim Download (H.264/H.265, HW-Beschleunigung) |
+| [Encoding](Encoding-DE) | Video-Reencoding beim Download (H.264/H.265, HW-Beschleunigung, Encoding-Queue) |
+| [Module](Module-DE) | Modul-Manager & Module Store: Erweiterungen installieren, Vertrauensstufen, Abhängigkeiten |
+| [Backup](Backup-DE) | Vollständiges & selektives Backup/Restore (`.mfbackup`), verschlüsselte Secrets |
 | [Docker](Docker-DE) | Container-Deployment mit Compose |
 
 ## Entwickler-Dokumentation

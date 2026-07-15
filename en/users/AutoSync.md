@@ -97,6 +97,8 @@ If a job has a custom path that is unreachable:
 
 - **Network errors** (timeouts, DNS, connection resets) count as transient: no retry counter, retried next interval.
 - **Other errors** increase the retry counter. With `sync_error_retries` (0–10) and `sync_error_retry_time` (0–5 min) the job is retried at a shorter interval after failures. Optionally, error notifications are only sent once all retries have failed.
+- **Site-wide problems** (site layout changed / undecodable response) open a shared **5-minute backoff window**: all AutoSync jobs due within that window are skipped without fetching anything, and only the **first** job that detected the problem sends a single error notification — so a burst of jobs doesn't produce a flood of duplicate notifications.
+- **Ordinary transient errors** (e.g. HTTP 503 / maintenance) simply retry on the next cycle; the error message is a plain sentence like *"aniworld.to is down or in maintenance (HTTP 503)"*.
 
 ## Actions
 

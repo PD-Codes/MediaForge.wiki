@@ -17,6 +17,7 @@ Die Oberfläche ist als **Progressive Web App (PWA)** gebaut — sie kann über 
 | **Bibliothek** | `/library` | Heruntergeladene Dateien verwalten und abspielen ([Bibliothek](Bibliothek-DE)) |
 | **Queue** | Modal | Download-Warteschlange mit Live-Fortschritt ([Download-System](Download-System-DE)) |
 | **Upscale-Queue** | Modal | Warteschlange des Anime4K-Upscalers ([Anime4K-Upscaling](Anime4K-Upscaling-DE)) |
+| **Encoding-Queue** | Modal | Warteschlange der aufgeschobenen Encodings nach dem Download ([Encoding](Encoding-DE#encoding-zeitpunkt--queue)) |
 | **Erweiterte Suche** | `/advanced-search` | TMDB-Discover mit Genres, Keywords, Streaming-Anbietern (nur sichtbar, wenn in CineInfo aktiviert) |
 | **Kalender** | `/calendar` | Kommende Ausstrahlungstermine & Filmstarts für AutoSync-, Seerr- und Mediathek-Titel (nur sichtbar, wenn in CineInfo aktiviert) ([Kalender](Kalender-DE)) |
 
@@ -38,6 +39,8 @@ Die Oberfläche ist als **Progressive Web App (PWA)** gebaut — sie kann über 
 | **Integrationen** | `/integrations` | Jellyfin/Plex, MediaScan, Seerr, CineInfo/TMDB ([Integrationen](Integrationen-DE)) |
 | **Encoding** | `/encoding` | Reencoding-Einstellungen, nur Admin ([Encoding](Encoding-DE)) |
 | **Einstellungen** | `/settings` | Globale Einstellungen + Benutzerverwaltung, nur Admin ([Konfiguration](Konfiguration-DE)) |
+
+Menüeinträge, die von [Modulen](Module-DE) beigesteuert werden, tragen eine kleine **„M"-Plakette** neben dem Namen — so sind eingebaute Seiten und Modul-Seiten auf einen Blick unterscheidbar.
 
 ## Suche
 
@@ -68,8 +71,9 @@ Die Statistikseite (`/stats`) bündelt Download-, Queue- und Sync-Kennzahlen —
 
 Ist **Medien-Statistik** in den [Einstellungen → Allgemein](Konfiguration-DE) aktiviert, erscheint eine zusätzliche Kategorie **Media**, deren Daten aus der [Bibliothek](Bibliothek-DE) stammen und vom dortigen Datei-Watcher aktuell gehalten werden:
 
-- **Filme (Gesamt)**, **Serien (Gesamt)**, **Serien (Vollständig)**, **Serien (Unvollständig)** und **Episodenzahl**.
+- **Filme (Gesamt)**, **Serien (Gesamt)**, **Serien (Vollständig)**, **Serien (Unvollständig)**, **Episodenzahl** und **Duplikate**.
 - **Serien (Unvollständig)** ist anklickbar und öffnet ein Modal mit allen Serien, die Lücken haben — fehlende Episoden innerhalb einer Staffel oder eine fehlende Staffel — samt Speicherort und den fehlenden Stellen (z. B. `S1E3, S2`).
+- **Duplikate** ist anklickbar und öffnet ein Modal mit Medien, die mehrfach mit derselben Identität vorhanden sind — gleicher Serien-/Filmtitel, gleiche Staffel und Episode (und im Sprachtrennungs-Modus dieselbe Sprache) — aber mit unterschiedlichen Dateien. Häufigster Fall ist dieselbe Episode in zwei Auflösungen (z. B. 480p und 720p): Auflösung und Codec sind bewusst **nicht** Teil des Abgleichs, sodass genau unterschiedliche Qualität auffällt. Filme werden über den Dateinamen abgeglichen, damit verschiedene Filme in einem Ordner nicht zusammengefasst werden. Zu jedem Duplikat zeigt das Modal Auflösung, Codec und den vollständigen Dateipfad jeder Kopie, damit du die nicht gewünschten Versionen finden und entfernen kannst.
 
 Die Vollständigkeit wird rein aus der lokalen Mediathek über Nummern-Lücken ermittelt; eine Serie, der nur die neuesten, noch nicht erschienenen/geladenen Episoden fehlen (ohne Lücke), gilt als vollständig.
 
@@ -109,3 +113,4 @@ Admins können unter [Einstellungen → Allgemein](Konfiguration-DE#web-konsole)
 - **Versionsanzeige:** Unten in der Sidebar (`vX.Y.Z`, bei Dev-Installation mit Commit-Hash).
 - **Hell/Dunkel-Theme** und responsives Layout für Mobilgeräte.
 - **Prefetch:** Ein Hintergrund-Worker wärmt alle 15 Minuten Browse-Listen, Poster und TMDB-Daten vor, damit die Startseite sofort lädt.
+- **Dev-Infos:** Beiträge in der Dev-Infos-Ansicht lassen sich einzeln als gelesen markieren; der Sidebar-Badge zeigt die Anzahl ungelesener Beiträge und aktualisiert sich sofort. Der Gelesen-Status gilt instanzweit, nicht pro Benutzer.

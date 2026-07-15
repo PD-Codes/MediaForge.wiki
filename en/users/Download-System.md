@@ -46,6 +46,12 @@ After a crash, `running` entries are automatically reset to `queued` on restart 
 
 When an extractor hits a captcha page (e.g. Cloudflare Turnstile), the app launches an **invisible Patchright Chromium** with stealth measures and a built-in ad blocker. The captcha view is streamed into the WebUI as a live screenshot; clicks in the UI are forwarded to the browser. Admins can solve any captcha, regular users only those of their own downloads.
 
+Supported challenge types include **Cloudflare Turnstile**, **reCAPTCHA/hCaptcha checkboxes** (including several stacked in one modal and fake site-own "I'm not a robot" checkboxes) and **ALTCHA** proof-of-work widgets. A single modal can combine multiple challenge types and is only reported as solved once **all** of them are.
+
+In **background mode** the solver never steals window focus; only the visible/manual mode brings the window to the front.
+
+For troubleshooting, the environment variable `MEDIAFORGE_CAPTCHA_DEBUG_LOG=1` mirrors the captcha browser's console/network errors into the app log — noisy, opt-in for debugging only.
+
 ## Storage location & file names
 
 - **Base:** download path from the settings (default `~/Downloads`) or a **custom path** per job.

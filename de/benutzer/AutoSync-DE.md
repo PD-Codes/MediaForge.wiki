@@ -97,6 +97,8 @@ Hat ein Job einen Custom Path und ist dieser nicht erreichbar:
 
 - **Netzwerkfehler** (Timeouts, DNS, Verbindungsabbrüche) gelten als vorübergehend: kein Fehler-Zähler, Wiederholung im nächsten Intervall.
 - **Andere Fehler** erhöhen den Retry-Zähler. Mit `sync_error_retries` (0–10) und `sync_error_retry_time` (0–5 min) wird der Job nach Fehlern in kürzerem Abstand erneut versucht. Optional werden Fehler-Benachrichtigungen erst gesendet, wenn alle Wiederholungen fehlgeschlagen sind.
+- **Seitenweite Probleme** (geändertes Seiten-Layout / nicht dekodierbare Antwort) öffnen ein gemeinsames **5-Minuten-Backoff-Fenster**: Alle AutoSync-Jobs, die in dieses Fenster fallen, werden ohne Abruf übersprungen, und nur der **erste** Job, der das Problem erkannt hat, sendet eine einzige Fehler-Benachrichtigung — so erzeugt ein Schwung fälliger Jobs keine Flut doppelter Meldungen.
+- **Gewöhnliche vorübergehende Fehler** (z. B. HTTP 503 / Wartungsarbeiten) werden einfach im nächsten Zyklus erneut versucht; die Fehlermeldung ist ein schlichter Satz wie *„aniworld.to ist down oder in Wartung (HTTP 503)"*.
 
 ## Aktionen
 
