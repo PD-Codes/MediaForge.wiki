@@ -33,6 +33,7 @@
 - [Extractors](Extractors)
 - [Data Models](Data-Models)
 - [Database](Database)
+- [CineInfo Sources](CineInfo-Sources)
 - [SyncPlay Internals](SyncPlay-Internals)
 
 </details>
@@ -70,6 +71,7 @@
 - [Extraktoren](Extraktoren-DE)
 - [Datenmodelle](Datenmodelle-DE)
 - [Datenbank](Datenbank-DE)
+- [CineInfo-Quellen](CineInfo-Quellen-DE)
 - [SyncPlay (Intern)](SyncPlay-Intern-DE)
 
 </details>
