@@ -24,9 +24,13 @@ Pro Kategorie wird gewählt, was ins Backup wandert:
 
 ## Backup-Passwort und Geheimnisse
 
-Ein **Backup-Passwort ist immer erforderlich** — beim Export und beim Import, selbst wenn das Backup keine Geheimnisse enthält.
+Standardmäßig ist ein **Backup-Passwort erforderlich** — beim Export und, bei einem verschlüsselten Backup, beim Import.
 
-Normale Werte liegen als Klartext in der Datei. **Sensible Einstellungen** (API-Schlüssel usw.) werden für das Backup mit einem aus dem Passwort abgeleiteten Schlüssel neu verschlüsselt (PBKDF2-SHA256, 600.000 Iterationen). Beim Import werden sie mit dem eigenen Schlüssel der Ziel-Installation wieder verschlüsselt — Backups sind dadurch **zwischen Installationen portabel**.
+Normale Werte liegen als Klartext in der Datei. **Sensible Einstellungen** (API-Schlüssel usw.) werden für das Backup mit einem aus dem Passwort abgeleiteten Schlüssel neu verschlüsselt (PBKDF2-SHA256, 600.000 Iterationen). Beim Import werden sie mit dem eigenen Schlüssel der Ziel-Installation wieder verschlüsselt — Backups sind dadurch **zwischen Installationen portabel**. Bewahre das Passwort sicher auf: Ohne es lässt sich ein verschlüsseltes Backup nicht wiederherstellen.
+
+### Ohne Passwort sichern (unsicher)
+
+Eine optionale Checkbox **„Backup ohne Passwort sichern"** überspringt das Passwort. Nach Bestätigung einer Warnung wird das Backup **unverschlüsselt** geschrieben: Alle sensiblen Werte — API-Schlüssel, Zugangsdaten, Tokens und Passwörter — liegen als Klartext in der Datei, und jeder mit Zugriff kann sie lesen. Ein solches Backup wird **ohne** Passwort importiert. Nutze das nur für eine Wegwerf-/Offline-Kopie, die du selbst schützt — niemals für Cloud, E-Mail oder geteilte Ordner.
 
 ## Import
 

@@ -82,6 +82,109 @@ All settings are configurable via the WebUI and stored in the database (volume `
 2. Register `https://<domain>/oidc/callback` as the redirect URI at your OIDC provider.
 3. No WebSocket support needed; plain HTTP proxying is sufficient.
 
+## Routing through a VPN (Gluetun)
+
+Some users route all of MediaForge's traffic through a [Gluetun](https://github.com/qdm12/gluetun) VPN container. MediaForge joins Gluetun's network namespace and inherits its kill switch — if the tunnel drops, MediaForge loses internet access too. A ready-to-use file for both variants below is in the repository: **[`docker-compose.gluetun.yaml`](https://github.com/PD-Codes/MediaForge/blob/main/docker-compose.gluetun.yaml)**.
+
+Whichever variant you use, the same two rules apply — and they are the usual stumbling blocks:
+
+1. **The port is published on the Gluetun container, not on `mediaforge`.** A container that joins another's network namespace may not declare its own `ports:` — Compose aborts with *"conflicting options: port publishing and the container type network mode"*. Publish `8080` on **gluetun** instead.
+2. **`FIREWALL_OUTBOUND_SUBNETS` must list your LAN subnet** (e.g. `192.168.1.0/24`). Otherwise Gluetun's firewall drops the reply packets and the WebUI stays unreachable from the local network — even though the container is running.
+
+> On startup MediaForge also logs a hint when it detects a VPN namespace (a `wg0`/`tun0`-style interface), reminding you about the port and firewall-subnet settings — visible via `docker compose logs mediaforge`. The image itself needs no changes — the built-in healthcheck (`http://localhost:8080/`) still works because `localhost` refers to the shared namespace.
+
+### Attach to an existing Gluetun (recommended)
+
+The most common case: Gluetun already runs (in another stack or standalone) and you just want MediaForge to use it. Attach by container name with `network_mode: "container:gluetun"` — **don't** add a second `gluetun` service.
+
+1. On your **existing** gluetun container, publish MediaForge's port and allow your LAN subnet, then recreate gluetun:
+
+   ```yaml
+       ports:
+         - "8080:8080"
+       environment:
+         FIREWALL_OUTBOUND_SUBNETS: "192.168.1.0/24"
+   ```
+
+2. Run MediaForge on its own, joining gluetun's namespace by name (replace `gluetun` with your container's actual name). `container:<name>` references a container across Compose projects but has **no `depends_on` ordering** — if gluetun is recreated, restart MediaForge afterwards so it re-joins the new namespace.
+
+   ```yaml
+   services:
+     mediaforge:
+       container_name: mediaforge
+       image: ghcr.io/pd-codes/mediaforge:latest
+       network_mode: "container:gluetun"
+       volumes:
+         - ./Downloads:/app/Downloads
+         - mediaforge-data:/home/mediaforge/.mediaforge
+         - mediaforge-tmp:/tmp/mediaforge
+       cap_drop:
+         - ALL
+       security_opt:
+         - no-new-privileges:true
+       read_only: true
+       tmpfs:
+         - /run:size=128m
+         - /tmp:size=256m
+       restart: unless-stopped
+
+   volumes:
+     mediaforge-data:
+     mediaforge-tmp:
+   ```
+
+### Full stack (Gluetun + MediaForge together)
+
+Don't run Gluetun yet? Let Compose manage both in one file. Here MediaForge references the gluetun **service** with `network_mode: "service:gluetun"` (this only works within the same file) and can wait for it via `depends_on: condition: service_healthy`. Fill in the `VPN_*` / `WIREGUARD_*` values for your provider — the exact variable names differ per provider and are documented in the [Gluetun wiki](https://github.com/qdm12/gluetun-wiki).
+
+```yaml
+services:
+  gluetun:
+    image: qmcgaw/gluetun:latest
+    container_name: gluetun
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    ports:
+      - "8080:8080"                          # MediaForge WebUI — published HERE
+    environment:
+      VPN_SERVICE_PROVIDER: "custom"
+      VPN_TYPE: "wireguard"
+      WIREGUARD_PRIVATE_KEY: "<your-private-key>"
+      WIREGUARD_ADDRESSES: "10.0.0.2/32"
+      FIREWALL_OUTBOUND_SUBNETS: "192.168.1.0/24"   # your LAN subnet — REQUIRED
+      TZ: "Europe/Berlin"
+    restart: unless-stopped
+
+  mediaforge:
+    container_name: mediaforge
+    image: ghcr.io/pd-codes/mediaforge:latest
+    network_mode: "service:gluetun"          # no "ports:" here!
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    volumes:
+      - ./Downloads:/app/Downloads
+      - mediaforge-data:/home/mediaforge/.mediaforge
+      - mediaforge-tmp:/tmp/mediaforge
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /run:size=128m
+      - /tmp:size=256m
+    restart: unless-stopped
+
+volumes:
+  mediaforge-data:
+  mediaforge-tmp:
+```
+
+In [`docker-compose.gluetun.yaml`](https://github.com/PD-Codes/MediaForge/blob/main/docker-compose.gluetun.yaml) the attach setup is active by default; this full stack is Option B at the bottom.
+
 ## Updating
 
 ```bash

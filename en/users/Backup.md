@@ -11,7 +11,7 @@ You choose per category what goes into the backup:
 | Category | Default |
 |---|---|
 | Settings | on |
-| Favourites (incl. ignored media & hidden Seerr entries) | on |
+| Favorites (incl. ignored media & hidden Seerr entries) | on |
 | Download history | on |
 | Watch progress | on |
 | Custom paths | on |
@@ -24,9 +24,13 @@ You choose per category what goes into the backup:
 
 ## Backup password and secrets
 
-A **backup password is always required** — for export and for import, even if the backup contains no secrets.
+By default a **backup password is required** — for export and, for an encrypted backup, for import.
 
-Normal values are stored as plain text in the file. **Sensitive settings** (API keys etc.) are re-encrypted for the backup with a key derived from the password (PBKDF2-SHA256, 600,000 iterations). On import they are re-encrypted with the target installation's own key — backups are therefore **portable between installations**.
+Normal values are stored as plain text in the file. **Sensitive settings** (API keys etc.) are re-encrypted for the backup with a key derived from the password (PBKDF2-SHA256, 600,000 iterations). On import they are re-encrypted with the target installation's own key — backups are therefore **portable between installations**. Keep the password safe: without it an encrypted backup cannot be restored.
+
+### Saving without a password (insecure)
+
+An opt-in **"Save backup without a password"** checkbox lets you skip the password. After confirming a warning, the backup is written **unencrypted**: all sensitive values — API keys, credentials, tokens and passwords — are stored as plain text and anyone with the file can read them. Such a backup imports **without** a password. Only use this for a throwaway/offline copy you keep protected yourself — never for cloud, email or shared storage.
 
 ## Import
 

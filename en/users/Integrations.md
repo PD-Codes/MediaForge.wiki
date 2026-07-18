@@ -101,14 +101,16 @@ Native, built-in monitoring of the source sites — no external Uptime Kuma need
 | Enable UpTime monitoring | Master switch — starts the background monitor and adds the sidebar entry |
 | Check interval | How often each site is checked (minimum 1 minute) |
 | Retention | How long heartbeats are kept (maximum 7 days) |
-| Timeout | Request timeout per check (5–120 s) |
+| Timeout | Total time budget per check (5–120 s). Shared across a site's mirror failover walk, so several mirrors can no longer multiply this into *timeout × number of mirrors* |
+| Failure threshold | Consecutive failed checks before a site is reported **Offline** (1–10, default 2). A single timed-out or unreachable probe is held as *Degraded* until it fails this many rounds in a row — this is what stops a brief DNS/CDN hiccup from wrongly reporting an online site as offline. A confirmed block page always reports Offline immediately, regardless of this value |
+| Verify with full GET request | Off by default (a cheap HEAD is used). Enable for more reliable checks against the Cloudflare / DDoS-Guard front ends, which often answer HEAD with a challenge or hold the connection open — at the cost of downloading the page body each check |
 | Tracked sources | Choose which source sites (AniWorld, SerienStream, FilmPalast, MegaKino, hanime) are monitored |
 
-Each check uses the **same reachability + real-site verification as the [DNS test](Configuration#dns-settings)**, so a site counts as up only when the genuine content answers — an ISP/CUII block page is **not** treated as online. States per site:
+Each check uses the **same reachability + real-site verification as the [DNS test](Configuration#dns-settings)**, so a site counts as up only when the genuine content answers — an ISP/CUII block page is **not** treated as online. Checks always probe the site's canonical host first and still walk the mirror list on failure, but never pin the app's live traffic to a fallback mirror. States per site:
 
 - **Online** — reachable and the real site was verified.
-- **Degraded** — reachable but the content couldn't be confirmed (e.g. a Cloudflare challenge page).
-- **Offline** — unreachable, or a block/ISP page was detected.
+- **Degraded** — reachable but the content couldn't be confirmed (e.g. a Cloudflare challenge page), **or** a transient failure that hasn't yet reached the failure threshold.
+- **Offline** — unreachable for *failure threshold* consecutive checks, or a block/ISP page was detected.
 
 The dashboard lists every tracked source as a full-width row with uptime %, average response time, a heartbeat history and the last error message. It refreshes itself live every few seconds — no page reload.
 
