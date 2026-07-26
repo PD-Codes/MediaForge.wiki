@@ -4,7 +4,9 @@
 
 Alle Einstellungen werden **in der WebUI** vorgenommen und in der SQLite-Datenbank gespeichert (`app_settings`-Tabelle). Eine `.env`-Datei wird **nicht mehr benötigt**.
 
-> **Migration:** Existiert noch ein altes `~/.mediaforge/.env`, werden dessen Werte beim ersten Start **einmalig** in die Datenbank importiert (vorhandene DB-Werte werden nicht überschrieben). Danach kann die Datei über *Einstellungen → Legacy .env* direkt aus der UI gelöscht werden.
+> **Migration:** Existiert noch ein altes `~/.mediaforge/.env`, werden dessen Werte beim ersten Start **einmalig** in die Datenbank importiert (vorhandene DB-Werte werden nicht überschrieben) und die Datei anschließend in `.env.imported` umbenannt. Danach wird sie nicht mehr gelesen und kann somit nie mehr still überschreiben, was du in der WebUI eingestellt hast. Deine ursprünglichen Werte bleiben in der umbenannten Datei lesbar; löschen kannst du sie, wann du möchtest.
+>
+> Werte in dieser Datei, für die es keine WebUI-Entsprechung gibt (siehe Tabelle am Ende dieser Seite), lassen sich nicht importieren. Sie werden beim Start ins Log geschrieben — setze sie als echte Umgebungsvariablen, falls du sie weiterhin brauchst.
 
 Beim Start schreibt die App alle gespeicherten DB-Settings zusätzlich in die Prozess-Umgebung (`MEDIAFORGE_*`), sodass intern beide Wege identisch funktionieren. Umgebungsvariablen sind weiterhin nützlich für die **Erstkonfiguration per Docker** — von der UI gespeicherte Werte haben Vorrang.
 
@@ -37,13 +39,32 @@ Standard:
 
 Verfügbare Platzhalter: `{title}`, `{year}`, `{imdbid}`, `{season}`, `{episode}`. Das Schema ist Jellyfin-/Plex-kompatibel (Ordner pro Serie, `Season XX`-Unterordner, `SxxExx`-Dateinamen).
 
+## Untertitel (Einstellungen → Downloads)
+
+Lädt die Untertitel, die eine Quelle anbietet, und mischt sie als umschaltbare Spuren in die fertige Datei. **Standardmäßig aktiv**; Details unter [Download-System](Download-System-DE#untertitel).
+
+| Einstellung | DB-Key | Umgebungsvariable | Standard | Beschreibung |
+|---|---|---|---|---|
+| Untertitel herunterladen | `dl_subtitles` | `MEDIAFORGE_DL_SUBTITLES` | `1` | Fordert von yt-dlp jede Untertitel-Fassung der Quelle an und mischt sie als Soft-Sub-Spuren nach SubRip konvertiert (`-c:s srt`) in die `.mkv`, getaggt mit ihrem ISO-639-2/B-Sprachcode. Automatisch erzeugte Untertitel (ASR) werden nie geladen; Sprachcodes werden normalisiert (`de`/`de-DE`/`ger`/`deu` → `deu`, unbekannt → `und`, Dubletten zusammengefasst) und maximal 12 Spuren behalten. Läuft nach einem etwaigen Upscale-Durchlauf; schlägt das Muxen fehl, wird nur gewarnt und das Video bleibt unverändert. Nur vom Hoster — keine externe Untertitelsuche |
+
+Betroffen sind nur Quellen, die **echte Untertitelspuren** ausliefern. Die Sprachoptionen **German Sub** / **English Sub** sind etwas anderes — sie wählen eine Videofassung mit **ins Bild eingebrannten** Untertiteln, die sich nicht abschalten lässt.
+
+## Duplikat-Behandlung (Einstellungen → Downloads)
+
+Zwei optionale Prüfungen, die nur greifen, wenn die Episode **bereits auf der Platte liegt**. Beide sind standardmäßig aus; Details unter [Download-System](Download-System-DE#duplikat-behandlung).
+
+| Einstellung | DB-Key | Umgebungsvariable | Standard | Beschreibung |
+|---|---|---|---|---|
+| Bei besserer Qualität ersetzen | `dl_quality_upgrade` | `MEDIAFORGE_DL_QUALITY_UPGRADE` | `0` | Prüft den Hoster-Stream per `ffprobe` und lädt nur neu, wenn er besser ist als die Datei auf der Platte (Höhe um mehr als 32 px größer oder gleiche Höhe bei mindestens 20 % höherer Bitrate). Unbekannte Auflösung/Bitrate gilt als *nicht* besser. Die alte Datei wird vollständig ersetzt — zusätzliche Audiospuren bleiben nicht erhalten |
+| Weitere Sprachen in die vorhandene Datei mischen | `dl_audio_track_merge` | `MEDIAFORGE_DL_AUDIO_TRACK_MERGE` | `0` | Sucht dieselbe Episode in den benachbarten Sprachordnern und mischt die neue Audiospur in diese Datei (`ffmpeg -c copy`), statt eine zweite, nahezu doppelte Datei anzulegen. Sinnvoll mit Sprachen-Trennung oder `{language}` in der Namensvorlage |
+
 ## Quellen (Startseite & Suche)
 
 Die fünf eingebauten Quellen — **AniWorld** (Anime), **SerienStream** (Serien), **FilmPalast** (Filme), **MegaKino** (Filme & Serien) und **hanime** (Erwachsene / 18+, standardmäßig aus) — lassen sich auf der Settings-Seite sortieren und ein-/ausschalten. Alle Optionen werden **global** in der Datenbank gespeichert und sind **nur für Admins** verfügbar. Sie haben keine Umgebungsvariable (nur DB).
 
-### Reihenfolge & Bereiche (Einstellungen → Design)
+### Reihenfolge & Bereiche (Einstellungen → Quellen)
 
-Unter *Einstellungen → Design → Reihenfolge der Quellen* legst du fest, in welcher Reihenfolge die Quellen auf der Startseite erscheinen — entweder per **Ziehen** der Zeilen oder über die **Hoch/Runter-Pfeile**. Für AniWorld und SerienStream kannst du zusätzlich:
+Unter *Einstellungen → Quellen → Reihenfolge der Quellen* legst du fest, in welcher Reihenfolge die Quellen auf der Startseite erscheinen — entweder per **Ziehen** der Zeilen oder über die **Hoch/Runter-Pfeile**. Für AniWorld und SerienStream kannst du zusätzlich:
 
 - die Bereiche **Neu** und **Beliebt** unabhängig voneinander ein- oder ausschalten und
 - wählen, ob **Neu** oder **Beliebt** zuerst angezeigt wird.
@@ -180,6 +201,20 @@ Telemetrie ist **Opt-in** und an eine Einwilligung gebunden: Ein Dialog beim ers
 
 Die Installations-ID ist eine **zufällige UUID** ohne Bezug zu dir oder deinem System; sie lässt sich jederzeit über **„Identität zurücksetzen"** neu erzeugen.
 
+## Bibliotheks-Scan
+
+MediaForge scannt die Mediathek nicht mehr bei jedem Start komplett neu. Ein vollständiger Scan einer großen Mediathek dauert Minuten und liefert fast immer dasselbe Ergebnis, und im laufenden Betrieb erkennt der Datei-Watcher Änderungen ohnehin sofort.
+
+Stattdessen wird ein Speicherort neu gescannt, **sobald sein zwischengespeicherter Scan älter ist als das eingestellte Intervall** — einstellbar unter **Einstellungen → Mediathek → „Automatischer Bibliotheks-Scan"** (Aus, 6 h, 12 h, 24 h, 2 Tage, 7 Tage; Standard 24 h). Geprüft wird beim Start und danach alle 15 Minuten, sodass auch Dateien erfasst werden, die hinzugekommen sind während MediaForge geschlossen war, oder Änderungen auf einer Netzwerkfreigabe, deren Ereignisse den Watcher nie erreichen.
+
+Zwei Dinge passieren unabhängig vom Intervall: Speicherorte, die **noch nie** gescannt wurden (frische Installation oder ein neu angelegter Custom Path), werden immer eingelesen, damit die Bibliotheks-Seite nie leer bleibt — und der Aktualisieren-Knopf auf der Bibliotheks-Seite scannt jederzeit auf Zuruf.
+
+**Scan-Intensität** (im selben Einstellungsblock) legt fest, wie viele `ffprobe`-Prozesse parallel laufen. Dateien, deren Name bereits `1080p` enthält, kosten nichts; alle anderen müssen geöffnet werden. Der Standard richtet sich nach der CPU-Kernzahl; auf schnellem lokalem NVMe-Speicher kannst du ihn hochsetzen, damit ein großer Erst-Scan in einem Durchlauf fertig wird — das Laufwerk ist dabei entsprechend ausgelastet — und auf einem Netzlaufwerk heruntersetzen, wo mehr Prozesse vor allem die Zeitüberschreitungen vervielfachen. Unabhängig davon hört ein Scan nach zwei Minuten Prüfzeit auf und macht wenige Minuten später weiter, kehrt also immer zurück.
+
+Ein Speicherort, der zum Scan-Zeitpunkt nicht erreichbar ist — etwa ein ausgeschaltetes NAS — behält seinen vorherigen Scan, statt als leer zwischengespeichert zu werden, und wird bei der nächsten Prüfung erneut versucht.
+
+Der Scan ist außerdem begrenzt. Dateien, deren Name keine Auflösung verrät, müssen mit `ffprobe` geöffnet werden; bei einer großen Mediathek auf einer langsamen oder hakeligen Netzwerkfreigabe waren das zehntausende Aufrufe, was wie ein hängender Scan aussah. Ein Durchlauf prüft jetzt höchstens einige tausend Dateien und höchstens zwei Minuten lang — der Rest folgt beim nächsten Scan, und Ergebnisse (auch „aus dieser Datei ist nichts zu holen") werden gemerkt, sodass jeder Durchlauf vorankommt. Gleichzeitige Scans werden zudem serialisiert: Ein Scan, der angefordert wird während bereits einer läuft, wird übersprungen statt obendrauf gepackt.
+
 ## Nur per Umgebungsvariable
 
 Einige Optionen existieren ausschließlich als Env-Variable (relevant v. a. für Docker):
@@ -192,5 +227,20 @@ Einige Optionen existieren ausschließlich als Env-Variable (relevant v. a. für
 | `MEDIAFORGE_VAPID_PRIVATE_KEY` / `MEDIAFORGE_VAPID_PUBLIC_KEY` / `MEDIAFORGE_VAPID_CLAIMS_EMAIL` | Eigene Web-Push-Schlüssel (sonst automatisch generiert) |
 | `MEDIAFORGE_INSTALL_FOLDER` | Ablageort für automatisch geladene Binaries (Standard `~/.mediaforge`) |
 | `MEDIAFORGE_CAPTCHA_DEBUG_LOG` | `1` = spiegelt die Konsolen-/Netzwerkfehler des Captcha-Browsers ins App-Log (gesprächig, nur zur Fehlersuche) |
+| `MEDIAFORGE_WEB_AUTH` | `1` = Login erzwingen, auch wenn noch kein Admin angelegt wurde |
+| `MEDIAFORGE_USER_AGENT` | User-Agent für das Stream-Proxying (Standard `Mozilla/5.0`) |
+| `MEDIAFORGE_TLS_INSECURE_HOSTS` | Kommaseparierte Zusatz-Hosts, deren TLS-Zertifikat nicht geprüft wird — für Selbsthoster mit interner CA |
+| `MEDIAFORGE_CONCURRENT_FRAGMENTS` | Parallele HLS-/DASH-Fragmente pro Download (Standard `8`) |
+| `MEDIAFORGE_HANG_TIMEOUT` / `MEDIAFORGE_STALL_TIMEOUT` | Watchdog-Schwellen in Sekunden (Standard `1800` / `3600`) |
+| `MEDIAFORGE_BROWSER_PROFILE` / `MEDIAFORGE_NO_PERSISTENT_PROFILE` | Profilpfad des Captcha-Browsers / persistentes Profil abschalten |
+| `MEDIAFORGE_DISCORD_WEBHOOK` | Discord-Webhook als Fallback, wenn in der WebUI keiner konfiguriert ist |
+| `MEDIAFORGE_VIDEO_CODEC` | Codec fürs Reencoding im CLI: `copy`, `h264`, `h265`, `av1` (die WebUI hat eigene Encoding-Einstellungen) |
+| `MEDIAFORGE_ANISKIP`, `MEDIAFORGE_USE_IINA`, `MEDIAFORGE_RANDOM_ANIME`, `MEDIAFORGE_USE_STO_SEARCH` | Verhaltens-Schalter, nur fürs CLI |
+| `MEDIAFORGE_SYNCPLAY_HOST` / `_ROOM` / `_USERNAME` / `_PASSWORD` | Syncplay-Vorgaben für CLI-Läufe |
+| `MEDIAFORGE_DOCKER` | Wird vom offiziellen Image gesetzt und kennzeichnet eine Container-Installation |
+
+Diese werden aus der **echten Prozess-Umgebung** gelesen (Docker `-e`, `docker-compose` `environment:`, ein Shell-Export, eine systemd-Unit) — *nicht* aus einer `.env`-Datei, die keine Konfigurationsquelle mehr ist. Die alten `ANIWORLD_*`-Namen funktionieren für alle Variablen oben weiterhin als Fallback.
+
+Alles andere liegt in der Datenbank und gehört in die WebUI: ein dort gesetzter Wert gewinnt gegen die Umgebung, weil die Datenbank bei jedem Start zurück in die Prozess-Umgebung geschrieben wird.
 
 Weitere Einstellungsbereiche haben eigene Seiten: [Authentifizierung](Authentifizierung-DE) (SSO/OIDC), [Benachrichtigungen](Benachrichtigungen-DE), [Integrationen](Integrationen-DE) (Jellyfin/Plex/Seerr/MediaScan/CineInfo), [Encoding](Encoding-DE) und [Anime4K-Upscaling](Anime4K-Upscaling-DE).

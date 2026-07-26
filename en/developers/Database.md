@@ -17,6 +17,7 @@ SQLite database at **`~/.mediaforge/mediaforge.db`** — WAL mode, 30 s busy tim
 | `seerr_hidden` | Seerr requests hidden per user |
 | `library_cache` | Cached library scan per path (JSON) + scan status |
 | `user_notification_prefs` | Notification settings per user (chat IDs, event toggles) |
+| `user_ui_prefs` | Appearance per user (theme pack, dark/light, accent colour); keys whitelisted in `db.USER_UI_PREF_KEYS`, extendable by modules via `register_ui_pref_key()` |
 | `push_subscriptions` | Web Push subscriptions (endpoint + keys, per user) |
 | `tmdb_cache` | TMDB lookups (24 h TTL, hourly cleanup) |
 | `browse_cache` | Browse lists (new/popular titles) |

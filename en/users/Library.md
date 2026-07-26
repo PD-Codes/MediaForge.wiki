@@ -2,16 +2,25 @@
 
 > 🌐 **English** · [Deutsch](Bibliothek-DE)
 
-The library (`/library`) shows all downloaded series and movies from the download path and all custom paths — grouped by title, season and episode, including file sizes.
+The library (`/library`) shows all downloaded series and movies from the download path and all custom paths — as a single, searchable list of titles (season/episode detail lives inside each title), including file sizes.
 
 ![Screenshot: library](assets/bibliothek-uebersicht.png)
+
+## Browsing
+
+- **Grid or list view** — toggle in the toolbar; both show the same data.
+- Every title carries a **Series/Movie** pill and, if you have more than one library path (custom path), a small **volume tag** showing which one it came from — titles from every path/language folder are listed together instead of being grouped into separate sections.
+- A **"New"** ribbon marks titles added to disk in the last two weeks.
+- Click a card or row to expand its seasons/episodes **inline**, directly underneath it — clicking again (or the close button) collapses it. Only one title is open at a time.
+- **Filter** by all/series/movies and **sort** by name/size/episode count, in either view.
+- **Pagination** — the list is paged (10/20/50/100 titles per page, your choice, remembered for next time); changing the filter, sort, search or page size takes you back to page 1.
 
 ## Automatic refresh
 
 - On startup the library is fully scanned once and cached in the DB.
 - A **file watcher** (watchdog) monitors all library paths and automatically rescans only the affected folder on changes.
 - A manual **refresh** can be triggered from the UI at any time.
-- With language separation enabled, language folders are displayed separately.
+- With language separation enabled, each title's volume tag reflects its language folder as well.
 
 ## File management (admin only)
 

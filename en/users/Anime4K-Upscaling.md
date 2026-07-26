@@ -11,7 +11,7 @@ The app can upscale episodes with the **Anime4K GLSL shaders** (e.g. 720p/1080p 
 | Mode | Description |
 |---|---|
 | `disabled` | No upscaling (default) |
-| `after_download` | After a download finishes, all episodes of the job are added to the upscale queue as **one** entry (only if "Upscale" was checked on the job) |
+| `after_download` | Every finished episode is queued for upscaling right away — all episodes of one download job share **one** queue entry that grows episode by episode (only if "Upscale" was checked on the job) |
 | `during_download` | Upscaling within the download process |
 
 Independently of the mode, files can always be queued manually from the [Library](Library) (single episodes, seasons or entire titles).
@@ -43,5 +43,6 @@ About the Anime4K presets: **A** (restore, for heavily compressed sources), **B*
 - Jobs can be cancelled, deleted and reordered; interrupted jobs are reset after a restart.
 - With "replace original", rendering goes to a temp file first (`.upscale_tmp.mkv`) and only replaces the original on success — a cancel never corrupts the original.
 - If only some files fail, the job is marked completed with an error note.
+- With `after_download`, upscaling starts while the rest of the season is still downloading: new episodes are appended to the running job, and only files that are actually on disk are ever queued. Cancelling the job also stops the remaining episodes of that download from being queued.
 
 > **Note:** Upscaling is compute-intensive. CRF 18 with preset `medium` gives very good quality; on weaker systems set `out_preset` to `fast`/`veryfast`.

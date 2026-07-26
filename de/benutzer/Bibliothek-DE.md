@@ -2,16 +2,25 @@
 
 > 🌐 [English](Library) · **Deutsch**
 
-Die Bibliothek (`/library`) zeigt alle heruntergeladenen Serien und Filme aus dem Download-Pfad und allen Custom Paths — gruppiert nach Titel, Staffel und Episode, inklusive Dateigrößen.
+Die Bibliothek (`/library`) zeigt alle heruntergeladenen Serien und Filme aus dem Download-Pfad und allen Custom Paths — als eine einzige, durchsuchbare Liste von Titeln (Staffel-/Episoden-Details stecken in jedem Titel selbst), inklusive Dateigrößen.
 
 ![Screenshot: Bibliothek](assets/bibliothek-uebersicht.png)
+
+## Ansicht
+
+- **Kachel- oder Listenansicht** — Umschalter in der Toolbar, beide zeigen dieselben Daten.
+- Jeder Titel trägt eine **Serie/Film**-Pille und, sofern mehr als ein Bibliothekspfad (Custom Path) existiert, eine kleine **Volume-Markierung**, die zeigt, aus welchem Pfad er stammt — Titel aus allen Pfaden/Sprachordnern erscheinen zusammen in einer Liste statt in getrennten Abschnitten.
+- Ein **„Neu“**-Flag markiert Titel, die in den letzten zwei Wochen auf die Platte gekommen sind.
+- Klick auf eine Kachel/Zeile klappt Staffeln/Episoden **inline** direkt darunter auf — erneuter Klick (oder der Schließen-Button) klappt wieder zu. Es ist immer nur ein Titel gleichzeitig geöffnet.
+- **Filter** nach Alle/Serien/Filme und **Sortierung** nach Name/Größe/Episodenzahl, in beiden Ansichten.
+- **Seitennavigation** — die Liste wird in Seiten unterteilt (10/20/50/100 Titel pro Seite, frei wählbar und für nächstes Mal gemerkt); ein Wechsel von Filter, Sortierung, Suche oder Seitengröße springt zurück auf Seite 1.
 
 ## Automatische Aktualisierung
 
 - Beim Start wird die Bibliothek einmal vollständig gescannt und in der DB gecacht.
 - Ein **Datei-Watcher** (watchdog) überwacht alle Bibliothekspfade und scannt bei Änderungen automatisch nur den betroffenen Ordner neu.
 - Über die UI kann jederzeit ein manueller **Refresh** ausgelöst werden.
-- Bei aktivierter Sprachen-Trennung werden die Sprachordner getrennt dargestellt.
+- Bei aktivierter Sprachen-Trennung spiegelt die Volume-Markierung jedes Titels auch dessen Sprachordner wider.
 
 ## Dateiverwaltung (nur Admin)
 

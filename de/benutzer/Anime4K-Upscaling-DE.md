@@ -11,7 +11,7 @@ Die App kann Episoden mit den **Anime4K-GLSL-Shadern** hochskalieren (z. B. 720p
 | Modus | Beschreibung |
 |---|---|
 | `disabled` | Kein Upscaling (Standard) |
-| `after_download` | Nach Abschluss eines Downloads werden alle Episoden des Auftrags als **ein** Eintrag in die Upscale-Queue gelegt (nur wenn beim Auftrag „Upscale“ angehakt wurde) |
+| `after_download` | Jede fertig heruntergeladene Episode wird sofort in die Upscale-Queue gelegt — alle Episoden eines Download-Auftrags landen dabei in **einem** gemeinsamen Eintrag, der Folge für Folge wächst (nur wenn beim Auftrag „Upscale“ angehakt wurde) |
 | `during_download` | Upscaling im Download-Prozess |
 
 Unabhängig davon können Dateien jederzeit manuell aus der [Bibliothek](Bibliothek-DE) in die Upscale-Queue gelegt werden (einzelne Episoden, Staffeln oder ganze Titel).
@@ -43,5 +43,6 @@ Zu den Anime4K-Presets: **A** (restauriert, für stark komprimierte Quellen), **
 - Aufträge können abgebrochen, gelöscht und umsortiert werden; nach Neustart werden unterbrochene Aufträge zurückgesetzt.
 - Bei „Original ersetzen“ wird zuerst in eine Temp-Datei (`.upscale_tmp.mkv`) gerendert und erst nach Erfolg ersetzt — ein Abbruch beschädigt das Original nicht.
 - Schlägt nur ein Teil der Dateien fehl, wird der Auftrag als abgeschlossen mit Fehlervermerk markiert.
+- Bei `after_download` startet das Upscaling bereits, während die restliche Staffel noch lädt: neue Folgen werden an den laufenden Auftrag angehängt, in die Queue kommt nur, was auch wirklich auf der Platte liegt. Wird der Auftrag abgebrochen, werden auch die restlichen Folgen dieses Downloads nicht mehr eingereiht.
 
 > **Hinweis:** Upscaling ist rechenintensiv. CRF 18 mit Preset `medium` liefert sehr gute Qualität; für schwächere Systeme `out_preset` auf `fast`/`veryfast` stellen.

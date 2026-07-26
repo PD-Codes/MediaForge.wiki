@@ -32,10 +32,36 @@ MediaScan loads your media server's complete library (series + movies with TMDB/
 ## Overseerr / Jellyseerr ("Seerr")
 
 - Store the **Seerr URL** and **API key**.
-- The **Seerr requests** page (`/seerr`) shows pending and approved-but-not-yet-available requests (series + movies) with posters, description and requested seasons.
+- The **Seerr requests** page (`/seerr`) shows pending and approved-but-not-yet-available requests (series + movies) with posters, description, rating and requested seasons.
 - Requests can be **approved**, **declined** or **hidden** directly — and of course started as downloads right away.
 
 ![Screenshot: Seerr requests](assets/integrationen-seerr.png)
+
+### Finding a request
+
+The toolbar filters the **whole** request set server-side, not just the pages infinite scroll happens to have loaded:
+
+- **Search** by title (debounced). With very large backlogs the search covers the newest 400 requests and says so.
+- **Status:** All / Pending / Approved, each with a live count.
+- **Media type:** All / Series / Movies.
+- **Sort** by request date, title or status, with a direction toggle.
+- **Layout:** compact rows or a poster grid.
+
+All of these are remembered in your browser. **Hidden** opens the list of requests you have hidden, where each can be restored.
+
+### Bulk actions
+
+The checkbox button in the toolbar turns on **multi-select**. Tick individual requests (or use the select-all box in the action bar) and apply one action to all of them at once:
+
+| Action | Who can use it |
+|---|---|
+| **Approve** | Admins |
+| **Decline** | Admins |
+| **Hide** | Everyone (hiding is a per-user view preference) |
+
+A batch is capped at 50 requests per call; the bar says so when your selection is larger. Declining always asks for confirmation, and the result reports how many entries failed if the upstream Seerr instance rejected any.
+
+> **Note:** *approve* and *decline* act on the upstream Seerr instance and are **admin-only on the server**, not just hidden in the UI. A non-admin can still download a pending request — the request simply stays pending for an admin to act on.
 
 ## CineInfo (TMDB)
 
@@ -50,7 +76,7 @@ With a (free) **TMDB API key** the app enriches browse and search views with met
 | Trailer | Embed YouTube trailers |
 | Hover info | Rating/genres/age rating on card hover |
 | Advanced search | Enables the `/advanced-search` page |
-| Calendar | Enables the `/calendar` page, with sub-options for Seerr requests, Media Library series and the refresh interval |
+| Calendar | Enables the `/calendar` page, with sub-options for Seerr requests, MediaScan series, your own library and the refresh interval |
 
 TMDB responses are cached locally for 24 h (with automatic cleanup); the cache can be cleared from the UI.
 
@@ -62,7 +88,7 @@ TMDB Discover with filters for genres, keywords (with autocomplete based on the 
 
 ### Calendar
 
-Shows upcoming episode air dates and movie releases for your AutoSync jobs, Seerr requests and Media Library series. Enabled here and configured with sub-options for the overlay sources and the refresh interval. A background watcher caches the schedule data — see [Calendar](Calendar) for the full description.
+Shows upcoming episode air dates and movie releases for your AutoSync jobs, Seerr requests, MediaScan series and the series in your own library. Enabled here and configured with sub-options for the overlay sources and the refresh interval. A background watcher caches the schedule data — see [Calendar](Calendar) for the full description.
 
 ### Crunchyroll
 

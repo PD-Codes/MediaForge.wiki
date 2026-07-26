@@ -4,7 +4,9 @@
 
 All settings are managed **in the WebUI** and stored in the SQLite database (`app_settings` table). A `.env` file is **no longer required**.
 
-> **Migration:** If a legacy `~/.mediaforge/.env` still exists, its values are imported into the database **once** on first start (existing DB values are never overwritten). Afterwards the file can be deleted directly from the UI under *Settings → Legacy .env*.
+> **Migration:** If a legacy `~/.mediaforge/.env` still exists, its values are imported into the database **once** on first start (existing DB values are never overwritten) and the file is then renamed to `.env.imported`. It is not read again after that, so it can never silently override what you set in the WebUI. Your original values stay readable in the renamed file; delete it whenever you like.
+>
+> Values in that file that have no WebUI equivalent (see the table at the end of this page) cannot be imported. They are listed in the startup log — set them as real environment variables if you still need them.
 
 On startup the app additionally exports all stored DB settings into the process environment (`MEDIAFORGE_*`), so both paths behave identically internally. Environment variables remain useful for **initial configuration via Docker** — values saved from the UI take precedence.
 
@@ -37,13 +39,32 @@ Default:
 
 Available placeholders: `{title}`, `{year}`, `{imdbid}`, `{season}`, `{episode}`. The scheme is Jellyfin/Plex-compatible (folder per series, `Season XX` subfolders, `SxxExx` file names).
 
+## Subtitles (Settings → Downloads)
+
+Downloads the subtitles a source offers and muxes them into the finished file as switchable tracks. **On by default**; details in [Download System](Download-System#subtitles).
+
+| Setting | DB key | Env variable | Default | Description |
+|---|---|---|---|---|
+| Download subtitles | `dl_subtitles` | `MEDIAFORGE_DL_SUBTITLES` | `1` | Asks yt-dlp for every subtitle rendition the source offers and muxes them into the `.mkv` as soft-sub tracks converted to SubRip (`-c:s srt`), tagged with their ISO 639-2/B language code. Auto-generated/ASR captions are never fetched; language codes are normalised (`de`/`de-DE`/`ger`/`deu` → `deu`, unknown → `und`, duplicates collapsed) and at most 12 tracks are kept. Runs after any upscale pass; a failed mux only logs a warning and keeps the video unchanged. Hoster-only — no external subtitle lookup |
+
+Only sources that serve **real subtitle tracks** are affected. The **German Sub** / **English Sub** language options are something different — they pick a video variant with the subtitles **burned into the picture**, which cannot be switched off.
+
+## Duplicate handling (Settings → Downloads)
+
+Two opt-in checks that only apply when the episode **already exists on disk**. Both default to off; details in [Download System](Download-System#duplicate-handling).
+
+| Setting | DB key | Env variable | Default | Description |
+|---|---|---|---|---|
+| Replace with better quality | `dl_quality_upgrade` | `MEDIAFORGE_DL_QUALITY_UPGRADE` | `0` | Probes the hoster stream with `ffprobe` and re-downloads only when it is better than the file on disk (height higher by more than 32 px, or same height with a bitrate at least 20 % higher). Unknown resolution/bitrate counts as *not* better. The old file is replaced outright — extra audio tracks it may have had are not preserved |
+| Merge additional languages into the existing file | `dl_audio_track_merge` | `MEDIAFORGE_DL_AUDIO_TRACK_MERGE` | `0` | Finds the same episode in the sibling language folders and muxes the new audio track into that file (`ffmpeg -c copy`) instead of writing a second, near-duplicate file. Useful with language separation or `{language}` in the naming template |
+
 ## Sources (start page & search)
 
 The five built-in sources — **AniWorld** (anime), **SerienStream** (series), **FilmPalast** (movies), **MegaKino** (movies & series) and **hanime** (adult / 18+, off by default) — can be reordered and toggled from the settings page. All options are stored **globally** in the database and are **admin only**. They have no environment variable (DB only).
 
-### Order & sections (Settings → Design)
+### Order & sections (Settings → Sources)
 
-Under *Settings → Design → Source order* you decide how the sources appear on the start page — either by **dragging** the rows or using the **up/down arrows**. For AniWorld and SerienStream you can additionally:
+Under *Settings → Sources → Source order* you decide how the sources appear on the start page — either by **dragging** the rows or using the **up/down arrows**. For AniWorld and SerienStream you can additionally:
 
 - toggle the **New** and **Popular** sections on or off independently, and
 - choose whether **New** or **Popular** is shown first.
@@ -168,6 +189,20 @@ Telemetry is **opt-in** and consent-gated: a first-run dialog asks for consent, 
 
 The install ID is a **random UUID** with no link to you or your system; it can be regenerated at any time via **"Reset identity"**.
 
+## Library scanning
+
+MediaForge no longer rescans the whole media library on every start. A full scan of a large library takes minutes and almost always produces the same result, and while MediaForge runs the file watcher already picks up changes live.
+
+Instead a location is rescanned **once its cached scan is older than the configured interval** — set under **Settings → Library and Statistics → "Automatic library rescan"** (off, 6 h, 12 h, 24 h, 2 days, 7 days; 24 h by default). The check runs at startup and every 15 minutes afterwards, so it also catches files that appeared while MediaForge was closed, or changes on a network share whose events never reach the watcher.
+
+Two things happen regardless of the interval: locations that have **never** been scanned (a fresh install, or a newly added custom path) are always read in, so the Library page is never empty, and the refresh button on the Library page rescans on demand.
+
+**Scan intensity** (same settings block) sets how many `ffprobe` workers run in parallel. Files whose name already says `1080p` cost nothing; the rest have to be opened. The default derives from your CPU count; raise it on fast local NVMe storage to finish a large first scan in one pass — it will keep the drive busy while it runs — and lower it for a network share, where extra workers mostly multiply timeouts. Whatever the setting, a scan stops after two minutes of probing and picks up where it left off a few minutes later, so it always returns.
+
+A location that is unreachable at scan time — a NAS that is offline, say — keeps its previous scan instead of being cached as empty, and is retried at the next check.
+
+Scanning is also bounded now. Files whose name does not reveal a resolution have to be opened with `ffprobe`; on a large library on a slow or flaky network share that used to be tens of thousands of calls and looked like the scan had hung. A scan now probes at most a few thousand files and spends at most two minutes doing so — the rest is resolved by the next scan, and results (including "nothing to learn from this file") are remembered, so every pass makes progress. Concurrent scans are also serialised: a scan requested while another is running is skipped rather than piling on.
+
 ## Environment-variable-only options
 
 Some options exist only as environment variables (mostly relevant for Docker):
@@ -180,5 +215,20 @@ Some options exist only as environment variables (mostly relevant for Docker):
 | `MEDIAFORGE_VAPID_PRIVATE_KEY` / `MEDIAFORGE_VAPID_PUBLIC_KEY` / `MEDIAFORGE_VAPID_CLAIMS_EMAIL` | Custom Web Push keys (auto-generated otherwise) |
 | `MEDIAFORGE_INSTALL_FOLDER` | Location for auto-downloaded binaries (default `~/.mediaforge`) |
 | `MEDIAFORGE_CAPTCHA_DEBUG_LOG` | `1` = mirror the captcha browser's console/network errors into the app log (noisy, troubleshooting only) |
+| `MEDIAFORGE_WEB_AUTH` | `1` = require login even when no admin has been created yet |
+| `MEDIAFORGE_USER_AGENT` | User-Agent used for stream proxying (default `Mozilla/5.0`) |
+| `MEDIAFORGE_TLS_INSECURE_HOSTS` | Comma-separated extra hosts whose TLS certificate is not verified — for self-hosters with an internal CA |
+| `MEDIAFORGE_CONCURRENT_FRAGMENTS` | Parallel HLS/DASH fragments per download (default `8`) |
+| `MEDIAFORGE_HANG_TIMEOUT` / `MEDIAFORGE_STALL_TIMEOUT` | Watchdog thresholds in seconds (default `1800` / `3600`) |
+| `MEDIAFORGE_BROWSER_PROFILE` / `MEDIAFORGE_NO_PERSISTENT_PROFILE` | Captcha browser profile path / disable the persistent profile |
+| `MEDIAFORGE_DISCORD_WEBHOOK` | Discord webhook fallback when none is configured in the WebUI |
+| `MEDIAFORGE_VIDEO_CODEC` | CLI re-encode codec: `copy`, `h264`, `h265`, `av1` (the WebUI has its own encoding settings) |
+| `MEDIAFORGE_ANISKIP`, `MEDIAFORGE_USE_IINA`, `MEDIAFORGE_RANDOM_ANIME`, `MEDIAFORGE_USE_STO_SEARCH` | CLI-only behaviour flags |
+| `MEDIAFORGE_SYNCPLAY_HOST` / `_ROOM` / `_USERNAME` / `_PASSWORD` | Syncplay defaults for CLI runs |
+| `MEDIAFORGE_DOCKER` | Set by the official image; marks a containerised install |
+
+These are read from the **real process environment** (Docker `-e`, `docker-compose` `environment:`, a shell export, a systemd unit) — *not* from a `.env` file, which is no longer a configuration source. Legacy `ANIWORLD_*` names still work as a fallback for every variable above.
+
+Everything else is stored in the database and belongs in the WebUI: a value set there wins over the environment, because the database is written back into the process environment on every start.
 
 Other settings areas have dedicated pages: [Authentication](Authentication) (SSO/OIDC), [Notifications](Notifications), [Integrations](Integrations) (Jellyfin/Plex/Seerr/MediaScan/CineInfo), [Encoding](Encoding) and [Anime4K Upscaling](Anime4K-Upscaling).

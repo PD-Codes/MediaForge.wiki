@@ -83,6 +83,37 @@ def get_direct_link_from_<host>(embed_url: str) -> str:
 4. **Define headers:** if the host needs special headers, add them to `PROVIDER_HEADERS_D` (download) and possibly `PROVIDER_HEADERS_W` (watch) in `config.py` — these are passed to yt-dlp/FFmpeg.
 5. Optional: `get_preview_image_link_from_<host>()` for preview images.
 
+## Third-party hosters (`register_hoster`)
+
+Steps 1–5 above ("Adding a new extractor") apply when you can edit
+MediaForge's own source tree. A third-party module under
+`~/.mediaforge/thirdparties/<name>/` cannot drop a file into
+`extractors/provider/` — that directory is only auto-discovered from inside
+the source tree — so it calls `register_hoster()`
+(`mediaforge/extractors/__init__.py`) from its own `register(app)` instead:
+
+```python
+from mediaforge.extractors import register_hoster
+
+def register(app):
+    register_thirdparty(item_id="my_hoster_mod", label="My Hoster", ...)
+    register_hoster(
+        "my_hoster_mod",
+        name="MyHoster",
+        get_direct_link=get_direct_link_from_myhoster,
+        headers={"Referer": "https://myhoster.example/"},
+        host_patterns=("myhoster.example",),
+    )
+```
+
+This does the same three things steps 3–4 above do by hand -- adds the name
+to `SUPPORTED_PROVIDERS`, wires the function into `provider_functions`, and
+merges the headers into `PROVIDER_HEADERS_D`/`PROVIDER_HEADERS_W` -- plus
+merges `host_patterns` into `HOST_PROVIDER_MAP` and refreshes
+`WORKING_PROVIDERS` so the new hoster shows up live, no restart. See
+`.examples/thirdparties/README.md`'s "Hosters (register_hoster)" section for
+the full contract and the uninstall/cleanup behaviour.
+
 ## Helpers from `config.py`
 
 | Function | Purpose |

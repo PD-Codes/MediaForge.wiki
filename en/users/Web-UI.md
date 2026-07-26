@@ -15,10 +15,8 @@ The interface is built as a **Progressive Web App (PWA)** — it can be "install
 | **Home** | `/` | Search across all sources, browse categories (new anime, popular anime, new series, popular series, new movies), random anime. With a TMDB key configured, cards are enriched with posters, ratings, age ratings, genres and more ([Integrations](Integrations)). The order, visibility and per-section layout of the source blocks are configurable ([Configuration → Sources](Configuration)) |
 | **Favourites** | `/favourites` | Per-user series bookmarks |
 | **Library** | `/library` | Manage and play downloaded files ([Library](Library)) |
-| **Queue** | modal | Download queue with live progress ([Download System](Download-System)) |
-| **Upscale queue** | modal | Anime4K upscaler queue ([Anime4K Upscaling](Anime4K-Upscaling)) |
-| **Encoding queue** | modal | Queue of deferred after-download encodes ([Encoding](Encoding#encoding-timing--queue)) |
-| **Advanced search** | `/advanced-search` | TMDB Discover with genres, keywords, streaming providers (only visible when enabled in CineInfo) |
+| **Queues** | modal | One window for all three queues, switched with the segmented control at the top: **Downloads** (live progress, [Download System](Download-System)), **Encoding** (deferred after-download encodes, [Encoding](Encoding#encoding-timing--queue)) and **Upscaling** (Anime4K upscaler, [Anime4K Upscaling](Anime4K-Upscaling)). Plus **Everything**, the merged view across all three. The sidebar has **one** *Queues* entry that opens this window straight on **Everything**; its badge is the sum of all three queues. See [below](#the-queue-window) |
+| **Advanced search** | `/advanced-search` | TMDB Discover: genres, ratings, years, runtime, keywords, original language, series status, networks and streaming providers, grouped in a floating filter menu with quick presets (only visible when enabled in CineInfo) — see [below](#advanced-search-tmdb-discover) |
 | **Calendar** | `/calendar` | Upcoming episode air dates & movie releases for AutoSync, Seerr and Library titles (only visible when enabled in CineInfo) ([Calendar](Calendar)) |
 
 ### Management
@@ -42,6 +40,57 @@ The interface is built as a **Progressive Web App (PWA)** — it can be "install
 
 Menu entries contributed by [Modules](Modules) carry a small **"M" pill** next to their name, so you can tell built-in pages and module pages apart at a glance.
 
+## The new home page (opt-in)
+
+**Settings → General → "Use the new home page"** swaps the classic discovery
+block for rows grouped by *question* instead of by source:
+
+- **New this week** and **Popular right now** each mix every enabled source into
+  one row, interleaved so a row never opens with twenty cards from the same
+  provider. **Movies** collects FilmPalast and MegaKino.
+- Every poster carries a small label naming its source, since the heading no
+  longer does. A title offered by two sources becomes **one** card whose label
+  reads e.g. *FilmPalast +1*; hovering it names both.
+- Two chip groups above the rows filter **sources** and **type** (series,
+  movies, 18+ when hanime is enabled). The choice is remembered per browser, and
+  a row with nothing left in it hides itself instead of showing an empty strip.
+- Posters, the "already downloaded" and Auto-Sync badges, TMDB enrichment and
+  the click-through are the same components as on the classic page.
+
+The classic layout stays the default, keeps one block per source with its own
+rows, and remains what dashboard-widget modules extend. Switching takes effect
+on the next load of `/` — no restart.
+
+## The queue window
+
+All three queues live in **one** window since July 2026. It is opened from
+*Queues* in the sidebar (or the queue icon in the mobile top bar); the segmented
+control at the top switches between **Everything**, **Downloads**, **Encoding**
+and **Upscaling**, each with a count of what is still moving. *Everything* is the
+merged view — one list across all three queues. Each entry in the sidebar keeps
+its own badge, and *Queues* itself shows the sum.
+
+- **One running job at the top, large.** Poster, title, episode, where it comes
+  from, and a meta line saying what it is doing right now — speed, remaining
+  time, size, language. Underneath it the stations a download passes through,
+  *Download → Encoding → Upscaling → Library*, so the percentage is not the only
+  thing that says where it stands. Encoding and upscaling jobs light up their
+  own station.
+- **Everything else as slim numbered rows** in three groups: **Needs you** for
+  anything waiting on a decision (a captcha, a failed or partly finished
+  download), **Up next** in the order it will be worked through, and **Finished
+  today** with the time each one landed. The coloured edge on the left names the
+  station rather than repeating the status: violet for downloads, yellow for
+  encoding, blue for upscaling, green for finished, red when it needs you.
+- Hovering a row swaps its status word for the buttons that apply to it — move
+  up/down, remove, cancel, restart. On a touch screen they are always visible.
+- *Clear finished* removes completed, failed and cancelled entries from whatever
+  the current segment shows. *Pause all* appears when there is something to
+  pause and the big card is not already offering it.
+
+On a phone the window fills the screen, the four switch buttons share the width,
+and the episode column is dropped so title and status keep their room.
+
 ## Search
 
 The search bar on the home page queries, depending on the selected source:
@@ -51,6 +100,32 @@ The search bar on the home page queries, depending on the selected source:
 - **FilmPalast** — movie search via the autocomplete API; result URLs are validated automatically (umlauts in titles are handled)
 - **MegaKino** — movie & series search via the megakino.to JSON API
 - **hanime** — adult (18+) search; only queried when the source is enabled
+
+## Advanced search (TMDB Discover)
+
+`/advanced-search` is a browse-by-filter page on top of TMDB's Discover API — useful when you do not have a title in mind yet. It only appears in the sidebar when **Advanced search** is enabled under Integrations → CineInfo.
+
+Filters are grouped into four sections, switched from the floating menu on the left (on a phone it opens as a drawer from the button in the top-right corner). The number badge on a menu entry shows how many filters are active in that group.
+
+| Group | Filters |
+|---|---|
+| **Basics** | Media type (series/movies), sorting, genres, exclude genres |
+| **Rating & Year** | Minimum rating, minimum number of votes, release year from/to, runtime from/to |
+| **Streaming** | Watch region, include providers, exclude providers |
+| **Details** | Keywords, original language, series status, TV network |
+
+Below the menu entries sit six **Quick Presets** (Top Anime, Popular Series, Popular Movies, New this year, Action & Thriller, Hidden Gems) — one click applies a complete filter set and searches immediately.
+
+Notes:
+
+- **Minimum number of votes** is the filter that makes "sort by rating" useful: without it the top of the list is filled with titles rated 10.0 by three people.
+- **Series status** and **TV network** only apply to series and are hidden when Movies is selected. Genres are also reset when you switch the media type, because TMDB uses different genre ids for series and movies.
+- **Provider filters need a watch region** — TMDB only knows what is streaming where once a region is set.
+- Active filters are shown as chips above the results; the ✕ on a chip removes that one filter and searches again.
+- Results are paginated with page numbers and a jump box. TMDB serves at most 10,000 results per query, so the page count stops there — narrow the filters if you hit that limit.
+- Filters are remembered for 24 hours and the last result page for 5 minutes, so leaving the page and coming back does not throw your selection away.
+- Hovering a result card (or, on a phone, just looking at it) shows two buttons: **Search** runs the stream search for that title across the configured sources, exactly like on the home page. **Details** opens the full TMDB description together with rating, vote count, year, season count, genres and original language — the old page only showed a truncated version of that text in a hover overlay, which a touch device could never reach. The Details dialog has its own **Search streams** button, so you can read first and search after.
+- Cards for titles you already downloaded or that are in AutoSync are marked accordingly.
 
 ## Languages & providers in the picker
 
@@ -65,21 +140,55 @@ Providers offered are the active hosts (currently VOE, Vidmoly, Vidoza, VeeV) �
 
 ## Statistics
 
-The statistics page (`/stats`) aggregates download, queue and sync metrics — completed downloads, episodes, movies, failures, last 24 h, average duration and average speed (click the speed card for per-download details), plus a queue-status, source and per-language breakdown.
+The statistics page (`/stats`) aggregates download, queue, media and sync metrics and visualises them as charts. A **time-range switcher** in the page header (7 / 30 / 90 / 365 days) applies to every trend chart; the range is served by `/api/stats/trends` alone, so switching it does not re-scan the library.
+
+**KPI row.** Downloads, data volume, average speed and success rate for the selected range. Each card carries an inline sparkline and a trend badge comparing the newer half of the range against the older half. The speed card is clickable and opens the speed-details modal.
+
+**Trend charts.**
+
+- **Downloads per day** — successful vs. failed as a two-series area chart.
+- **Volume per day** — downloaded data amount as bars.
+- **Speed over time** — daily average in MB/s.
+- **Activity by weekday & hour** — a heatmap showing when your downloads actually run.
+
+**Breakdowns.** Donut charts by provider and by trigger (manual, Auto-Sync, …), plus horizontal bars for languages and your top titles.
+
+**Queue & Auto-Sync.** Queue status as a donut over all six states, and an Auto-Sync ring showing how many of the configured jobs are enabled, with episodes found and the last check time.
+
+**All-time totals.** A compact fact strip with the lifetime numbers (total downloads, episodes, movies, failures, last 24 h, average duration, total volume) — independent of the selected range.
+
+The trend charts read from the per-episode download history table. On a fresh install, or after the history retention window has pruned everything, the charts show an empty state while the KPI cards fall back to the lifetime totals.
+
+All charts are rendered as inline SVG by MediaForge's own chart module — no external chart library, no CDN. They follow the active theme (including [Theme Packs](Theme-Packs)) and are fully responsive; hovering or tapping any series, bar, slice or heatmap cell shows a tooltip with the exact value.
+
+**On phones** every chart starts collapsed — tap its title to expand it — so the numbers and tables are not buried under a stack of full-height charts. The modal tables also switch to one labelled card per row instead of scrolling sideways.
 
 ### Media category (optional)
 
-When **Media statistics** is enabled in [Settings → General](Configuration), an extra **Media** category appears, sourced from the [Library](Library) and kept current by its file watcher:
+When **Media statistics** is enabled in [Settings → Library and Statistics](Configuration), an extra **Media** category appears, sourced from the [Library](Library) and kept current by its file watcher:
 
-- **Movies (total)**, **Series (total)**, **Series (complete)**, **Series (incomplete)**, **Episode count** and **Duplicates**.
-- **Series (incomplete)** is clickable and opens a modal listing every series with gaps — missing episodes inside a season or a missing season — together with the location and the missing slots (e.g. `S1E3, S2`).
-- **Duplicates** is clickable and opens a modal listing media that exists more than once with the same identity — same series/movie title, season and episode (and, in language-separation mode, the same language) — but with differing files. The most common case is the same episode kept in two resolutions (e.g. 480p and 720p): resolution and codec are deliberately **not** part of the match, so differing quality is exactly what gets flagged. Movies are matched by their filename so distinct films in one folder are not grouped together. For each duplicate the modal shows every copy's resolution, codec and full file path, so you can locate and remove the versions you don't want.
+- **Movies**, **Series**, **Episodes**, **Disk usage** (with the total file count), **Incomplete** and **Duplicates** as KPI cards.
+- Charts for **completeness** (share of complete series), **resolutions**, **codecs**, the **largest series** by disk usage, and — when more than one library location is configured — disk usage **per storage location**.
+- **Incomplete** is clickable and opens a modal listing every series with gaps — missing episodes inside a season or a missing season — together with the location and the missing slots (e.g. `S1E3, S2`).
+- **Duplicates** is clickable and opens a modal listing media that exists more than once with the same identity — same series/movie title, season and episode (and, in language-separation mode, the same language) — but with differing files. The most common case is the same episode kept in two resolutions (e.g. 480p and 720p): resolution and codec are deliberately **not** part of the match, so differing quality is exactly what gets flagged. Movies are matched by their filename so distinct films in one folder are not grouped together. For each duplicate the modal shows every copy's resolution, codec, size and full file path, and marks the **largest copy** in green so it is obvious which one to keep. A summary strip at the top reports how many groups and files are affected and how much disk space you would reclaim by keeping only the largest copy of each, plus a donut of the resolution mix. A search box filters the table by title.
+
+The **language is part of the identity**, so the German and the English version of the same episode are not duplicates of each other. With language separation off, the language is not a folder MediaForge knows about — it sits inside the file name via the `{language}` placeholder of the naming template, so it is read back from the file name (and from the season/folder names as a fallback).
+
+Only *different files* count as copies: the same file reached through two overlapping library locations is counted once, matched by its real path (case-insensitively on Windows). Locations that are no longer configured are ignored entirely, and their leftover scan data is removed on the next library scan — an old cache entry from a deleted custom path used to make every episode look duplicated.
+
+The duplicate and incomplete-series lists are **loaded on demand, one page at a time**, and are not part of the stats page payload. On a large library that matters: 90 000 files produce tens of thousands of duplicate groups, which used to be serialised into the page response in full — around 28 MB on every load, whether or not you ever opened the modal. The results are also cached server-side and only recomputed after a library scan finishes.
+
+All three modals (speed details, incomplete series, duplicates) share the same layout: an icon header, a summary strip of key figures, a chart where one helps, and a searchable, paginated table — **20 entries per page**, with the range shown above the pager. Searching filters the whole list, not just the visible page, and jumps back to page 1. In the incomplete-series modal your selection is kept while you page and filter, so you can tick series across several pages and ignore them in one go; the counter next to the button shows how many are selected. On phones each table row becomes its own labelled card.
 
 Completeness is determined purely from the local library by detecting numbering gaps; a series that is only missing its newest, not-yet-released/-downloaded episodes (no gap) counts as complete.
 
 ## Favourites
 
-The **Favourites** page (`/favourites`) holds your **per-user series bookmarks**. Add a series to your favourites from a series page; each user has their own list. Use it as a quick shortlist of series you follow or want to start.
+The **Favourites** page (`/favourites`) holds your **per-user series bookmarks**. Add a series to your favourites from a series page (the ♥ button in the detail view); each user has their own list. Use it as a quick shortlist of series you follow or want to start.
+
+Each favourite is shown as a card with metadata badges for its **type** (movie / series), its **source** (AniWorld, SerienStream, Megakino, …) and the **language** that was selected when you saved it. Once you have favourites, a control bar lets you **search** by name, **sort** (recently added, oldest first, name A–Z / Z–A) and **group** the list by source, type or language.
+
+Each card has three actions: **Open** jumps to the series' detail view, **Auto-Sync** (series only) opens the [Auto-Sync](AutoSync) setup for that series directly, and **Remove** deletes the bookmark.
 
 ## Playback & streaming
 

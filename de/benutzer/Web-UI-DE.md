@@ -15,10 +15,8 @@ Die Oberfläche ist als **Progressive Web App (PWA)** gebaut — sie kann über 
 | **Startseite** | `/` | Suche über alle Quellen, Browse-Kategorien (Neue Animes, Beliebte Animes, Neue Serien, Beliebte Serien, Neue Filme), Zufalls-Anime. Mit konfiguriertem TMDB-Key werden Poster, Bewertungen, FSK, Genres u. v. m. angereichert ([Integrationen](Integrationen-DE)). Reihenfolge, Sichtbarkeit und Bereichs-Layout der Quellen-Blöcke sind konfigurierbar ([Konfiguration → Quellen](Konfiguration-DE)) |
 | **Favoriten** | `/favourites` | Pro Benutzer gespeicherte Serien-Lesezeichen |
 | **Bibliothek** | `/library` | Heruntergeladene Dateien verwalten und abspielen ([Bibliothek](Bibliothek-DE)) |
-| **Queue** | Modal | Download-Warteschlange mit Live-Fortschritt ([Download-System](Download-System-DE)) |
-| **Upscale-Queue** | Modal | Warteschlange des Anime4K-Upscalers ([Anime4K-Upscaling](Anime4K-Upscaling-DE)) |
-| **Encoding-Queue** | Modal | Warteschlange der aufgeschobenen Encodings nach dem Download ([Encoding](Encoding-DE#encoding-zeitpunkt--queue)) |
-| **Erweiterte Suche** | `/advanced-search` | TMDB-Discover mit Genres, Keywords, Streaming-Anbietern (nur sichtbar, wenn in CineInfo aktiviert) |
+| **Warteschlangen** | Modal | Ein Fenster für alle drei Warteschlangen, oben über die Segment-Umschaltung gewechselt: **Downloads** (Live-Fortschritt, [Download-System](Download-System-DE)), **Encoding** (aufgeschobene Encodings nach dem Download, [Encoding](Encoding-DE#encoding-zeitpunkt--queue)) und **Upscaling** (Anime4K, [Anime4K-Upscaling](Anime4K-Upscaling-DE)). Dazu **Alles**, die zusammengeführte Ansicht über alle drei. In der Seitenleiste steht dafür **ein** Eintrag *Warteschlangen*, der das Fenster direkt auf **Alles** öffnet; sein Badge ist die Summe aller drei Warteschlangen. Siehe [unten](#das-warteschlangen-fenster) |
+| **Erweiterte Suche** | `/advanced-search` | TMDB-Discover: Genres, Bewertungen, Jahre, Laufzeit, Keywords, Originalsprache, Serien-Status, Sender und Streaming-Anbieter, gruppiert in einem schwebenden Filtermenü mit Schnellauswahlen (nur sichtbar, wenn in CineInfo aktiviert) — siehe [unten](#erweiterte-suche-tmdb-discover) |
 | **Kalender** | `/calendar` | Kommende Ausstrahlungstermine & Filmstarts für AutoSync-, Seerr- und Mediathek-Titel (nur sichtbar, wenn in CineInfo aktiviert) ([Kalender](Kalender-DE)) |
 
 ### Verwaltung
@@ -42,6 +40,62 @@ Die Oberfläche ist als **Progressive Web App (PWA)** gebaut — sie kann über 
 
 Menüeinträge, die von [Modulen](Module-DE) beigesteuert werden, tragen eine kleine **„M"-Plakette** neben dem Namen — so sind eingebaute Seiten und Modul-Seiten auf einen Blick unterscheidbar.
 
+## Die neue Startseite (optional)
+
+**Einstellungen → Allgemein → „Neue Startseite verwenden"** ersetzt den
+klassischen Entdecken-Block durch Reihen, die nach *Frage* statt nach Quelle
+gruppiert sind:
+
+- **Neu diese Woche** und **Gerade beliebt** mischen jeweils alle aktiven
+  Quellen in eine Reihe, abwechselnd sortiert, damit eine Reihe nicht mit
+  zwanzig Karten derselben Quelle beginnt. **Filme** sammelt FilmPalast und
+  MegaKino.
+- Jedes Poster trägt ein kleines Label mit seiner Quelle, weil die Überschrift
+  das nicht mehr sagt. Ein Titel, den zwei Quellen anbieten, wird zu **einer**
+  Karte, deren Label z. B. *FilmPalast +1* lautet; beim Überfahren stehen beide.
+- Zwei Chip-Gruppen darüber filtern **Quellen** und **Art** (Serien, Filme, 18+
+  wenn hanime aktiv ist). Die Auswahl wird pro Browser gemerkt, und eine Reihe
+  ohne Inhalt versteckt sich statt leer dazustehen.
+- Poster, die Badges „Vorhanden" und Auto-Sync, die TMDB-Anreicherung und der
+  Klick auf eine Karte sind dieselben Bausteine wie auf der klassischen Seite.
+
+Das klassische Layout bleibt Standard, behält pro Quelle einen Block mit eigenen
+Reihen und ist weiterhin das, was Dashboard-Widget-Module erweitern. Das
+Umschalten wirkt beim nächsten Laden von `/` — ohne Neustart.
+
+## Das Warteschlangen-Fenster
+
+Seit Juli 2026 liegen alle drei Warteschlangen in **einem** Fenster. Es wird über
+*Warteschlangen* in der Seitenleiste (oder das Queue-Symbol in der mobilen
+Kopfzeile) geöffnet; die Segment-Umschaltung oben wechselt zwischen **Alles**,
+**Downloads**, **Kodierung** und **Upscaling**, jeweils mit der Anzahl dessen,
+was noch läuft. *Alles* ist die zusammengeführte Ansicht — eine Liste über alle
+drei Warteschlangen. Die Seitenleiste hat dafür genau einen Eintrag — kein
+Untermenü mehr, seit alle drei ohnehin in diesem Fenster liegen —, und sein Badge
+ist die Summe der drei Warteschlangen.
+
+- **Ein laufendes Element oben, groß.** Poster, Titel, Episode, Herkunft und
+  eine Zeile, die sagt, was gerade passiert — Tempo, Restzeit, Größe, Sprache.
+  Darunter die Stationen, die ein Download durchläuft, *Download → Encoding →
+  Upscaling → Bibliothek*, damit nicht nur die Prozentzahl sagt, wo er steht.
+  Encoding- und Upscaling-Jobs leuchten an ihrer eigenen Station.
+- **Alles andere als schmale, nummerierte Zeilen** in drei Gruppen: **Braucht
+  dich** für alles, was auf eine Entscheidung wartet (Captcha, fehlgeschlagen,
+  teilweise fertig), **Als nächstes** in der Reihenfolge der Abarbeitung und
+  **Heute fertig** mit der Uhrzeit. Die farbige Kante links benennt die Station
+  statt den Status zu wiederholen: violett für Downloads, gelb für Encoding,
+  blau für Upscaling, grün für fertig, rot wenn es dich braucht.
+- Fährt man über eine Zeile, tritt an die Stelle des Statuswortes die passende
+  Knopfreihe — nach oben/unten, entfernen, abbrechen, neu starten. Auf
+  Touch-Geräten sind die Knöpfe dauerhaft sichtbar.
+- *Fertige aufräumen* entfernt abgeschlossene, fehlgeschlagene und abgebrochene
+  Einträge aus der gerade gezeigten Auswahl. *Alles pausieren* erscheint, wenn
+  es etwas zu pausieren gibt und die große Karte es nicht ohnehin schon anbietet.
+
+Auf dem Handy füllt das Fenster den Bildschirm, die vier Umschalter teilen sich
+die Breite, und die Episoden-Spalte entfällt, damit Titel und Status Platz
+behalten.
+
 ## Suche
 
 Die Suchleiste auf der Startseite durchsucht je nach gewählter Quelle:
@@ -51,6 +105,32 @@ Die Suchleiste auf der Startseite durchsucht je nach gewählter Quelle:
 - **FilmPalast** — Filmsuche über die Autocomplete-API; Treffer-URLs werden automatisch validiert (auch bei Umlauten im Titel)
 - **MegaKino** — Film- & Seriensuche über die megakino.to-JSON-API
 - **hanime** — Erwachsenen-Suche (18+); wird nur abgefragt, wenn die Quelle aktiviert ist
+
+## Erweiterte Suche (TMDB Discover)
+
+`/advanced-search` ist eine Filter-Suche auf Basis der TMDB-Discover-API — praktisch, wenn man noch keinen konkreten Titel im Kopf hat. Die Seite erscheint nur in der Sidebar, wenn unter Integrationen → CineInfo die **Erweiterte Suche** aktiviert ist.
+
+Die Filter sind in vier Gruppen aufgeteilt, umgeschaltet über das schwebende Menü links (auf dem Handy öffnet es sich über den Button oben rechts als Drawer). Die Zahl am Menüeintrag zeigt, wie viele Filter in dieser Gruppe gerade aktiv sind.
+
+| Gruppe | Filter |
+|---|---|
+| **Grundlagen** | Medientyp (Serien/Filme), Sortierung, Genres, Genres ausschließen |
+| **Bewertung & Jahr** | Mindestbewertung, Mindestanzahl Stimmen, Erscheinungsjahr von/bis, Laufzeit von/bis |
+| **Streaming** | Streaming-Region, Anbieter einschließen, Anbieter ausschließen |
+| **Details** | Keywords, Originalsprache, Serien-Status, Sender |
+
+Darunter liegen sechs **Schnellauswahlen** (Top-Anime, Beliebte Serien, Beliebte Filme, Neu dieses Jahr, Action & Thriller, Geheimtipps) — ein Klick setzt einen kompletten Filtersatz und sucht sofort.
+
+Hinweise:
+
+- **Mindestanzahl Stimmen** ist der Filter, der „nach Bewertung sortieren“ überhaupt brauchbar macht: ohne ihn steht oben, was drei Leute mit 10,0 bewertet haben.
+- **Serien-Status** und **Sender** gelten nur für Serien und werden bei Filmen ausgeblendet. Beim Wechsel des Medientyps werden außerdem die Genres zurückgesetzt, weil TMDB für Serien und Filme unterschiedliche Genre-IDs verwendet.
+- **Anbieter-Filter brauchen eine Streaming-Region** — ohne Region weiß TMDB nicht, wo etwas läuft.
+- Aktive Filter erscheinen als Chips über den Ergebnissen; das ✕ am Chip entfernt genau diesen Filter und sucht erneut.
+- Die Ergebnisse sind mit Seitenzahlen und Sprungfeld paginiert. TMDB liefert pro Abfrage maximal 10.000 Treffer, dort endet die Seitenzahl — dann lieber die Filter enger setzen.
+- Die Filter bleiben 24 Stunden gespeichert, die zuletzt geladene Ergebnisseite 5 Minuten. Ein Seitenwechsel wirft die Auswahl also nicht weg.
+- Beim Überfahren einer Ergebniskarte (auf dem Handy dauerhaft sichtbar) erscheinen zwei Buttons: **Suchen** startet die Stream-Suche für diesen Titel über die konfigurierten Quellen, genau wie auf der Startseite. **Details** öffnet die vollständige TMDB-Beschreibung samt Bewertung, Stimmenanzahl, Jahr, Staffelzahl, Genres und Originalsprache — vorher stand dieser Text nur gekürzt in einem Hover-Overlay, das auf dem Touchscreen gar nicht erreichbar war. Im Details-Dialog gibt es einen eigenen **Streams suchen**-Button, man kann also erst lesen und dann suchen.
+- Karten für bereits heruntergeladene oder in AutoSync eingetragene Titel sind entsprechend markiert.
 
 ## Sprachen & Provider bei der Auswahl
 
@@ -65,21 +145,55 @@ Als Provider stehen die aktiven Hoster zur Wahl (aktuell VOE, Vidmoly, Vidoza, V
 
 ## Statistiken
 
-Die Statistikseite (`/stats`) bündelt Download-, Queue- und Sync-Kennzahlen — abgeschlossene Downloads, Episoden, Filme, Fehlschläge, letzte 24 h, Ø-Dauer und Ø-Geschwindigkeit (Klick auf die Geschwindigkeits-Karte zeigt Details pro Download) sowie eine Aufschlüsselung nach Queue-Status, Quelle und Sprache.
+Die Statistikseite (`/stats`) bündelt Download-, Queue-, Mediathek- und Sync-Kennzahlen und stellt sie als Diagramme dar. Ein **Zeitraum-Umschalter** im Seitenkopf (7 / 30 / 90 / 365 Tage) gilt für alle Verlaufs-Diagramme; der Zeitraum wird allein über `/api/stats/trends` geladen, ein erneuter Bibliotheks-Scan findet dabei nicht statt.
+
+**KPI-Zeile.** Downloads, Datenvolumen, Ø-Geschwindigkeit und Erfolgsquote für den gewählten Zeitraum. Jede Karte trägt eine kleine Sparkline und ein Trend-Abzeichen, das die neuere Hälfte des Zeitraums mit der älteren vergleicht. Die Geschwindigkeits-Karte ist anklickbar und öffnet das Detail-Modal.
+
+**Verlaufs-Diagramme.**
+
+- **Downloads pro Tag** — erfolgreich vs. fehlgeschlagen als zweireihiges Flächendiagramm.
+- **Volumen pro Tag** — heruntergeladene Datenmenge als Balken.
+- **Geschwindigkeit im Zeitverlauf** — Tagesdurchschnitt in MB/s.
+- **Aktivität nach Wochentag & Stunde** — Heatmap, die zeigt, wann deine Downloads tatsächlich laufen.
+
+**Aufteilung.** Donut-Diagramme nach Provider und nach Auslöser (manuell, Auto-Sync, …), dazu horizontale Balken für Sprachen und deine Top-Titel.
+
+**Queue & Auto-Sync.** Queue-Status als Donut über alle sechs Zustände sowie ein Auto-Sync-Ring, der zeigt, wie viele der konfigurierten Jobs aktiv sind — mit gefundenen Episoden und Zeitpunkt der letzten Prüfung.
+
+**Gesamtzahlen.** Eine kompakte Faktenleiste mit den Lebenszeit-Werten (Downloads, Episoden, Filme, Fehlschläge, letzte 24 h, Ø-Dauer, Gesamtvolumen) — unabhängig vom gewählten Zeitraum.
+
+Die Verlaufs-Diagramme lesen aus der episodengenauen Download-Verlaufstabelle. Bei einer frischen Installation — oder wenn die Aufbewahrungsfrist des Verlaufs alles bereinigt hat — zeigen die Diagramme einen leeren Zustand, während die KPI-Karten auf die Gesamtzahlen zurückfallen.
+
+Alle Diagramme werden als Inline-SVG von MediaForges eigenem Chart-Modul gezeichnet — keine externe Chart-Bibliothek, kein CDN. Sie folgen dem aktiven Theme (inklusive [Theme Packs](Theme-Packs-DE)) und sind vollständig responsiv; ein Hover oder Tipp auf eine Reihe, einen Balken, ein Segment oder eine Heatmap-Zelle zeigt den exakten Wert.
+
+**Auf dem Smartphone** sind alle Diagramme zunächst eingeklappt — ein Tipp auf den Titel öffnet sie — damit Zahlen und Tabellen nicht unter einem Stapel bildschirmhoher Diagramme verschwinden. Die Tabellen in den Modals werden dort ebenfalls zu je einer beschrifteten Karte pro Zeile, statt seitlich zu scrollen.
 
 ### Kategorie „Media“ (optional)
 
-Ist **Medien-Statistik** in den [Einstellungen → Allgemein](Konfiguration-DE) aktiviert, erscheint eine zusätzliche Kategorie **Media**, deren Daten aus der [Bibliothek](Bibliothek-DE) stammen und vom dortigen Datei-Watcher aktuell gehalten werden:
+Ist **Medien-Statistik** in den [Einstellungen → Mediathek](Konfiguration-DE) aktiviert, erscheint eine zusätzliche Kategorie **Media**, deren Daten aus der [Bibliothek](Bibliothek-DE) stammen und vom dortigen Datei-Watcher aktuell gehalten werden:
 
-- **Filme (Gesamt)**, **Serien (Gesamt)**, **Serien (Vollständig)**, **Serien (Unvollständig)**, **Episodenzahl** und **Duplikate**.
-- **Serien (Unvollständig)** ist anklickbar und öffnet ein Modal mit allen Serien, die Lücken haben — fehlende Episoden innerhalb einer Staffel oder eine fehlende Staffel — samt Speicherort und den fehlenden Stellen (z. B. `S1E3, S2`).
-- **Duplikate** ist anklickbar und öffnet ein Modal mit Medien, die mehrfach mit derselben Identität vorhanden sind — gleicher Serien-/Filmtitel, gleiche Staffel und Episode (und im Sprachtrennungs-Modus dieselbe Sprache) — aber mit unterschiedlichen Dateien. Häufigster Fall ist dieselbe Episode in zwei Auflösungen (z. B. 480p und 720p): Auflösung und Codec sind bewusst **nicht** Teil des Abgleichs, sodass genau unterschiedliche Qualität auffällt. Filme werden über den Dateinamen abgeglichen, damit verschiedene Filme in einem Ordner nicht zusammengefasst werden. Zu jedem Duplikat zeigt das Modal Auflösung, Codec und den vollständigen Dateipfad jeder Kopie, damit du die nicht gewünschten Versionen finden und entfernen kannst.
+- **Filme**, **Serien**, **Episoden**, **Belegter Speicher** (samt Gesamt-Dateizahl), **Unvollständig** und **Duplikate** als KPI-Karten.
+- Diagramme für **Vollständigkeit** (Anteil kompletter Serien), **Auflösungen**, **Codecs**, die **größten Serien** nach Speicherbedarf und — wenn mehr als ein Bibliotheks-Speicherort konfiguriert ist — den Speicherbedarf **je Speicherort**.
+- **Unvollständig** ist anklickbar und öffnet ein Modal mit allen Serien, die Lücken haben — fehlende Episoden innerhalb einer Staffel oder eine fehlende Staffel — samt Speicherort und den fehlenden Stellen (z. B. `S1E3, S2`).
+- **Duplikate** ist anklickbar und öffnet ein Modal mit Medien, die mehrfach mit derselben Identität vorhanden sind — gleicher Serien-/Filmtitel, gleiche Staffel und Episode (und im Sprachtrennungs-Modus dieselbe Sprache) — aber mit unterschiedlichen Dateien. Häufigster Fall ist dieselbe Episode in zwei Auflösungen (z. B. 480p und 720p): Auflösung und Codec sind bewusst **nicht** Teil des Abgleichs, sodass genau unterschiedliche Qualität auffällt. Filme werden über den Dateinamen abgeglichen, damit verschiedene Filme in einem Ordner nicht zusammengefasst werden. Zu jedem Duplikat zeigt das Modal Auflösung, Codec, Größe und den vollständigen Dateipfad jeder Kopie und markiert die **größte Kopie** grün, damit sofort klar ist, welche du behalten solltest. Eine Zusammenfassung oben nennt Anzahl der Gruppen und Dateien sowie den Speicherplatz, den du freigeben würdest, wenn du je Gruppe nur die größte Kopie behältst — dazu ein Donut über die Auflösungs-Verteilung. Ein Suchfeld filtert die Tabelle nach Titel.
+
+Die **Sprache gehört zur Identität**, die deutsche und die englische Fassung derselben Episode sind also keine Duplikate voneinander. Ist die Sprachtrennung aus, kennt MediaForge dafür keinen Ordner — die Sprache steckt über den Platzhalter `{language}` der Namensvorlage im Dateinamen und wird von dort ausgelesen (ersatzweise aus den Staffel-/Ordnernamen).
+
+Als Kopie zählen nur *unterschiedliche Dateien*: dieselbe Datei, die über zwei sich überlappende Bibliotheks-Speicherorte erreichbar ist, wird einmal gezählt — abgeglichen über den echten Pfad (unter Windows ohne Beachtung der Groß-/Kleinschreibung). Speicherorte, die nicht mehr konfiguriert sind, werden komplett ignoriert und ihre übrig gebliebenen Scan-Daten beim nächsten Bibliotheks-Scan entfernt. Ein alter Cache-Eintrag eines gelöschten Custom Path ließ zuvor jede Episode wie ein Duplikat aussehen.
+
+Die Listen der Duplikate und der unvollständigen Serien werden **erst bei Bedarf geladen, seitenweise**, und stecken nicht mehr in den Daten der Statistik-Seite. Bei einer großen Mediathek macht das den Unterschied: 90 000 Dateien ergeben zehntausende Duplikat-Gruppen, die zuvor vollständig in die Antwort der Seite serialisiert wurden — rund 28 MB bei jedem Aufruf, ganz gleich ob du das Modal je geöffnet hast. Zusätzlich werden die Ergebnisse serverseitig zwischengespeichert und erst nach einem abgeschlossenen Bibliotheks-Scan neu berechnet.
+
+Alle drei Modals (Geschwindigkeits-Details, unvollständige Serien, Duplikate) haben dasselbe Layout: Kopfzeile mit Icon, Zusammenfassungsleiste mit Kennzahlen, ein Diagramm wo sinnvoll und eine durchsuchbare Tabelle mit **Seitenblätterung zu je 20 Einträgen** — der angezeigte Bereich steht über den Seitenzahlen. Die Suche filtert die gesamte Liste, nicht nur die sichtbare Seite, und springt zurück auf Seite 1. Im Modal für unvollständige Serien bleibt deine Auswahl beim Blättern und Filtern erhalten, du kannst also über mehrere Seiten hinweg ankreuzen und alles auf einmal ignorieren; der Zähler neben dem Button zeigt, wie viele ausgewählt sind. Auf dem Smartphone wird jede Tabellenzeile zu einer eigenen beschrifteten Karte.
 
 Die Vollständigkeit wird rein aus der lokalen Mediathek über Nummern-Lücken ermittelt; eine Serie, der nur die neuesten, noch nicht erschienenen/geladenen Episoden fehlen (ohne Lücke), gilt als vollständig.
 
 ## Favoriten
 
-Die **Favoriten**-Seite (`/favourites`) enthält deine **benutzerbezogenen Serien-Lesezeichen**. Füge eine Serie über die Serienseite zu den Favoriten hinzu; jeder Benutzer hat seine eigene Liste. Praktisch als schnelle Merkliste für Serien, die du verfolgst oder beginnen möchtest.
+Die **Favoriten**-Seite (`/favourites`) enthält deine **benutzerbezogenen Serien-Lesezeichen**. Füge eine Serie über die Serienseite hinzu (die ♥-Schaltfläche in der Detailansicht); jeder Benutzer hat seine eigene Liste. Praktisch als schnelle Merkliste für Serien, die du verfolgst oder beginnen möchtest.
+
+Jeder Favorit wird als Karte mit Metadaten-Badges für **Typ** (Film / Serie), **Quelle** (AniWorld, SerienStream, Megakino, …) und die beim Speichern gewählte **Sprache** angezeigt. Sobald Favoriten vorhanden sind, kannst du über eine Steuerleiste nach Namen **suchen**, **sortieren** (zuletzt hinzugefügt, älteste zuerst, Name A–Z / Z–A) und die Liste nach Quelle, Typ oder Sprache **gruppieren**.
+
+Jede Karte bietet drei Aktionen: **Öffnen** springt zur Detailansicht der Serie, **Auto-Sync** (nur Serien) öffnet direkt die [Auto-Sync](AutoSync-DE)-Einrichtung für diese Serie, und **Entfernen** löscht das Lesezeichen.
 
 ## Wiedergabe & Streaming
 

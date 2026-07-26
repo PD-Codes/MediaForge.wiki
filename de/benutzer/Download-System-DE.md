@@ -35,7 +35,7 @@ Nach einem App-Absturz werden `running`-Einträge beim Neustart automatisch auf 
 | Aktion | Beschreibung |
 |---|---|
 | **Pause / Fortsetzen** | Globale Pause; wird in der DB gespeichert und überlebt Neustarts. Die laufende Episode wird noch beendet |
-| **Abbrechen** | Bricht den laufenden Auftrag ab (killt den aktiven Subprozess sofort) |
+| **Abbrechen** | Bricht den laufenden Auftrag sofort ab — killt den aktiven Subprozess, beendet einen ggf. laufenden Captcha-Browser und löscht die Teildateien (`.part`, Fragmente) des abgebrochenen Downloads |
 | **Episode überspringen** | Überspringt nur die aktuell laufende Episode, ohne sie als Fehler zu werten |
 | **Einzelne Episode wiederholen** | Bei `partial`/`failed`: nur eine fehlgeschlagene Episode erneut versuchen |
 | **Neu starten** | Kompletten Eintrag erneut in die Queue stellen |
@@ -57,6 +57,31 @@ Zur Fehlersuche spiegelt die Umgebungsvariable `MEDIAFORGE_CAPTCHA_DEBUG_LOG=1` 
 - **Basis:** Download-Pfad aus den Einstellungen (Standard `~/Downloads`) oder ein **Custom Path** pro Auftrag.
 - **Sprachen-Trennung** (optional): pro Sprache ein Unterordner — `german-dub`, `english-sub`, `german-sub`, `english-dub`, `english-dub-german-sub`.
 - **Namensvorlage:** standardmäßig `{title} ({year}) [imdbid-{imdbid}]/Season {season}/{title} S{season}E{episode}.mkv` ([Konfiguration](Konfiguration-DE)).
+
+## Untertitel
+
+**Standardmäßig aktiv** (*Einstellungen → Downloads → Untertitel → Untertitel herunterladen*, `dl_subtitles`, siehe [Konfiguration](Konfiguration-DE#untertitel)).
+
+Ist die Option aktiv, fordert yt-dlp jede Untertitel-Fassung an, die die Quelle anbietet (`writesubtitles`, `subtitleslangs: ["all"]`). Automatisch erzeugte Untertitel (ASR) werden bewusst **nicht** geladen (`writeautomaticsub` bleibt aus) — sie sind maschinell geratener Text und keine Untertitel der Quelle selbst.
+
+Die von yt-dlp geschriebenen Sidecar-Dateien werden anschließend als **Soft-Sub-Spuren** in die fertige `.mkv` gemuxt, nach SubRip konvertiert (`-c:s srt`) und jeweils mit ihrem ISO-639-2/B-Sprachcode getaggt — so listet Jellyfin/Plex sie auf und du kannst sie auch wieder abschalten.
+
+- **Sprachcodes werden normalisiert:** `de`, `de-DE`, `ger` und `deu` werden alle zu `deu`; Dubletten werden zu einer einzigen Spur zusammengefasst; unbekannte Codes werden zu `und`.
+- **Begrenzt auf 12 Untertitelspuren** (`MAX_SUBTITLE_TRACKS`) — einzelne Quellen bewerben 40+ maschinell übersetzte Fassungen. Das Erreichen des Limits wird geloggt.
+- **Läuft zuletzt:** Das Muxen ist der allerletzte Schritt, bevor die Datei an ihr Ziel verschoben wird — bewusst **nach** einem etwaigen Upscale-Durchlauf, denn das Upscaling kodiert mit einem reinen Video-Mapping neu und würde die Untertitel sonst wieder entfernen.
+- **Fehler sind bewusst nicht fatal:** Schlägt das Muxen der Untertitel fehl, bleibt das Video unverändert erhalten und es wird nur eine Warnung geloggt. Eine verlorene Untertitelspur lässt einen Download nie scheitern.
+- **Nur vom Hoster:** Es gibt keine Abfrage bei OpenSubtitles o. Ä. (das bräuchte API-Key, Rate-Limits und Hash-Matching).
+
+> **Nicht zu verwechseln mit den „Sub“-Sprachoptionen.** Das betrifft nur Quellen, die **echte Untertitelspuren** ausliefern. Die Sprachoptionen **German Sub** / **English Sub** sind etwas anderes: Sie wählen eine Videofassung mit **ins Bild eingebrannten** Untertiteln, die sich nicht abschalten lassen.
+
+## Duplikat-Behandlung
+
+Zwei optionale Prüfungen, die nur greifen, wenn die Episode **bereits auf der Platte liegt**. Beide sind **standardmäßig aus** (*Einstellungen → Downloads → Duplikat-Behandlung*, siehe [Konfiguration](Konfiguration-DE#duplikat-behandlung)).
+
+- **Bei besserer Qualität ersetzen** (`dl_quality_upgrade`): Enthält die vorhandene Datei bereits alle gewünschten Spuren, wird der Hoster-Stream per `ffprobe` geprüft (nur Header, es werden keine Daten geladen; maximal 25 s) und mit der Datei auf der Platte verglichen. „Besser“ heißt: Videohöhe um mehr als 32 px größer oder gleiche Höhe bei mindestens 20 % höherer Bitrate. Ist Auflösung oder Bitrate auf einer der beiden Seiten unbekannt, gilt der Stream **nicht** als besser und die vorhandene Datei bleibt erhalten — bewusst konservativ. Ist er besser, wird die Episode erneut geladen und die alte Datei vollständig ersetzt; zusätzliche Audiospuren der alten Datei bleiben dabei **nicht** erhalten. Kostet eine zusätzliche `ffprobe`-Anfrage pro bereits vorhandener Episode.
+- **Weitere Sprachen in die vorhandene Datei mischen** (`dl_audio_track_merge`): Mit aktivierter Sprachen-Trennung (oder `{language}` in der Namensvorlage) landete eine zweite Sprache bisher als separate, nahezu doppelte Datei, weil der Auftrag nur seinen eigenen Zielpfad betrachtet hat. Mit dieser Option wird dieselbe Episode in den benachbarten Sprachordnern (`german-dub`, `english-sub`, `german-sub`, `english-dub`, `english-dub-german-sub`, `japanese-dub`) und im eigenen Episodenordner gesucht — erkannt am Marker `S01E01` / `1x01` bzw. bei Filmen am exakten Dateinamen. Die neue Audiospur wird dann in diese vorhandene Datei gemuxt (`ffmpeg -c copy`), statt eine neue anzulegen. Die Qualitäts-Prüfung wird für ein solches Merge-Ziel bewusst übersprungen, damit Spuren anderer Sprachen nie verloren gehen.
+
+Größenerfassung, der Jellyfin-NFO-Hook und der Encoding-Hook nach dem Download arbeiten auf der tatsächlichen Zieldatei — auch dann, wenn in eine bestehende Datei gemischt wurde.
 
 ## Speicherplatz-Prüfung
 

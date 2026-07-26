@@ -35,7 +35,7 @@ After a crash, `running` entries are automatically reset to `queued` on restart 
 | Action | Description |
 |---|---|
 | **Pause / Resume** | Global pause; persisted in the DB and survives restarts. The current episode still finishes |
-| **Cancel** | Aborts the running job (kills the active subprocess immediately) |
+| **Cancel** | Aborts the running job immediately — kills the active subprocess, tears down a captcha browser that may be running, and deletes the partial `.part` / fragment files of the aborted download |
 | **Skip episode** | Skips only the currently running episode without counting it as an error |
 | **Retry single episode** | For `partial`/`failed`: retry just one failed episode |
 | **Restart** | Re-queue the whole entry |
@@ -57,6 +57,31 @@ For troubleshooting, the environment variable `MEDIAFORGE_CAPTCHA_DEBUG_LOG=1` m
 - **Base:** download path from the settings (default `~/Downloads`) or a **custom path** per job.
 - **Language separation** (optional): one subfolder per language — `german-dub`, `english-sub`, `german-sub`, `english-dub`, `english-dub-german-sub`.
 - **Naming template:** by default `{title} ({year}) [imdbid-{imdbid}]/Season {season}/{title} S{season}E{episode}.mkv` ([Configuration](Configuration)).
+
+## Subtitles
+
+**On by default** (*Settings → Downloads → Subtitles → Download subtitles*, `dl_subtitles`, see [Configuration](Configuration#subtitles)).
+
+When enabled, yt-dlp is asked for every subtitle rendition the source offers (`writesubtitles`, `subtitleslangs: ["all"]`). Auto-generated/ASR captions are deliberately **not** fetched (`writeautomaticsub` stays off) — they are machine-guessed text, not the source's own subtitles.
+
+The sidecar files yt-dlp writes are then muxed into the finished `.mkv` as **soft-sub tracks** converted to SubRip (`-c:s srt`), each tagged with its ISO 639-2/B language code, so Jellyfin/Plex list them and you can switch them off again.
+
+- **Language codes are normalised:** `de`, `de-DE`, `ger` and `deu` all become `deu`; duplicates collapse into a single track; unknown codes become `und`.
+- **Capped at 12 subtitle tracks** (`MAX_SUBTITLE_TRACKS`) — a few sources advertise 40+ machine-translated renditions. Hitting the cap is logged.
+- **Runs last:** the mux is the very last step before the file is moved to its destination, deliberately **after** any upscale pass — upscaling re-encodes with a video-only mapping and would otherwise drop the subtitles again.
+- **Failure is non-fatal by design:** if the subtitle mux fails, the video is kept unchanged and a warning is logged. Losing a subtitle track never fails a download.
+- **Hoster-only:** there is no OpenSubtitles or other external lookup (that would need an API key, rate limits and hash matching).
+
+> **Not the same as the "Sub" language options.** This only affects sources that serve **real subtitle tracks**. MediaForge's **German Sub** / **English Sub** language options are something different: they select a video variant with the subtitles **burned into the picture**, which cannot be switched off.
+
+## Duplicate handling
+
+Two optional checks that only run when the episode **already exists on disk**. Both are **off by default** (*Settings → Downloads → Duplicate Handling*, see [Configuration](Configuration#duplicate-handling)).
+
+- **Replace with better quality** (`dl_quality_upgrade`): when the existing file already carries every track the job wanted, the hoster stream is probed with `ffprobe` (header only, no payload is downloaded; capped at 25 s) and compared with the file on disk. "Better" means a video height higher by more than 32 px, or the same height with a bitrate at least 20 % higher. If resolution or bitrate is unknown on either side, the stream does **not** count as better and the existing file is kept — deliberately conservative. When it is better, the episode is downloaded again and the old file is replaced outright; extra audio tracks the old file may have had are **not** preserved. Costs one extra `ffprobe` request per already-present episode.
+- **Merge additional languages into the existing file** (`dl_audio_track_merge`): with language separation on (or `{language}` in the naming template) a second language previously ended up as a separate, near-duplicate file, because the job only ever looked at its own target path. With this option the same episode is resolved across the sibling language folders (`german-dub`, `english-sub`, `german-sub`, `english-dub`, `english-dub-german-sub`, `japanese-dub`) and inside the episode's own folder — matched by its `S01E01` / `1x01` marker, or by the exact file name for movies. The new audio track is then muxed into that existing file (`ffmpeg -c copy`) instead of creating a new one. The quality-upgrade check is skipped for such a merge target on purpose, so tracks from other languages are never thrown away.
+
+Size tracking, the Jellyfin NFO hook and the after-download encoding hook all run against the real destination file — including a file that was merged into rather than newly created.
 
 ## Disk space check
 

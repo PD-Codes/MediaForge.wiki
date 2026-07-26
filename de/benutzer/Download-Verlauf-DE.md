@@ -64,3 +64,23 @@ In den [Einstellungen → Downloads](Konfiguration-DE) lässt sich festlegen, da
 
 - [Download-System](Download-System-DE) — die Live-Warteschlange, Status und Watchdog
 - [Web-UI](Web-UI-DE) — Navigationsübersicht
+
+## Was die Seite zeigt
+
+Oben stehen Diagramme zur Aufteilung nach Status, Provider und Sprache für die **aktuell gefilterte** Menge. Ein Tagesverlauf fehlt hier bewusst — den zeichnet bereits die [Statistik](Web-UI-DE#statistiken)-Seite über einen wählbaren Zeitraum. Änderst du einen Filter, ziehen die Diagramme mit; sie beschreiben immer die gesamte gefilterte Menge, nie nur die sichtbare Seite.
+
+## Filtern, Sortieren, Blättern
+
+Nach Titel suchen, dann nach Status, Quelle, **Provider**, **Sprache** und Zeitraum eingrenzen. Die Provider- und Sprach-Auswahl wird aus deinem tatsächlichen Verlauf befüllt, bietet also nie einen Wert an, der nichts liefert. **Filter zurücksetzen** erscheint, sobald etwas gesetzt ist.
+
+Ein Klick auf eine Spaltenüberschrift sortiert nach Titel, Endzeit, Dauer, Größe, Geschwindigkeit oder Status; ein zweiter Klick dreht die Richtung um. Sortieren, Filtern und Blättern passieren in der Datenbank — die Seite bleibt also schnell, egal wie lang der Verlauf wird.
+
+Solange nach Datum sortiert wird, sind die Einträge **nach Tag gruppiert** — „Heute", „Gestern", dann das Datum — und jede Zeile zeigt nur die Uhrzeit. Bei jeder anderen Sortierung entfällt die Gruppierung (die Zeilen stehen dann nicht mehr in Tagesfolge) und es wird das vollständige Datum angezeigt.
+
+## Details, Export und Aufräumen
+
+Ein Klick auf eine Zeile öffnet die Details: eine Kennzahlenleiste (Status, Größe, Dauer, Ø-Geschwindigkeit), ggf. der Fehlergrund und gruppierte Abschnitte zu Download, Herkunft und Dateien. Zielpfad und Episoden-URL haben einen Kopier-Knopf. Fehlgeschlagene und abgebrochene Downloads lassen sich per **Erneut versuchen** wieder einreihen.
+
+Über die Kontrollkästchen mehrere Zeilen auswählen und gemeinsam löschen. **Export** lädt die aktuelle Filterauswahl als CSV, und **Verlauf löschen** entfernt genau das, was die aktiven Filter beschreiben — ohne Filter also den gesamten Verlauf.
+
+Auf dem Smartphone wird jede Zeile zu einer eigenen beschrifteten Karte, die Diagramme starten eingeklappt; ein Tipp auf den Titel öffnet sie.

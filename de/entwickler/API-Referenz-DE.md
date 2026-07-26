@@ -146,4 +146,12 @@ Basiert auf `web/crunchyroll_service.py` — ein thread-sicherer Client-Cache (6
 | GET | `/api/seerr/requests`; POST `…/approve`, `…/decline`, `…/hide` | Seerr-Anfragen |
 | GET/POST | `/api/update-check` | Update-Prüfung |
 | GET/POST/DELETE | `/api/favourites` | Favoriten |
-| GET | `/api/stats`, `/api/stats/queue`, `/api/stats/sync`, `/api/stats/general` | Statistiken |
+| GET/POST | `/api/user/preferences` | Aussehen pro Konto (`theme_pack`, `theme_mode`, `accent`) — Keys serverseitig per Whitelist, für Module über `db.register_ui_pref_key()` erweiterbar |
+| GET | `/api/themes`; PUT `/api/themes/active` *(Admin)* | Installierte Theme-Packs / Instanz-Standard |
+| GET | `/api/stats` | Statistiken — akzeptiert `?days=` (1–365, Standard 30) für die Verlaufsreihen |
+| GET | `/api/stats/trends` | Nur die Diagramm-Reihen für ein `?days=`-Fenster (ohne Bibliotheks-Scan) |
+| GET | `/api/media/duplicates` | Eine Seite Duplikat-Gruppen: `?page=&per_page=` (1–100, Standard 20) `&q=` plus Gesamt-Kennzahlen |
+| GET | `/api/history/summary` | Kennzahlen + 30-Tage-Reihen für die aktiven Verlauf-Filter |
+| GET | `/api/history/facets` | Im Verlauf vorkommende Provider und Sprachen für die Filter-Auswahl |
+| GET | `/api/media/incomplete` | Eine Seite unvollständiger bzw. ignorierter Serien: `?view=incomplete\|ignored&page=&per_page=&q=` |
+| GET | `/api/stats/queue`, `/api/stats/sync`, `/api/stats/general` | Einzelne Statistik-Abschnitte |

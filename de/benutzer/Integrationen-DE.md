@@ -32,10 +32,36 @@ MediaScan lädt die komplette Bibliothek des Medienservers (Serien + Filme mit T
 ## Overseerr / Jellyseerr („Seerr“)
 
 - **Seerr-URL** und **API-Key** hinterlegen.
-- Die Seite **Seerr-Anfragen** (`/seerr`) zeigt offene und genehmigte, noch nicht verfügbare Anfragen (Serien + Filme) mit Postern, Beschreibung und angefragten Staffeln.
+- Die Seite **Seerr-Anfragen** (`/seerr`) zeigt offene und genehmigte, noch nicht verfügbare Anfragen (Serien + Filme) mit Postern, Beschreibung, Bewertung und angefragten Staffeln.
 - Anfragen können direkt **genehmigt**, **abgelehnt** oder **ausgeblendet** werden — und natürlich direkt als Download gestartet werden.
 
 ![Screenshot: Seerr-Anfragen](assets/integrationen-seerr.png)
+
+### Anfragen finden
+
+Die Toolbar filtert den **gesamten** Anfragenbestand serverseitig — nicht nur die Seiten, die das Endlos-Scrollen zufällig schon geladen hat:
+
+- **Suche** nach Titel (entprellt). Bei sehr großen Rückständen erfasst die Suche die neuesten 400 Anfragen und weist darauf hin.
+- **Status:** Alle / Ausstehend / Angenommen, jeweils mit Live-Zähler.
+- **Medientyp:** Alle / Serien / Filme.
+- **Sortierung** nach Anfragedatum, Titel oder Status, mit Richtungsumschalter.
+- **Layout:** kompakte Zeilen oder Poster-Raster.
+
+All das merkt sich der Browser. **Versteckt** öffnet die Liste der von dir ausgeblendeten Anfragen, aus der sich jede wiederherstellen lässt.
+
+### Sammelaktionen
+
+Der Checkbox-Button in der Toolbar aktiviert die **Mehrfachauswahl**. Einzelne Anfragen anhaken (oder die Alle-auswählen-Box in der Aktionsleiste nutzen) und eine Aktion auf alle gleichzeitig anwenden:
+
+| Aktion | Wer darf |
+|---|---|
+| **Annehmen** | Admins |
+| **Ablehnen** | Admins |
+| **Verstecken** | Alle (Verstecken ist eine benutzerbezogene Ansichtseinstellung) |
+
+Ein Stapel ist auf 50 Anfragen pro Aufruf begrenzt; die Leiste weist darauf hin, wenn die Auswahl größer ist. Ablehnen fragt immer nach, und das Ergebnis meldet, wie viele Einträge fehlgeschlagen sind, falls die Seerr-Instanz welche abgelehnt hat.
+
+> **Hinweis:** *Annehmen* und *Ablehnen* wirken auf die Seerr-Instanz und sind **serverseitig admin-only**, nicht nur in der Oberfläche versteckt. Nicht-Admins können eine ausstehende Anfrage weiterhin herunterladen — die Anfrage bleibt dann schlicht ausstehend, bis ein Admin sie bearbeitet.
 
 ## CineInfo (TMDB)
 
@@ -50,7 +76,7 @@ Mit einem (kostenlosen) **TMDB-API-Key** reichert die App die Browse- und Suchan
 | Trailer | YouTube-Trailer einbetten |
 | Hover-Infos | Bewertung/Genres/FSK beim Überfahren der Karten |
 | Erweiterte Suche | Aktiviert die Seite `/advanced-search` |
-| Kalender | Aktiviert die Seite `/calendar`, mit Unterpunkten für Seerr-Anfragen, Mediathek-Serien und das Aktualisierungsintervall |
+| Kalender | Aktiviert die Seite `/calendar`, mit Unterpunkten für Seerr-Anfragen, MediaScan-Serien, die eigene Mediathek und das Aktualisierungsintervall |
 
 TMDB-Antworten werden 24 h lokal gecacht (inkl. automatischer Bereinigung); der Cache lässt sich in der UI leeren.
 
@@ -62,7 +88,7 @@ TMDB-Discover mit Filtern für Genres, Keywords (mit Autovervollständigung übe
 
 ### Kalender
 
-Zeigt kommende Ausstrahlungstermine von Episoden und Filmstarts für deine AutoSync-Jobs, Seerr-Anfragen und Mediathek-Serien. Wird hier aktiviert und mit Unterpunkten für die Überlagerungsquellen und das Aktualisierungsintervall konfiguriert. Ein Hintergrund-Watcher cached die Termindaten — die vollständige Beschreibung steht unter [Kalender](Kalender-DE).
+Zeigt kommende Ausstrahlungstermine von Episoden und Filmstarts für deine AutoSync-Jobs, Seerr-Anfragen, MediaScan-Serien und die Serien deiner eigenen Mediathek. Wird hier aktiviert und mit Unterpunkten für die Überlagerungsquellen und das Aktualisierungsintervall konfiguriert. Ein Hintergrund-Watcher cached die Termindaten — die vollständige Beschreibung steht unter [Kalender](Kalender-DE).
 
 ### Crunchyroll
 

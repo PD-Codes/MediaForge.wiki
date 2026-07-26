@@ -60,7 +60,28 @@ src/mediaforge/
 | TMDB keyword sync | Download keyword export for advanced search | checked hourly |
 | TMDB cache eviction | Delete expired cache entries | hourly |
 | Calendar watcher | Cache TMDB schedule data for AutoSync/Seerr/Library titles (bilingual) into `calendar_media`/`calendar_episodes` | poll 10 s, 1 title/cycle |
-| Library watcher | Filesystem events → targeted rescans | event-driven |
+| Library watcher | Filesystem events → partial rescans of the affected title folders | event-driven |
+
+### Library watcher vs. statistics
+
+Both used to hang off the same reaction: every filesystem event triggered a
+full re-walk of the library root (`iterdir` + `rglob` + `stat` over every
+file), and the statistics were recomputed from scratch right after. On a large
+library that kept the disk busy after every single finished download.
+
+The two reactions are now separated:
+
+* **Library** — `_lib_apply_partial()` derives the affected title folder from
+  each changed path, re-reads only that folder (`_lib_scan_base(..., only_folder=…)`,
+  or `only_loose=True` for movie files sitting directly in the root) and
+  replaces just those entries in the cache. Folders that vanished are dropped.
+  A full scan is only used as a fallback — when a path cannot be attributed to
+  the root, when language separation is active, or when there is no usable
+  cache yet.
+* **Statistics** — `_media_results()` is computed lazily when a statistics page
+  is opened, and at most once per minute (`_MEDIA_MEMO_MIN_INTERVAL`). While an
+  active library keeps changing, the previous result is served instead of
+  recomputing on every request.
 
 All workers are started idempotently via `_ensure_*` functions; in Flask debug mode only in the reloader child process (prevents duplicate downloads).
 
@@ -84,6 +105,28 @@ Three layers, merged by `create_app()` at startup:
 - CSRF: forms via Flask-WTF; JSON APIs are exempt but `Content-Type: application/json` is enforced for POST/PUT/DELETE.
 - SSRF protection: user-configured server URLs (Jellyfin/Plex/Seerr) are validated against cloud metadata endpoints and link-local networks.
 - Security headers incl. CSP on every response.
+
+## Third-party extension points
+
+Beyond the settings-card/sidebar plugin system (`web/thirdparties/registry.py`,
+fully documented in `.examples/thirdparties/README.md`), four registries let a
+module extend parts of the app that predate that system, each keyed by the
+module's own `item_id` so `unregister_module()` cleans them up automatically
+on disable/uninstall:
+
+| Registry function | Where | Adds |
+|---|---|---|
+| `register_provider` | `providers.py` | A new content source's URL patterns + scraper classes, checked by `resolve_provider()` after every built-in site |
+| `register_search_source` | `search.py` | The search-bar/`/api/search` handler for a new content source's `site` id |
+| `register_hoster` | `extractors/__init__.py` | A new video hoster, the external-module equivalent of a file in `extractors/provider/` |
+| `register_notification_channel` / `register_event_hook` | `web/thirdparties/registry.py` | A new notification channel / a reaction to a lifecycle event (`on_completed`, `on_errors`, `on_autosync`, ...), both fired from `web/notifications.py`'s `notify_all()` |
+| `register_site_mirrors` | `mirrors.py` | A domain fallback/mirror list for a content source, plus the Settings → Sources mirror-editing card for it, automatically |
+| `register_monitor_site` | `web/uptime_monitor.py` | An UpTime dashboard card + heartbeat tracking for a content source |
+| `register_ui_pref_key` | `web/db.py` | A per-user UI preference stored on the account (`user_ui_prefs`), saved through `/api/user/preferences` and rendered into every page as `window._USER_PREFS` — the same mechanism as the core theme/dark-light/accent settings |
+
+See `.examples/thirdparties/README.md`'s "Content sources", "Hosters" and
+"Notification channels" / "Lifecycle event hooks" sections for the full
+contract and worked examples.
 
 ## Data flow of a download
 

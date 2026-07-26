@@ -146,4 +146,12 @@ Backed by `web/crunchyroll_service.py` — a thread-safe client cache (6 h re-lo
 | GET | `/api/seerr/requests`; POST `…/approve`, `…/decline`, `…/hide` | Seerr requests |
 | GET/POST | `/api/update-check` | Update check |
 | GET/POST/DELETE | `/api/favourites` | Favourites |
-| GET | `/api/stats`, `/api/stats/queue`, `/api/stats/sync`, `/api/stats/general` | Statistics |
+| GET/POST | `/api/user/preferences` | Per-account appearance (`theme_pack`, `theme_mode`, `accent`) — keys whitelisted server-side, extendable by modules via `db.register_ui_pref_key()` |
+| GET | `/api/themes`; PUT `/api/themes/active` *(admin)* | Installed theme packs / instance default |
+| GET | `/api/stats` | Statistics — accepts `?days=` (1–365, default 30) for the trend series |
+| GET | `/api/stats/trends` | Chart series only for a given `?days=` window (no library scan) |
+| GET | `/api/media/duplicates` | One page of duplicate groups: `?page=&per_page=` (1–100, default 20) `&q=` + an aggregate summary |
+| GET | `/api/history/summary` | Aggregate figures + 30-day series for the active history filters |
+| GET | `/api/history/facets` | Providers and languages present in the history, for the filter dropdowns |
+| GET | `/api/media/incomplete` | One page of incomplete or ignored series: `?view=incomplete\|ignored&page=&per_page=&q=` |
+| GET | `/api/stats/queue`, `/api/stats/sync`, `/api/stats/general` | Individual statistics sections |

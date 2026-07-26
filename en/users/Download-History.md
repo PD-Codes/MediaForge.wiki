@@ -64,3 +64,23 @@ The **Export** button downloads the currently filtered view as **CSV** (title, s
 
 - [Download System](Download-System) — the live queue, statuses and watchdog
 - [Web UI](Web-UI) — navigation overview
+
+## What the page shows
+
+The header carries breakdown charts by status, provider and language for the **currently filtered** set. There is deliberately no day-by-day trend chart here — the [Statistics](Web-UI#statistics) page already plots that over a selectable range. Change a filter and the charts follow; they always describe the whole filtered set, never just the visible page.
+
+## Filtering, sorting, paging
+
+Search by title, then narrow by status, source, **provider**, **language** and time range. The provider and language dropdowns are filled from what your history actually contains, so they never offer a value that returns nothing. **Reset filters** appears as soon as anything is set.
+
+Click a column header to sort by title, finish time, duration, size, speed or status; clicking the same header again reverses the direction. Sorting, filtering and paging all happen in the database, so the page stays fast no matter how long the history gets.
+
+While the list is in date order it is **grouped by day** — "Today", "Yesterday", then the date — and each row shows just the time. Sorting by anything else drops the grouping (the rows are no longer in day order) and shows the full date instead.
+
+## Details, export and cleanup
+
+Clicking a row opens its details: a summary strip (status, size, duration, average speed), the failure reason where there is one, and grouped sections for the download, its origin and its files. Target path and episode URL have a copy button. Failed and cancelled downloads can be re-queued with **Retry**.
+
+Select rows with the checkboxes to delete them in bulk. **Export** downloads the current selection of filters as CSV, and **Clear history** deletes exactly what the active filters describe — with no filters set, that is the whole history.
+
+On phones each row becomes its own labelled card and the charts start collapsed; tap a chart title to expand it.

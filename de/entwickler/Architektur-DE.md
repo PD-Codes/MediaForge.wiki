@@ -60,7 +60,30 @@ src/mediaforge/
 | TMDB-Keyword-Sync | Keyword-Export für erweiterte Suche laden | stündlich geprüft |
 | TMDB-Cache-Eviction | Abgelaufene Cache-Einträge löschen | stündlich |
 | Kalender-Watcher | TMDB-Termindaten für AutoSync-/Seerr-/Mediathek-Titel (zweisprachig) in `calendar_media`/`calendar_episodes` cachen | Poll 10 s, 1 Titel/Zyklus |
-| Library-Watcher | Dateisystem-Events → gezielte Rescans | ereignisgesteuert |
+| Library-Watcher | Dateisystem-Events → partielle Rescans der betroffenen Titelordner | ereignisgesteuert |
+
+### Library-Watcher vs. Statistiken
+
+Früher hing beides an derselben Reaktion: Jedes Dateisystem-Event löste einen
+kompletten Neu-Durchlauf des Bibliotheks-Roots aus (`iterdir` + `rglob` +
+`stat` über jede Datei), direkt danach wurden die Statistiken komplett neu
+berechnet. Bei einer großen Bibliothek hat das nach jedem fertigen Download die
+Platte voll ausgelastet.
+
+Die beiden Reaktionen sind jetzt getrennt:
+
+* **Bibliothek** — `_lib_apply_partial()` leitet aus jedem geänderten Pfad den
+  betroffenen Titelordner ab, liest nur diesen neu ein
+  (`_lib_scan_base(..., only_folder=…)`, bzw. `only_loose=True` für Filmdateien
+  direkt im Root) und ersetzt nur diese Einträge im Cache. Verschwundene Ordner
+  werden entfernt. Ein Voll-Scan läuft nur noch als Fallback — wenn ein Pfad
+  nicht zuordenbar ist, bei aktiver Sprachtrennung oder wenn noch kein
+  brauchbarer Cache existiert.
+* **Statistiken** — `_media_results()` rechnet träge beim Öffnen einer
+  Statistik-Seite und höchstens einmal pro Minute
+  (`_MEDIA_MEMO_MIN_INTERVAL`). Solange sich die Bibliothek laufend ändert,
+  wird das vorherige Ergebnis ausgeliefert statt bei jedem Request neu zu
+  rechnen.
 
 Alle Worker sind über `_ensure_*`-Funktionen idempotent gestartet; im Flask-Debug-Modus nur im Reloader-Kindprozess (verhindert doppelte Downloads).
 
@@ -84,6 +107,29 @@ Drei Schichten, die `create_app()` beim Start zusammenführt:
 - CSRF: Formulare über Flask-WTF; JSON-APIs sind exempt, dafür wird `Content-Type: application/json` für POST/PUT/DELETE erzwungen.
 - SSRF-Schutz: Benutzerkonfigurierte Server-URLs (Jellyfin/Plex/Seerr) werden gegen Cloud-Metadata-Endpoints und Link-Local-Netze validiert.
 - Security-Header inkl. CSP auf jeder Antwort.
+
+## Erweiterungspunkte für Drittanbieter-Module
+
+Neben dem Settings-Karte/Sidebar-Plugin-System (`web/thirdparties/registry.py`,
+vollständig dokumentiert in `.examples/thirdparties/README.md`) gibt es vier
+Registries, mit denen ein Modul Teile der App erweitern kann, die älter sind
+als dieses System — jede über die eigene `item_id` des Moduls verknüpft,
+sodass `unregister_module()` sie beim Deaktivieren/Deinstallieren automatisch
+mit aufräumt:
+
+| Registry-Funktion | Wo | Fügt hinzu |
+|---|---|---|
+| `register_provider` | `providers.py` | Die URL-Muster + Scraper-Klassen einer neuen Content-Quelle, geprüft von `resolve_provider()` nach jeder eingebauten Seite |
+| `register_search_source` | `search.py` | Den Suchleisten-/`/api/search`-Handler für die `site`-Id einer neuen Content-Quelle |
+| `register_hoster` | `extractors/__init__.py` | Einen neuen Video-Hoster, das externe Gegenstück zu einer Datei in `extractors/provider/` |
+| `register_notification_channel` / `register_event_hook` | `web/thirdparties/registry.py` | Einen neuen Benachrichtigungskanal / eine Reaktion auf ein Lifecycle-Event (`on_completed`, `on_errors`, `on_autosync`, ...), beide ausgelöst von `web/notifications.py`s `notify_all()` |
+| `register_site_mirrors` | `mirrors.py` | Eine Domain-Fallback-/Mirror-Liste für eine Content-Quelle, inkl. der Mirror-Bearbeitungskarte unter Settings → Sources, automatisch |
+| `register_ui_pref_key` | `web/db.py` | Eine UI-Einstellung pro Benutzer, im Konto gespeichert (`user_ui_prefs`), gesichert über `/api/user/preferences` und in jede Seite als `window._USER_PREFS` gerendert — derselbe Mechanismus wie die Theme-/Dark-Light-/Akzent-Einstellungen des Kerns |
+| `register_monitor_site` | `web/uptime_monitor.py` | Eine UpTime-Dashboard-Karte + Heartbeat-Tracking für eine Content-Quelle |
+
+Der vollständige Vertrag inkl. Beispielen steht in den Abschnitten "Content
+sources", "Hosters" und "Notification channels" / "Lifecycle event hooks" von
+`.examples/thirdparties/README.md`.
 
 ## Datenfluss eines Downloads
 
