@@ -72,10 +72,21 @@ overlay, the same way a film opens in the player instead of a browser tab.
 - **Three reading palettes** — light, sepia and dark — independent of the app
   theme, because reading at night in a dark app but on a white page is its own
   kind of unpleasant.
-- EPUB additionally offers a **table of contents** and a switch between **paged**
-  and **scrolling** reading.
-- Text size, palette and reading mode are stored **on your account**, so the
-  setup you chose on the desktop is the one your phone uses.
+- **Contents and bookmarks** share one panel, opened from the header. For an
+  EPUB the chapter list comes from the book's own navigation; a converted Kindle
+  file that has none gets its chapters worked out from the headings inside it,
+  the first time you open the list.
+- **Bookmarks** are set with the ribbon button in the header or with <kbd>B</kbd>,
+  and the ribbon at the top edge of the page tells you a page is marked even
+  while the bars have faded out. They live on your account and are listed with
+  the chapter they sit in.
+- EPUB additionally offers a switch between **paged** and **scrolling** reading.
+- **Typography** — typeface, text size, line spacing and page width — is pushed
+  into the book itself, so it also applies to publishers that set their own
+  fonts and sizes.
+- Text size, typeface, spacing, width, palette and reading mode are stored **on
+  your account**, so the setup you chose on the desktop is the one your phone
+  uses.
 
 **Where you stopped is remembered per book, not per file.** Start a novel as
 EPUB, open the PDF later, and you carry on where you were — which only works

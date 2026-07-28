@@ -113,7 +113,7 @@ zusätzlich fest, womit ein Konto startet. Die Wahl eines Benutzers
 | Einstellung | DB-Key | Geltung | Standard | Beschreibung |
 |---|---|---|---|---|
 | Neue Startseite | `new_home_enabled` | Instanz | `0` | Die optionale Startseite, die dieser Reiter konfiguriert |
-| Zeilenreihenfolge | `home_rows_order` | Instanz | `continue,library,new,popular,movies,watchlist,upcoming` | Reihenfolge für Konten, die sie nie geändert haben |
+| Zeilenreihenfolge | `home_rows_order` | Instanz | `new,popular,movies,watchlist,upcoming,continue,library` | Reihenfolge für Konten, die sie nie geändert haben |
 | Ausgeblendete Zeilen | `home_rows_hidden` | Instanz | leer | Zeilen, die ein neues Konto nicht sieht — und nicht bezahlt: eine ausgeblendete Zeile wird gar nicht erst geholt |
 | Karten pro Zeile | `home_cards_per_row` | Instanz | `30` | Eines von 10/20/30/40/60 |
 | Quellen standardmäßig aus | `home_default_sources_off` | Instanz | leer | Chips, die zunächst aus sind (ein Startpunkt, keine Sperre — zum echten Entfernen die Quelle unter *Quellen* abschalten) |

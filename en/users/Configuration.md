@@ -112,7 +112,7 @@ they actually changed — see [Web UI](Web-UI#settings--start-page).
 | Setting | DB key | Scope | Default | Description |
 |---|---|---|---|---|
 | New home page | `new_home_enabled` | instance | `0` | The opt-in home page this tab configures |
-| Row order | `home_rows_order` | instance | `continue,library,new,popular,movies,watchlist,upcoming` | Order for accounts that never changed it |
+| Row order | `home_rows_order` | instance | `new,popular,movies,watchlist,upcoming,continue,library` | Order for accounts that never changed it |
 | Hidden rows | `home_rows_hidden` | instance | empty | Rows a new account does not see — and does not pay for: a hidden row is never collected |
 | Cards per row | `home_cards_per_row` | instance | `30` | One of 10/20/30/40/60 |
 | Sources off by default | `home_default_sources_off` | instance | empty | Chips that start switched off (this is a starting point, not a restriction — disable a source under *Sources* to actually take it away) |

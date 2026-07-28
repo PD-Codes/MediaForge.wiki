@@ -74,10 +74,20 @@ Browser-Tab aufgeht.
 - **Drei Lesefarben** — hell, sepia und dunkel — unabhängig vom App-Theme, denn
   nachts in einer dunklen App auf einer weißen Seite zu lesen ist eine eigene
   Art von Zumutung.
-- EPUB bietet zusätzlich ein **Inhaltsverzeichnis** und die Wahl zwischen
-  **Seiten** und **Scrollen**.
-- Schriftgröße, Farben und Lesemodus liegen **auf deinem Konto**, die Einstellung
-  vom Desktop gilt also auch auf dem Handy.
+- **Inhalt und Lesezeichen** liegen in einem Panel, das über den Header aufgeht.
+  Bei einem EPUB kommt die Kapitelliste aus der Navigation des Buchs; hat eine
+  umgewandelte Kindle-Datei keine, ermittelt der Reader die Kapitel beim ersten
+  Öffnen der Liste aus den Überschriften im Buch.
+- **Lesezeichen** setzt du mit dem Lesezeichen-Button im Header oder mit
+  <kbd>B</kbd>. Die Markierung am oberen Seitenrand zeigt auch dann noch, dass
+  eine Seite gemerkt ist, wenn die Leisten ausgeblendet sind. Lesezeichen liegen
+  auf deinem Konto und stehen mit dem Kapitel in der Liste.
+- EPUB bietet zusätzlich die Wahl zwischen **Seiten** und **Scrollen**.
+- **Typografie** — Schriftart, Schriftgröße, Zeilenabstand und Seitenbreite —
+  wird ins Buch selbst geschrieben und gilt deshalb auch bei Verlagen, die eigene
+  Schriften und Größen mitbringen.
+- Schriftgröße, Schriftart, Abstand, Breite, Farben und Lesemodus liegen **auf
+  deinem Konto**, die Einstellung vom Desktop gilt also auch auf dem Handy.
 
 **Die Leseposition merkt sich MediaForge pro Buch, nicht pro Datei.** Fang einen
 Roman als EPUB an, öffne später das PDF — du liest weiter, wo du warst. Das
