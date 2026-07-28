@@ -64,6 +64,9 @@ Alle internen Endpoints erfordern eine eingeloggte Session; POST/PUT/DELETE verl
 | GET | `/api/series` / `/api/seasons` / `/api/episodes` | Serien-/Staffel-/Episodendaten zu einer URL |
 | GET | `/api/providers` | Verfügbare Hoster/Sprachen einer Episode |
 | GET | `/api/new-animes`, `/api/popular-animes`, `/api/new-series`, `/api/popular-series`, `/api/new-movies`, `/api/random` | Browse-Listen |
+| GET | `/api/home-feed?adult=0\|1&limit=30` | Die komplette neue Startseite in einer Antwort: Zeilen (`new`/`popular`/`movies`, über alle drei entdoppelt), die Quellenliste mit Aktiv-/Fehlerstatus und welche Quellen ausgefallen sind. Enthält von Modulen registrierte Quellen. |
+| GET | `/api/home-feed/personal` | Die persönlichen Zeilen des angemeldeten Benutzers: `continue`, `watchlist`, `library`, `upcoming`. Jede liefert im Zweifel eine leere Liste statt eines Fehlers. |
+| GET | `/api/home-feed/sources` | Alle Quellen, die der Feed kennt (eingebaut + von Modulen registriert), plus das effektive Zeilen-Layout — ohne irgendetwas abzurufen. Grundlage für den Startseiten-Reiter. |
 
 ### Queue
 

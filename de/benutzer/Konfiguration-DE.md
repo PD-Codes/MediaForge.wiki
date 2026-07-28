@@ -24,6 +24,7 @@ Beim Start schreibt die App alle gespeicherten DB-Settings zusätzlich in die Pr
 | Standard-Sprache | `download_language` | `MEDIAFORGE_LANGUAGE` | `German Dub` | Vorauswahl beim Download |
 | Standard-Provider | `download_provider` | `MEDIAFORGE_PROVIDER` | `VOE` | Vorauswahl beim Download |
 | Namensvorlage | `naming_template` | `MEDIAFORGE_NAMING_TEMPLATE` | siehe unten | Dateinamen-Schema |
+| AniWorld: Absolute Episodennummern | `aniworld_absolute_episodes` | `MEDIAFORGE_ANIWORLD_ABSOLUTE_EPISODES` | `0` | Benennt AniWorld-Dateien nach der durchgehenden Zählung der Serie statt nach der Staffelnummer — siehe unten |
 | Web-Base-URL | `web_base_url` | `MEDIAFORGE_WEB_BASE_URL` | leer | Öffentliche URL hinter Reverse Proxy (aktiviert u. a. Secure-Cookies bei `https://`) |
 | Medien-Statistik | `media_stats_enabled` | `MEDIAFORGE_MEDIA_STATS_ENABLED` | `0` | Fügt der Statistikseite eine Kategorie **Media** hinzu (Film-/Serien-/Episodenzahlen aus der Mediathek) |
 | Debug-Modus | `debug_mode` | `MEDIAFORGE_DEBUG_MODE` | `0` | Ausführliches Logging — wirkt **live, ohne Neustart** (Ein und Aus). Beim Start mit `--debug` ist der Schalter fest aktiviert und ausgegraut (mit Hinweis). |
@@ -38,6 +39,50 @@ Standard:
 ```
 
 Verfügbare Platzhalter: `{title}`, `{year}`, `{imdbid}`, `{season}`, `{episode}`. Das Schema ist Jellyfin-/Plex-kompatibel (Ordner pro Serie, `Season XX`-Unterordner, `SxxExx`-Dateinamen).
+
+### AniWorld: Absolute Episodennummern
+
+AniWorld teilt lang laufende Serien (One Piece, Detective Conan, …) in seiteneigene Staffeln auf, während die Serie selbst durchgehend gezählt wird. Diese absolute Nummer hängt die Seite hinten an den Episodentitel:
+
+```
+Folge 2 | Das Versprechen - A Promise Between Men! Luffy and the Whale Vow to Meet Again! [Episode 063]
+```
+
+Ohne die Option ist `{episode}` die Nummer innerhalb der Staffel, die Datei heißt also `S02E002`. Mit der Option wird die Nummer aus der `[Episode NNN]`-Markierung verwendet, die Datei heißt also `S02E063`.
+
+**Die Staffel bleibt bewusst unangetastet.** Es ändert sich nur `{episode}`; die Episode bleibt in der Staffel, in der AniWorld sie führt.
+
+Details:
+
+* **Nur AniWorld.** s.to, MegaKino, FilmPalast und hanime haben keine solche Markierung und bleiben unverändert.
+* Episoden **ohne** Markierung behalten ihre Nummer innerhalb der Staffel — eine Staffel kann also gemischt sein, wenn AniWorld nur einen Teil markiert.
+* **Filme/Specials** (`/filme`) werden nie umnummeriert.
+* Gilt **nur für neue Downloads**. Bereits vorhandene Dateien werden nicht umbenannt; wird die Option mitten in einer Mediathek aktiviert, liegen beide Schemata nebeneinander — **doppelt geladen wird deswegen nichts**: Eine Episode gilt unter *beiden* Namen als vorhanden. Das „Bereits heruntergeladen“-Kennzeichen im Download-Dialog, die Skip-Prüfung im Auto-Sync und das Aufräumen alter Dateien beim Sprach-Upgrade prüfen beide Namen, eine vollständige Serie bleibt also im Moment des Umschaltens vollständig. Neue Downloads bekommen ab dann den neuen Namen.
+* **Episoden-Filter** im Auto-Sync verwenden weiterhin die Nummern, die AniWorld in seiner Liste anzeigt (`Staffel 2 / Folge 1`), nicht die absoluten.
+
+### Voreinstellungen: Jellyfin-Standards setzen / Standardwerte setzen
+
+Zwei Buttons unter **Einstellungen → Downloads → Voreinstellungen**. Beide schreiben dieselben fünf Einstellungen in einem Request — welcher zuletzt gedrückt wurde, beschreibt den Zustand also vollständig; eine halb angewendete Mischung kann nicht entstehen. Keiner von beiden benennt etwas Vorhandenes um.
+
+Vor dem Schreiben zeigt ein Dialog, was sich ändert, und stellt genau eine Frage: **Ordner- und Namensstruktur ebenfalls setzen** oder die eigene behalten. Die Namensvorlage ist das einzige Feld der Voreinstellung, das Geschmackssache statt Richtigkeit ist — man kann die Jellyfin-Nummerierung wollen, ohne ein Layout aufzugeben, um das die Mediathek gewachsen ist. Ohne Haken wird die Namensvorlage einfach nicht mitgeschickt, die anderen vier Einstellungen greifen trotzdem. Stimmt die aktuelle Vorlage schon mit der Voreinstellung überein, gibt es nichts zu entscheiden und die Frage entfällt.
+
+| Einstellung | Standardwerte | Jellyfin-Standards |
+|---|---|---|
+| `naming_template` | `{title} ({year}) [imdbid-{imdbid}]/Season {season}/{title} S{season}E{episode}.mkv` | `{title}/{title} - S{season}E{episode} - ({language}).mkv` |
+| `aniworld_absolute_episodes` | `0` | `1` |
+| `lang_separation` | `0` | `0` |
+| `disable_english_sub` | `0` | `0` |
+| `movie_subfolder` | `0` | `1` |
+
+Warum der Jellyfin-Satz so aussieht:
+
+* **Kein Staffel-Unterordner** — stattdessen ein Ordner pro Serie.
+* **Absolute Episodennummern an**, damit im Dateinamen die Nummer steht, unter der die Episode außerhalb von AniWorld bekannt ist.
+* **Keine Sprachordner.** Sie zerlegen eine Serie in mehrere Mediathek-Einträge — die Sprache steht stattdessen im Dateinamen, so liegen zwei Sprachfassungen derselben Episode nebeneinander in einem Ordner.
+* **Haken am Sprach-Suffix.** Jellyfin liest alles hinter dem `SxxExx`-Marker als *Episodentitel*, dort steht dann `(German Dub)`. Eine Jellyfin-NFO überschreibt das mit dem echten Titel — für richtige Episodentitel unter **Einstellungen → Integrationen** einen TMDB-Key hinterlegen.
+* **Film-Unterordner an** — das erwartet Jellyfins Film-Scanner.
+
+Wird die Sprachen-Trennung dabei ausgeschaltet, während noch Auto-Sync-Jobs eine Sprachgruppe nutzen, meldet das Backend das; die Warnung erscheint als Toast.
 
 ## Untertitel (Einstellungen → Downloads)
 
@@ -57,6 +102,24 @@ Zwei optionale Prüfungen, die nur greifen, wenn die Episode **bereits auf der P
 |---|---|---|---|---|
 | Bei besserer Qualität ersetzen | `dl_quality_upgrade` | `MEDIAFORGE_DL_QUALITY_UPGRADE` | `0` | Prüft den Hoster-Stream per `ffprobe` und lädt nur neu, wenn er besser ist als die Datei auf der Platte (Höhe um mehr als 32 px größer oder gleiche Höhe bei mindestens 20 % höherer Bitrate). Unbekannte Auflösung/Bitrate gilt als *nicht* besser. Die alte Datei wird vollständig ersetzt — zusätzliche Audiospuren bleiben nicht erhalten |
 | Weitere Sprachen in die vorhandene Datei mischen | `dl_audio_track_merge` | `MEDIAFORGE_DL_AUDIO_TRACK_MERGE` | `0` | Sucht dieselbe Episode in den benachbarten Sprachordnern und mischt die neue Audiospur in diese Datei (`ffmpeg -c copy`), statt eine zweite, nahezu doppelte Datei anzulegen. Sinnvoll mit Sprachen-Trennung oder `{language}` in der Namensvorlage |
+
+## Startseite (Einstellungen → Startseite)
+
+Zwei Ebenen. Jeder Benutzer stellt seine eigene Startseite ein; ein Admin legt
+zusätzlich fest, womit ein Konto startet. Die Wahl eines Benutzers
+überschreibt nur die Teile, die er tatsächlich geändert hat — siehe
+[Web-UI](Web-UI-DE#einstellungen--startseite).
+
+| Einstellung | DB-Key | Geltung | Standard | Beschreibung |
+|---|---|---|---|---|
+| Neue Startseite | `new_home_enabled` | Instanz | `0` | Die optionale Startseite, die dieser Reiter konfiguriert |
+| Zeilenreihenfolge | `home_rows_order` | Instanz | `continue,library,new,popular,movies,watchlist,upcoming` | Reihenfolge für Konten, die sie nie geändert haben |
+| Ausgeblendete Zeilen | `home_rows_hidden` | Instanz | leer | Zeilen, die ein neues Konto nicht sieht — und nicht bezahlt: eine ausgeblendete Zeile wird gar nicht erst geholt |
+| Karten pro Zeile | `home_cards_per_row` | Instanz | `30` | Eines von 10/20/30/40/60 |
+| Quellen standardmäßig aus | `home_default_sources_off` | Instanz | leer | Chips, die zunächst aus sind (ein Startpunkt, keine Sperre — zum echten Entfernen die Quelle unter *Quellen* abschalten) |
+| Arten standardmäßig aus | `home_default_types_off` | Instanz | `adult` | Dasselbe für die Art-Chips |
+| Persönliches Layout | `home_feed_layout` | Konto (`user_ui_prefs`) | leer | `o:<Reihenfolge>;h:<versteckt>;n:<Karten>` — nur die geänderten Teile |
+| Persönliche Filter | `home_feed_filters` | Konto (`user_ui_prefs`) | leer | `s:<Quellen aus>;t:<Arten aus>` |
 
 ## Quellen (Startseite & Suche)
 

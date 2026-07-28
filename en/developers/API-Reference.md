@@ -64,6 +64,9 @@ All internal endpoints require a logged-in session; POST/PUT/DELETE require `Con
 | GET | `/api/series` / `/api/seasons` / `/api/episodes` | Series/season/episode data for a URL |
 | GET | `/api/providers` | Available hosts/languages of an episode |
 | GET | `/api/new-animes`, `/api/popular-animes`, `/api/new-series`, `/api/popular-series`, `/api/new-movies`, `/api/random` | Browse lists |
+| GET | `/api/home-feed?adult=0\|1&limit=30` | The whole new home page in one answer: rows (`new`/`popular`/`movies`, deduplicated across all three), the source list with its enabled/error state, and which sources failed upstream. Includes sources registered by modules. |
+| GET | `/api/home-feed/personal` | The personal home rows for the current user: `continue`, `watchlist`, `library`, `upcoming`. Every one degrades to an empty list instead of an error. |
+| GET | `/api/home-feed/sources` | Every source the feed knows (built-in + module-registered) and the effective row layout, without fetching anything. Feeds the Start Page settings. |
 
 ### Queue
 

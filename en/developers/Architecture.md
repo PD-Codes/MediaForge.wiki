@@ -118,6 +118,7 @@ on disable/uninstall:
 |---|---|---|
 | `register_provider` | `providers.py` | A new content source's URL patterns + scraper classes, checked by `resolve_provider()` after every built-in site |
 | `register_search_source` | `search.py` | The search-bar/`/api/search` handler for a new content source's `site` id |
+| `register_home_feed_source` | `home_feed.py` | Discovery rows + a filter chip for a new content source on the new home page (`/api/home-feed`) |
 | `register_hoster` | `extractors/__init__.py` | A new video hoster, the external-module equivalent of a file in `extractors/provider/` |
 | `register_notification_channel` / `register_event_hook` | `web/thirdparties/registry.py` | A new notification channel / a reaction to a lifecycle event (`on_completed`, `on_errors`, `on_autosync`, ...), both fired from `web/notifications.py`'s `notify_all()` |
 | `register_site_mirrors` | `mirrors.py` | A domain fallback/mirror list for a content source, plus the Settings → Sources mirror-editing card for it, automatically |

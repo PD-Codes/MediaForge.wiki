@@ -43,25 +43,89 @@ Menüeinträge, die von [Modulen](Module-DE) beigesteuert werden, tragen eine kl
 ## Die neue Startseite (optional)
 
 **Einstellungen → Allgemein → „Neue Startseite verwenden"** ersetzt den
-klassischen Entdecken-Block durch Reihen, die nach *Frage* statt nach Quelle
-gruppiert sind:
+klassischen Entdecken-Block durch Zeilen, die nach *Frage* statt nach Quelle
+gruppiert sind.
 
-- **Neu diese Woche** und **Gerade beliebt** mischen jeweils alle aktiven
-  Quellen in eine Reihe, abwechselnd sortiert, damit eine Reihe nicht mit
-  zwanzig Karten derselben Quelle beginnt. **Filme** sammelt FilmPalast und
-  MegaKino.
-- Jedes Poster trägt ein kleines Label mit seiner Quelle, weil die Überschrift
-  das nicht mehr sagt. Ein Titel, den zwei Quellen anbieten, wird zu **einer**
-  Karte, deren Label z. B. *FilmPalast +1* lautet; beim Überfahren stehen beide.
-- Zwei Chip-Gruppen darüber filtern **Quellen** und **Art** (Serien, Filme, 18+
-  wenn hanime aktiv ist). Die Auswahl wird pro Browser gemerkt, und eine Reihe
-  ohne Inhalt versteckt sich statt leer dazustehen.
+**Zuerst deine eigenen Zeilen.** Jede erscheint nur, wenn sie etwas zu sagen
+hat — eine frische Installation zeigt keine davon:
+
+- **Weiterschauen** — jede Datei, die du mitten drin gestoppt hast, mit
+  Restlaufzeit und Fortschrittsbalken. Ein Klick startet den Player an der
+  Sekunde, an der du aufgehört hast.
+- **Neu in deiner Bibliothek** — was der Bibliotheks-Scan zuletzt gefunden hat.
+
+Unter den Entdecken-Zeilen stehen zwei weitere, die eigentlich andere Seiten
+im Kleinen sind:
+
+- **Deine Merkliste** — deine Favoriten.
+- **Demnächst** — die nächsten zwei Wochen aus dem Kalender (braucht den
+  CineInfo-Kalender und einen TMDB-Schlüssel).
+
+Jede Überschrift nennt, woher ihr Inhalt kommt — *aus deinen Favoriten*, *aus
+dem Kalender*, *aus deinem Wiedergabe-Fortschritt* — und dieser Hinweis
+verlinkt auf die Seite, der die Daten gehören.
+
+**Danach die Entdecken-Zeilen.** **Neu diese Woche** und **Gerade beliebt**
+mischen jede aktive Quelle in eine Zeile, abwechselnd sortiert, damit eine
+Zeile nie mit zwanzig Karten derselben Quelle beginnt; **Filme** sammelt ein,
+was oben noch nicht vorkam. Ein Titel steht **genau einmal** auf der Seite —
+die oberste Zeile, in die er passt, gewinnt.
+
+- Jedes Poster trägt ein kleines Herkunfts-Etikett, weil die Überschrift das
+  nicht mehr tut. Ein Titel, den zwei Quellen haben, wird **eine** Karte mit
+  einem Etikett wie *FilmPalast +1* — **klick das Etikett an**, um die Quelle
+  zu wählen.
+- **Eine Chip-Reihe** darüber sagt, was an ist, und filtert zugleich: eine in
+  den Einstellungen abgeschaltete Quelle steht ausgegraut da, eine nicht
+  erreichbare ist als *offline* markiert, der Rest lässt sich umschalten. Die
+  Art-Chips (Serien, Filme, 18+ wenn hanime aktiv ist) funktionieren genauso.
+  Die Auswahl liegt **am Konto**, die Filter vom Desktop gelten also auch auf
+  dem Handy.
+- Eine Quelle, die nicht antwortet, wird **benannt**, mit einem
+  *Erneut versuchen*-Knopf — eine leere Zeile und eine tote Seite sehen nicht
+  mehr gleich aus.
+- Die ganze Seite ist **eine Anfrage** (`/api/home-feed`) statt elf, und die
+  18+-Quelle wird nur abgerufen, wenn ihr Chip an ist.
 - Poster, die Badges „Vorhanden" und Auto-Sync, die TMDB-Anreicherung und der
   Klick auf eine Karte sind dieselben Bausteine wie auf der klassischen Seite.
 
-Das klassische Layout bleibt Standard, behält pro Quelle einen Block mit eigenen
-Reihen und ist weiterhin das, was Dashboard-Widget-Module erweitern. Das
-Umschalten wirkt beim nächsten Laden von `/` — ohne Neustart.
+**Das Suchfeld** (auf beiden Startseiten) merkt sich, wonach du gesucht hast:
+hineinklicken holt die letzten acht Suchen zurück, und <kbd>/</kbd> springt
+von überall auf der Seite hinein.
+
+### Einstellungen → Startseite
+
+Welche Zeilen du bekommst, in welcher Reihenfolge und mit wie vielen Karten,
+ist eine Einstellung und keine Entscheidung, die jemand anders für dich
+getroffen hat. **Einstellungen → Startseite** hat sie — und dasselbe Fenster
+öffnet der **Regler-Knopf** neben der Chip-Reihe auf der Startseite selbst.
+Das ist der Weg für Konten ohne Admin-Rechte (`/settings` ist Admins
+vorbehalten).
+
+- **Zeilen** — jede Zeile einzeln abschaltbar, der Rest per Ziehen oder Pfeil
+  in die gewünschte Reihenfolge. Eine abgeschaltete Zeile wird gar nicht
+  erst geholt: „Demnächst" auf einer Installation ohne TMDB-Schlüssel
+  auszublenden spart also auch die Arbeit dahinter.
+- **Karten pro Zeile** — 10, 20, 30, 40 oder 60.
+- **Auf die Vorgabe dieser Installation zurücksetzen** — gibt die Seite an
+  das zurück, was der Admin eingestellt hat.
+
+Ein **Admin** sieht eine zweite Hälfte: *Vorgabe für neue Konten*, mit
+derselben Zeilenliste, den Karten pro Zeile, den **Standard-Chips** (welche
+Quellen und Arten beim ersten Besuch aus sind) und dem Schalter „Neue
+Startseite verwenden". Eine Änderung der Vorgabe überschreibt nie, was ein
+Benutzer schon gewählt hat — jeder Teil einer Benutzer-Einstellung löst sich
+erst dann von der Vorgabe, wenn der Benutzer genau diesen Teil ändert.
+
+Das klassische Layout bleibt die Voreinstellung, behält einen Block je Quelle
+mit eigenen Zeilen und bleibt das, was Dashboard-Widget-Module erweitern. Der
+Wechsel greift beim nächsten Laden von `/` — kein Neustart nötig.
+
+> **Für Modul-Autoren:** eine mit `register_home_feed_source()` registrierte
+> Quelle taucht von selbst in diesen Zeilen und in der Chip-Reihe auf — siehe
+> [Module](Module-DE). Die klassische Startseite hat ihre Zeilen fest im
+> Template und kann Modul-Quellen deshalb nicht zeigen.
+
 
 ## Das Warteschlangen-Fenster
 

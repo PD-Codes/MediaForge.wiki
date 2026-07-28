@@ -37,8 +37,8 @@ class MySource(CineInfoSource):
     cache_ttl = 86400.0          # Provider-Cache-TTL in Sekunden (0 = kein Cache)
 
     def is_enabled(self) -> bool:
-        # Dem eigenen Toggle folgen: ein deaktiviertes/deinstalliertes Modul
-        # trägt sofort nichts mehr bei, ohne Registry-Aufräumen.
+        # Dem eigenen Toggle folgen: ein deaktiviertes Modul trägt sofort
+        # nichts mehr bei. (Die Deinstallation regelt die item_id unten.)
         return get_setting("myprovider_enabled", "0") == "1"
 
     def fetch_one(self, item: dict, ctx: QueryContext) -> dict:
@@ -58,11 +58,47 @@ Aus dem `register(app)` des Moduls:
 
 ```python
 from ...cineinfo.registry import register_cineinfo_source
-register_cineinfo_source(MySource())
+register_cineinfo_source(MySource(), item_id=MODULE_ID)
 ```
 
 Pro Quelle eine Instanz registrieren. Es dürfen mehrere sein (z. B. eine je
 Batch-Form).
+
+`item_id` ist die Id, die das Modul ohnehin schon an `register_thirdparty()`
+übergeben hat. Sie ist nur deshalb optional, damit Module gegen die erste
+Fassung dieser API weiterlaufen — sie sollte immer mitgegeben werden. Ohne sie
+funktioniert die Quelle zwar, aber:
+
+- der Modulmanager kann sie keinem Modul zuordnen und zeigt deshalb zu wenig an
+  (genau darum stand bei einem reinen CineInfo-Modul früher nur
+  „1 × Einstellungskarte"), und
+- `unregister_module()` kann sie nicht entfernen: Die Quelle eines
+  deinstallierten Moduls bleibt für den Rest der Prozesslaufzeit registriert —
+  unschädlich nur durch ihr eigenes `is_enabled()`, das eine Einstellung liest,
+  die es nicht mehr gibt.
+
+Mit `item_id` zeigt der Modulmanager `1 × CineInfo-Quelle` (bzw. `2 ×`, wenn ein
+Modul beide Batch-Formen registriert) und die Deinstallation räumt sie wirklich
+weg.
+
+## Wo die Quelle auftaucht
+
+Eine registrierte Quelle ist keine unsichtbare Verkabelung:
+
+- **Modulmanager**: sie erscheint als `1 × CineInfo-Quelle` in den Fähigkeiten
+  des Moduls (genau dafür ist die `item_id` da, siehe oben).
+- **Integrationen → CineInfo → „Reihenfolge der Quellen"**: als verschiebbare
+  Zeile mit „Modul"-Pill, direkt neben den Provider-Pills. Diese Liste ist eine
+  einzige Einstellung (`cineinfo_provider_order`) mit zwei Arten von Einträgen —
+  `ci:<Quell-Id>` für eine CineInfo-Quelle, `ext:<Name>` bzw. blanke Ids für
+  Provider-Pills — und jeder Konsument liest nur sein eigenes Präfix. Die
+  Position bestimmt die Reihenfolge, in der `enrich()` die Quelle anwendet:
+  **die erste Quelle, die ein Feld kennt, füllt es**, und die eingebaute
+  TMDB-Basis gewinnt weiterhin gegen jede Quelle. Ohne Konfiguration gilt
+  unverändert die alte alphabetische Reihenfolge nach `id`.
+- **Modul-Einstellungen** (unter dem Modulmanager) *und* **Integrationen → Third
+  Party** listen die Einstellungskarte des Moduls, obwohl ihr Zuhause der
+  CineInfo-Tab ist — dieselbe Karte, dieselbe API, derselbe Bearbeitungsvorgang.
 
 ## Wie die Daten ankommen
 

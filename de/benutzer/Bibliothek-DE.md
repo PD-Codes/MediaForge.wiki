@@ -13,7 +13,76 @@ Die Bibliothek (`/library`) zeigt alle heruntergeladenen Serien und Filme aus de
 - Ein **„Neu“**-Flag markiert Titel, die in den letzten zwei Wochen auf die Platte gekommen sind.
 - Klick auf eine Kachel/Zeile klappt Staffeln/Episoden **inline** direkt darunter auf — erneuter Klick (oder der Schließen-Button) klappt wieder zu. Es ist immer nur ein Titel gleichzeitig geöffnet.
 - **Filter** nach Alle/Serien/Filme und **Sortierung** nach Name/Größe/Episodenzahl, in beiden Ansichten.
+- Die Filterleiste enthält zusätzlich die **Platzhalter Manga und Musik** (mit „bald“-Badge). Diese beiden Medientypen werden noch nicht indexiert — ein Klick zeigt statt der Liste eine „Bald verfügbar“-Karte an; Suche, Sortierung und Ansichtswechsel sind dabei ausgeblendet, ein anderer Filter bringt die Bibliothek zurück.
 - **Seitennavigation** — die Liste wird in Seiten unterteilt (10/20/50/100 Titel pro Seite, frei wählbar und für nächstes Mal gemerkt); ein Wechsel von Filter, Sortierung, Suche oder Seitengröße springt zurück auf Seite 1.
+
+## eBooks
+
+Der Filter **eBooks** zeigt die Bücher aus deinen Bibliothekspfaden. Bücher werden von einem eigenen
+Scan-Durchgang erfasst, der rein von der Dateiendung ausgeht: **EPUB, MOBI, AZW3, AZW und PDF** zählen als
+Buch, egal wo sie liegen — lose im Wurzelverzeichnis, in einem Autorenordner, in einem Calibre-Ordner
+`Titel (id)` oder mehrere Ebenen tiefer in einem Download-Verzeichnis. `.KFX` wird ebenfalls erkannt und
+aufgelistet, ist aber kopiergeschützt und wird als gesperrtes Format angezeigt statt versteckt — sonst sähe
+ein Buch, das nur als KFX vorliegt, wie ein Scan-Fehler aus.
+
+### Ein Buch, mehrere Dateien
+
+Dasselbe Buch liegt meistens mehrfach vor. Calibre legt **pro Format einen eigenen Datensatz** an, ein Roman
+als EPUB, MOBI, AZW3 und PDF ist also vier Ordner — fünf, wenn eine Datei einmal erneut importiert wurde —
+und oft liegt dasselbe Buch zusätzlich lose im Wurzelverzeichnis, von vor dem Import. Daraus wird **ein
+Eintrag** mit einem Badge pro Format (`EPUB`, `AZW3 ×2`, …).
+
+Welche Dateien zusammengehören, wird über den gesamten Bibliothekspfad auf einmal entschieden, nicht pro
+Ordner — Kopien in völlig verschiedenen Verzeichnissen werden also trotzdem zusammengeführt. Die Identität
+kommt aus der ersten Quelle, die sie hergibt:
+
+1. die `metadata.opf`, die Calibre neben das Buch schreibt (maßgeblich — Calibre **kürzt** den Dateinamen,
+   den es anlegt, die Datei selbst trägt also oft einen abgeschnittenen Titel)
+2. die Calibre-`metadata.db` im Wurzelverzeichnis des Pfads, falls vorhanden — strikt nur lesend geöffnet;
+   daher liefert sie Reihe, Bandnummer, Schlagwörter und Beschreibungen, ohne deine Calibre-Bibliothek je zu
+   sperren oder zu verändern
+3. der Dateiname im üblichen Schema `Titel - Autor.ext`, ohne Amazon-ASIN-Suffixe und Release-Gruppen-Marker
+4. der übergeordnete Ordner, aber nur als Autor-Rückfall und nur, wenn er wie eine Person aussieht —
+   Sammelordner wie `Books` oder `IT Stuff` werden nie zu Autoren
+
+Bücher verschiedener Autoren werden nie zusammengeführt, verschiedene Bände einer Reihe ebenso wenig.
+
+### Die Detailansicht
+
+Ein Klick auf ein Buch klappt es an Ort und Stelle auf und listet **jede Datei** hinter diesem einen Eintrag
+mit Format, Größe und Ordner. Das ist Absicht: im Regal steht ein Buch, und hier ist der Beleg dafür —
+inklusive der zwei identischen EPUBs, die ein Calibre-Import hinterlassen kann. **Es wird nie etwas
+automatisch gelöscht**, und es gibt keine Aufräum-Aktion; die Liste ist dafür da, dass du selbst entscheidest.
+
+Cover kommen aus einer `cover.jpg` neben dem Buch. Bücher ohne Cover bekommen eine aus dem Titel erzeugte
+Kachel, und ein Cover, das sich nicht laden lässt, fällt auf dieselbe Kachel zurück statt ein kaputtes Bild
+zu zeigen.
+
+### Ein Buch lesen
+
+Ein Klick auf **Lesen** bei einer Datei in der Detailansicht öffnet das Buch in
+einem Reader-Overlay — genauso, wie ein Film im Player statt in einem
+Browser-Tab aufgeht.
+
+- **PDF** und **EPUB** werden direkt gelesen. **MOBI, AZW3 und AZW** wandelt der
+  Server beim ersten Öffnen in ein EPUB um — bei einem normalen Buch ein bis zwei
+  Sekunden, danach gecacht, und der Reader zeigt, worauf er wartet. `.KFX` ist
+  kopiergeschützt und lässt sich gar nicht öffnen.
+- **Bedienung**: Blättern mit den Pfeiltasten, <kbd>Bild&nbsp;auf</kbd>/<kbd>Bild&nbsp;ab</kbd>
+  oder den Tippflächen am linken und rechten Seitenrand, <kbd>+</kbd>/<kbd>-</kbd>
+  für die Schriftgröße, <kbd>F</kbd> für Vollbild, <kbd>Esc</kbd> zum Schließen.
+- **Drei Lesefarben** — hell, sepia und dunkel — unabhängig vom App-Theme, denn
+  nachts in einer dunklen App auf einer weißen Seite zu lesen ist eine eigene
+  Art von Zumutung.
+- EPUB bietet zusätzlich ein **Inhaltsverzeichnis** und die Wahl zwischen
+  **Seiten** und **Scrollen**.
+- Schriftgröße, Farben und Lesemodus liegen **auf deinem Konto**, die Einstellung
+  vom Desktop gilt also auch auf dem Handy.
+
+**Die Leseposition merkt sich MediaForge pro Buch, nicht pro Datei.** Fang einen
+Roman als EPUB an, öffne später das PDF — du liest weiter, wo du warst. Das
+funktioniert nur, weil die Bibliothek diese Dateien überhaupt als ein Buch
+behandelt.
 
 ## Automatische Aktualisierung
 

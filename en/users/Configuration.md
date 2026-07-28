@@ -24,6 +24,7 @@ On startup the app additionally exports all stored DB settings into the process 
 | Default language | `download_language` | `MEDIAFORGE_LANGUAGE` | `German Dub` | Preselection for downloads |
 | Default provider | `download_provider` | `MEDIAFORGE_PROVIDER` | `VOE` | Preselection for downloads |
 | Naming template | `naming_template` | `MEDIAFORGE_NAMING_TEMPLATE` | see below | File naming scheme |
+| AniWorld absolute episode numbers | `aniworld_absolute_episodes` | `MEDIAFORGE_ANIWORLD_ABSOLUTE_EPISODES` | `0` | Names AniWorld files after the show's continuous count instead of the season-relative one — see below |
 | Web base URL | `web_base_url` | `MEDIAFORGE_WEB_BASE_URL` | empty | Public URL behind a reverse proxy (enables secure cookies for `https://`) |
 | Media statistics | `media_stats_enabled` | `MEDIAFORGE_MEDIA_STATS_ENABLED` | `0` | Adds a **Media** category to the statistics page (movie/series/episode counts from the library) |
 | Debug mode | `debug_mode` | `MEDIAFORGE_DEBUG_MODE` | `0` | Verbose logging — takes effect **live, no restart** (on and off). When the app is started with `--debug` the toggle is locked on and greyed out (with a note). |
@@ -38,6 +39,50 @@ Default:
 ```
 
 Available placeholders: `{title}`, `{year}`, `{imdbid}`, `{season}`, `{episode}`. The scheme is Jellyfin/Plex-compatible (folder per series, `Season XX` subfolders, `SxxExx` file names).
+
+### AniWorld: absolute episode numbers
+
+AniWorld splits long-running shows (One Piece, Detective Conan, …) into site-side seasons, while the show itself keeps one continuous count. The site puts that absolute number at the end of the episode title:
+
+```
+Folge 2 | Das Versprechen - A Promise Between Men! Luffy and the Whale Vow to Meet Again! [Episode 063]
+```
+
+Without the option, `{episode}` is the season-relative number and the file becomes `S02E002`. With it on, the number from the `[Episode NNN]` marker is used instead and the file becomes `S02E063`.
+
+**The season is deliberately left alone.** Only `{episode}` changes; the episode stays in the season AniWorld lists it in.
+
+Details:
+
+* **AniWorld only.** s.to, MegaKino, FilmPalast and hanime have no such marker and are unaffected.
+* Episodes **without** a marker keep their season-relative number, so a season can end up mixed if AniWorld only tags part of it.
+* **Movies/specials** (`/filme`) are never renumbered.
+* Affects **new downloads only**. Files already on disk are not renamed, so switching the option on mid-library leaves two numbering schemes side by side — but **nothing is downloaded twice because of it**: an episode counts as present under *either* name. The "already downloaded" badge in the download dialog, auto-sync's skip check and the language-upgrade file cleanup all check both, so a complete show stays complete the moment the setting is flipped. New downloads use the new name from then on.
+* Auto-sync **episode filters** keep using the numbers AniWorld shows in its list (`Staffel 2 / Folge 1`), not the absolute ones.
+
+### Presets: Set Jellyfin Defaults / Set Defaults
+
+Two buttons under **Settings → Downloads → Presets**. Both write the same five settings in one request, so whichever was pressed last fully describes the state — a preset can never leave a half-applied mix behind. Neither renames anything already on disk.
+
+Before anything is written, a dialog shows what will change and offers one choice: **set the folder and file structure as well**, or keep your own. The naming template is the one preset field that is a matter of taste rather than of correctness — someone may want the Jellyfin numbering without giving up a layout they have built a library around. Unticked, the naming template is simply left out of the request and the other four settings still apply. When the current template already matches the preset there is nothing to decide and the choice is not shown.
+
+| Setting | Set Defaults | Set Jellyfin Defaults |
+|---|---|---|
+| `naming_template` | `{title} ({year}) [imdbid-{imdbid}]/Season {season}/{title} S{season}E{episode}.mkv` | `{title}/{title} - S{season}E{episode} - ({language}).mkv` |
+| `aniworld_absolute_episodes` | `0` | `1` |
+| `lang_separation` | `0` | `0` |
+| `disable_english_sub` | `0` | `0` |
+| `movie_subfolder` | `0` | `1` |
+
+Why the Jellyfin set looks like that:
+
+* **No season subfolder** — one folder per series instead.
+* **Absolute episode numbers on**, so the number in the file name is the one the episode is known by outside AniWorld.
+* **No language folders.** They split one series across several library entries — the language goes into the file name instead, so two language versions of the same episode can sit side by side in one folder.
+* **Caveat on the language suffix.** Jellyfin reads whatever follows the `SxxExx` marker as the *episode title*, so it shows `(German Dub)` there. A Jellyfin NFO overrides it with the real title — set a TMDB key under **Settings → Integrations** if you want proper episode titles.
+* **Movie subfolders on** — what Jellyfin's movie scanner expects.
+
+Switching language separation off is refused-with-a-warning territory if auto-sync jobs still use a language fallback group; the warning from the save is shown as a toast.
 
 ## Subtitles (Settings → Downloads)
 
@@ -57,6 +102,23 @@ Two opt-in checks that only apply when the episode **already exists on disk**. B
 |---|---|---|---|---|
 | Replace with better quality | `dl_quality_upgrade` | `MEDIAFORGE_DL_QUALITY_UPGRADE` | `0` | Probes the hoster stream with `ffprobe` and re-downloads only when it is better than the file on disk (height higher by more than 32 px, or same height with a bitrate at least 20 % higher). Unknown resolution/bitrate counts as *not* better. The old file is replaced outright — extra audio tracks it may have had are not preserved |
 | Merge additional languages into the existing file | `dl_audio_track_merge` | `MEDIAFORGE_DL_AUDIO_TRACK_MERGE` | `0` | Finds the same episode in the sibling language folders and muxes the new audio track into that file (`ffmpeg -c copy`) instead of writing a second, near-duplicate file. Useful with language separation or `{language}` in the naming template |
+
+## Start Page (Settings → Start Page)
+
+Two levels. Every user configures their own home page; an admin additionally
+sets what an account starts with. A user's choice only overrides the parts
+they actually changed — see [Web UI](Web-UI#settings--start-page).
+
+| Setting | DB key | Scope | Default | Description |
+|---|---|---|---|---|
+| New home page | `new_home_enabled` | instance | `0` | The opt-in home page this tab configures |
+| Row order | `home_rows_order` | instance | `continue,library,new,popular,movies,watchlist,upcoming` | Order for accounts that never changed it |
+| Hidden rows | `home_rows_hidden` | instance | empty | Rows a new account does not see — and does not pay for: a hidden row is never collected |
+| Cards per row | `home_cards_per_row` | instance | `30` | One of 10/20/30/40/60 |
+| Sources off by default | `home_default_sources_off` | instance | empty | Chips that start switched off (this is a starting point, not a restriction — disable a source under *Sources* to actually take it away) |
+| Types off by default | `home_default_types_off` | instance | `adult` | Same for the type chips |
+| Personal layout | `home_feed_layout` | account (`user_ui_prefs`) | empty | `o:<order>;h:<hidden>;n:<cards>` — only the parts the user changed |
+| Personal filters | `home_feed_filters` | account (`user_ui_prefs`) | empty | `s:<sources off>;t:<types off>` |
 
 ## Sources (start page & search)
 

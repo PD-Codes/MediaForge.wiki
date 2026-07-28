@@ -43,23 +43,84 @@ Menu entries contributed by [Modules](Modules) carry a small **"M" pill** next t
 ## The new home page (opt-in)
 
 **Settings → General → "Use the new home page"** swaps the classic discovery
-block for rows grouped by *question* instead of by source:
+block for rows grouped by *question* instead of by source.
 
-- **New this week** and **Popular right now** each mix every enabled source into
-  one row, interleaved so a row never opens with twenty cards from the same
-  provider. **Movies** collects FilmPalast and MegaKino.
+**Your rows come first.** Each one appears only when it has something to say,
+so a fresh install shows none of them:
+
+- **Continue watching** — every file you stopped in the middle of, with the
+  remaining runtime and a progress bar. Clicking a tile resumes it in the
+  player, at the second you left off.
+- **New in your library** — what the library scan picked up most recently.
+
+Below the discovery rows, two more that are really other pages in miniature:
+
+- **Your watchlist** — your favourites.
+- **Airing next** — the next two weeks from the calendar (needs the CineInfo
+  calendar enabled and a TMDB key).
+
+Every row's heading names where its content comes from — *from your
+favourites*, *from the calendar*, *from your playback progress* — and that
+label links to the page that owns the data.
+
+**Then the discovery rows.** **New this week** and **Popular right now** each
+mix every enabled source into one row, interleaved so a row never opens with
+twenty cards from the same provider; **Movies** collects whatever did not
+already appear above. A title is only ever shown **once** on the page — the
+topmost row it qualifies for wins.
+
 - Every poster carries a small label naming its source, since the heading no
   longer does. A title offered by two sources becomes **one** card whose label
-  reads e.g. *FilmPalast +1*; hovering it names both.
-- Two chip groups above the rows filter **sources** and **type** (series,
-  movies, 18+ when hanime is enabled). The choice is remembered per browser, and
-  a row with nothing left in it hides itself instead of showing an empty strip.
+  reads e.g. *FilmPalast +1* — **click that label** to pick which source to
+  open.
+- **One chip row** above them says what is on and filters at the same time: a
+  source switched off in Settings is shown greyed out as a fact, an
+  unreachable one is marked *offline*, and the rest toggle. The type chips
+  (series, movies, 18+ when hanime is enabled) work the same way. Your choice
+  is stored **on your account**, so the filters you set on the desktop are the
+  ones your phone gets.
+- A source that is not answering is **named**, with a *Try again* button —
+  an empty row and a dead site no longer look the same.
+- The whole page is **one request** (`/api/home-feed`) instead of eleven, and
+  the 18+ source is only ever fetched when its chip is on.
 - Posters, the "already downloaded" and Auto-Sync badges, TMDB enrichment and
   the click-through are the same components as on the classic page.
+
+**The search box** (on both home pages) remembers what you searched for:
+focus it to get your last eight searches back, and press <kbd>/</kbd>
+anywhere on the page to jump into it.
+
+### Settings → Start Page
+
+Which rows you get, in which order, and how many cards each holds is a
+setting, not a decision someone else made for you. **Settings → Start Page**
+has it — and the same panel opens from the **sliders button** next to the chip
+row on the home page itself, which is how a non-admin account reaches it
+(`/settings` is admin-only).
+
+- **Rows** — switch any row off and drag (or arrow) the rest into the order
+  you want. A row you switched off is not collected at all, so hiding
+  *Airing next* on an install without a TMDB key also stops the work behind
+  it.
+- **Cards per row** — 10, 20, 30, 40 or 60.
+- **Reset to the instance default** — hands the page back to whatever the
+  admin configured.
+
+An **admin** sees a second half: *Default for new accounts*, with the same
+row list, the cards-per-row setting, the **default chip filters** (which
+sources and types are off the first time someone opens the page) and the
+"Use the new home page" switch. Changing the default never overwrites what a
+user already chose — each part of a user's layout only stops following the
+default once they change that part themselves.
 
 The classic layout stays the default, keeps one block per source with its own
 rows, and remains what dashboard-widget modules extend. Switching takes effect
 on the next load of `/` — no restart.
+
+> **For module authors:** a source registered with
+> `register_home_feed_source()` appears in these rows and in the chip row on
+> its own — see [Modules](Modules). The classic home page still has its rows
+> in the template, so it cannot show module sources.
 
 ## The queue window
 

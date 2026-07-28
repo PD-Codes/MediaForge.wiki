@@ -37,6 +37,7 @@
 - [CineInfo Sources](CineInfo-Sources)
 - [SyncPlay Internals](SyncPlay-Internals)
 - [Module API](Module-API)
+- [Licensing](Licensing)
 
 </details>
 
@@ -77,5 +78,6 @@
 - [CineInfo-Quellen](CineInfo-Quellen-DE)
 - [SyncPlay (Intern)](SyncPlay-Intern-DE)
 - [Modul-API](Modul-API-DE)
+- [Lizenzierung](Lizenzierung-DE)
 
 </details>

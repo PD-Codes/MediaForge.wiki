@@ -13,7 +13,73 @@ The library (`/library`) shows all downloaded series and movies from the downloa
 - A **"New"** ribbon marks titles added to disk in the last two weeks.
 - Click a card or row to expand its seasons/episodes **inline**, directly underneath it — clicking again (or the close button) collapses it. Only one title is open at a time.
 - **Filter** by all/series/movies and **sort** by name/size/episode count, in either view.
+- The filter bar also carries **Manga and Music placeholders** (marked "soon"). Those two media types are not indexed yet — selecting one replaces the list with a "Coming soon" card, and search, sorting and the layout switch are hidden in that state; picking another filter brings the library back.
 - **Pagination** — the list is paged (10/20/50/100 titles per page, your choice, remembered for next time); changing the filter, sort, search or page size takes you back to page 1.
+
+## eBooks
+
+Selecting **eBooks** in the filter bar shows the books found in your library paths. Books are indexed by a
+pass of their own, driven purely by file extension: **EPUB, MOBI, AZW3, AZW and PDF** count as books wherever
+they sit — loose in a library root, in an author folder, inside a Calibre `Title (id)` folder or several
+levels down in a download directory. `.KFX` is recognised and listed too, but it is DRM-protected and shown
+as a locked format rather than hidden, so a book that exists only as KFX does not look like a scanning
+failure.
+
+### One book, several files
+
+The same book usually exists more than once. Calibre stores **one record per format**, so a novel kept as
+EPUB, MOBI, AZW3 and PDF is four folders — five if a file was ever re-imported — and the same book often also
+sits loose in the library root from before it was imported. All of those become **one entry** with a badge
+per format (`EPUB`, `AZW3 ×2`, …).
+
+Which files belong together is decided across the whole library path at once, not per folder, so copies in
+completely different directories still merge. Identity comes from the first source that has it:
+
+1. the `metadata.opf` Calibre writes next to the book (authoritative — Calibre *truncates* the filename it
+   creates, so the file itself often carries a shortened title)
+2. the Calibre `metadata.db` in the root of the path, if present — read strictly read-only, which is what it
+   contributes series, volume number, tags and descriptions from without ever locking or modifying your
+   Calibre library
+3. the filename, in the common `Title - Author.ext` shape, with Amazon ASIN suffixes and release-group
+   markers stripped
+4. the parent folder, but only as an author fallback and only when it looks like a person — collection
+   folders like `Books` or `IT Stuff` never become authors
+
+Books by different authors never merge, and neither do different volumes of a series.
+
+### The detail panel
+
+Clicking a book expands it in place and lists **every file** behind that one entry, with its format, size and
+folder. That is deliberate: the shelf shows one book, and this is the evidence for why — including the two
+identical EPUBs a Calibre import can leave behind. **Nothing is ever deleted automatically**, and there is no
+clean-up action; the list is there so you can decide for yourself.
+
+Covers come from a `cover.jpg` next to the book. Books without one get a generated tile derived from the
+title, and a cover that fails to load falls back to the same tile rather than showing a broken image.
+
+### Reading a book
+
+Click **Read** on any file in the detail panel and the book opens in a reader
+overlay, the same way a film opens in the player instead of a browser tab.
+
+- **PDF** and **EPUB** are read in place. **MOBI, AZW3 and AZW** are converted to
+  EPUB by the server the first time you open them — a second or two for a typical
+  book, cached afterwards, and the reader shows what it is waiting for. `.KFX` is
+  DRM-protected and cannot be opened at all.
+- **Controls**: page with the arrow keys, <kbd>Page&nbsp;up</kbd>/<kbd>Page&nbsp;down</kbd>
+  or the tap zones at the left and right edge of the page, <kbd>+</kbd>/<kbd>-</kbd>
+  for text size, <kbd>F</kbd> for fullscreen, <kbd>Esc</kbd> to close.
+- **Three reading palettes** — light, sepia and dark — independent of the app
+  theme, because reading at night in a dark app but on a white page is its own
+  kind of unpleasant.
+- EPUB additionally offers a **table of contents** and a switch between **paged**
+  and **scrolling** reading.
+- Text size, palette and reading mode are stored **on your account**, so the
+  setup you chose on the desktop is the one your phone uses.
+
+**Where you stopped is remembered per book, not per file.** Start a novel as
+EPUB, open the PDF later, and you carry on where you were — which only works
+because the library treats those files as one book in the first place.
 
 ## Automatic refresh
 

@@ -15,9 +15,10 @@ Ein Modul ist ein Ordner unter `web/thirdparties/<name>/` mit einer Funktion
 
 | Funktion | Modul | Was sie hinzufügt |
 |---|---|---|
-| `register_thirdparty` | `web.thirdparties.registry` | Das Modul selbst: Menüeintrag, Einstellungskarte, Dashboard-Widget, `extra_settings`-Felder, Ein/Aus-Schalter |
+| `register_thirdparty` | `web.thirdparties.registry` | Das Modul selbst: Menüeintrag, Einstellungskarte, Dashboard-Widget, `extra_settings`-Felder, Ein/Aus-Schalter. Siehe „Wo eine Einstellungskarte landet" unten |
 | `register_provider` | `providers` | Eine Inhaltsquelle (Seite) mit eigenen Serien-/Staffel-/Episoden-Klassen |
 | `register_search_source` | `search` | Eine zusätzliche Quelle für die globale Suche |
+| `register_home_feed_source` | `home_feed` | Zeilen und einen Chip für diese Quelle auf der neuen Startseite |
 | `register_hoster` | `extractors` | Einen Hoster/Extractor, der eine Embed-URL zu einem Stream auflöst |
 | `register_site_mirrors` | `mirrors` | Mirror-Domains einer Seite, mit automatischem Failover |
 | `register_cineinfo_source` | `web.cineinfo.registry` | Eine Metadatenquelle neben TMDB |
@@ -31,6 +32,29 @@ Ein Modul ist ein Ordner unter `web/thirdparties/<name>/` mit einer Funktion
 
 `register_restart_handler` (`web.restart`) gehört **nicht** zu dieser API — die
 Funktion ist Core-intern und wird nur von `web/app.py` aufgerufen.
+
+## Wo eine Einstellungskarte landet
+
+`settings_host` wählt die Seite; **die Seite wählt den Platz.** `settings_tab`
+ist ein Wunsch, den der Host überstimmen darf — angewendet bei der
+Registrierung durch `registry._placed_tab()`, damit alles Nachgelagerte die
+tatsächliche Platzierung sieht:
+
+| `settings_host` | Karte landet | `settings_tab` |
+|---|---|---|
+| `"integrations"` (Standard) | Immer auf dem **Third-Party**-Tab | Wird ignoriert, stillschweigend |
+| `"notifications"` | Immer ein eigener Tab | Eine eingebaute Kanal-Id oder der blanke Standard wird zu `module_<item_id>`; eine eigene Id bleibt |
+| `"monitoring"` | Immer ein eigener Tab | Dieselbe Regel |
+| `"settings"` | **Modulmanager → Modul-Einstellungen** | Wird ignoriert (die Seite gruppiert nach Host) |
+
+„Was haben meine Module dieser Seite hinzugefügt?" hat pro Seite genau eine
+Antwort — und hört auf, eine zu sein, sobald sich ein Modul auf dem
+CineInfo-Tab oder in Telegrams Panel verstecken kann. Ein Modul, das einen
+eigenen Tab will, wählt einen Host, der ihm einen gibt, keine Tab-Id.
+
+Unabhängig davon steht jede Modul-Karte zusätzlich unter **Modulmanager →
+Modul-Einstellungen**, nach Host gruppiert. Keine Kopie: beide Stellen fahren
+über dieselbe `/api/settings/thirdparty/<id>`-API.
 
 ## Secrets
 
@@ -57,6 +81,17 @@ Statt eigenem CSS besser das vorhandene Vokabular nutzen:
 - **Farben** (`variables.css`): niemals Hex-Werte hart schreiben. Status-Pills
   nutzen das Paar `--success` + `--success-bg` (analog `--warning`, `--error`,
   `--info`); beide Hälften sind je Theme definiert.
+- **Multi-Select** (`mf_multiselect.js`, auf jeder Seite geladen):
+  `data-mf-multiselect` an ein `.mf-multiselect`-Wurzelelement schreiben —
+  Öffnen/Schließen, das Zusammenfassungs-Label im Trigger, Klick nach außen
+  bzw. Escape und die Positionierung (wird in scrollenden Containern nicht
+  abgeschnitten) laufen dann von selbst, ohne Init-Aufruf, also auch für
+  später per JS gerendertes Markup. Den Text über `data-none-label` /
+  `data-many-label` / `data-max-names` steuern und auf
+  `mf-multiselect-change` / `mf-multiselect-close` am Wurzelelement lauschen
+  (`detail: {values, labels}`, bubbelnd). Helfer:
+  `window.mfMultiSelect.values()`, `.labels()`, `.refresh()`, `.open()`,
+  `.close()`, `.closeAll()`.
 - **Escaping** (`mf_escape.js`, auf jeder Seite geladen): `window.mfEscape()`
   für alles, was ins HTML geht — quote-sicher, deckt also auch Attribute ab —
   und `window.mfSafeUrl()` für `href`/`src`. Keinen eigenen Escaper schreiben.

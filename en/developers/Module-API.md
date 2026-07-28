@@ -14,9 +14,10 @@ function. Everything below is called from there.
 
 | Function | Module | What it adds |
 |---|---|---|
-| `register_thirdparty` | `web.thirdparties.registry` | The module itself: menu entry, settings card, dashboard widget, `extra_settings` fields, enable toggle |
+| `register_thirdparty` | `web.thirdparties.registry` | The module itself: menu entry, settings card, dashboard widget, `extra_settings` fields, enable toggle. See "Where a settings card lands" below |
 | `register_provider` | `providers` | A content source (site) with its own series/season/episode classes |
 | `register_search_source` | `search` | An additional source for the global search |
+| `register_home_feed_source` | `home_feed` | Rows and a chip for that source on the new home page |
 | `register_hoster` | `extractors` | A hoster/extractor that resolves an embed URL to a stream |
 | `register_site_mirrors` | `mirrors` | Mirror domains for a site, with automatic failover |
 | `register_cineinfo_source` | `web.cineinfo.registry` | A metadata source next to TMDB |
@@ -30,6 +31,28 @@ function. Everything below is called from there.
 
 `register_restart_handler` (`web.restart`) is **not** part of this API — it is
 core-internal and only called by `web/app.py`.
+
+## Where a settings card lands
+
+`settings_host` picks the page; **the page picks the spot.** `settings_tab` is a
+request the host may override, applied at registration time by
+`registry._placed_tab()`, so everything downstream sees the real placement:
+
+| `settings_host` | Card ends up | `settings_tab` |
+|---|---|---|
+| `"integrations"` (default) | Always the **Third Party** tab | Ignored, silently |
+| `"notifications"` | Always a tab of its own | A built-in channel id or the bare default becomes `module_<item_id>`; a custom id is kept |
+| `"monitoring"` | Always a tab of its own | Same rule |
+| `"settings"` | **Module Manager → Module Settings** | Ignored (that page groups by host) |
+
+"What have my modules added to this page?" has one answer per page, and it stops
+being an answer as soon as a module can hide on the CineInfo tab or inside
+Telegram's panel. A module that wants its own tab picks a host that gives it
+one, not a tab id.
+
+Independently of that, every module card is also listed on **Module Manager →
+Module Settings**, grouped by host. Not a copy: both places drive the same
+`/api/settings/thirdparty/<id>` API.
 
 ## Secrets
 
@@ -54,6 +77,15 @@ Reuse the existing design vocabulary rather than shipping your own CSS:
 - **Colours** (`variables.css`): never hardcode a hex value. Status pills use
   the pair `--success` + `--success-bg` (same for `--warning`, `--error`,
   `--info`); both halves are defined per theme.
+- **Multi-select** (`mf_multiselect.js`, loaded on every page): put
+  `data-mf-multiselect` on a `.mf-multiselect` root and open/close, the
+  trigger's summary label, outside-click/Escape and the positioning (it
+  stays unclipped inside scrolling containers) are handled for you — no
+  init call, so markup rendered later by JS works too. Word the label with
+  `data-none-label` / `data-many-label` / `data-max-names` and listen for
+  `mf-multiselect-change` / `mf-multiselect-close` on the root (`detail:
+  {values, labels}`, bubbling). Helpers: `window.mfMultiSelect.values()`,
+  `.labels()`, `.refresh()`, `.open()`, `.close()`, `.closeAll()`.
 - **Escaping** (`mf_escape.js`, loaded on every page): `window.mfEscape()` for
   anything that goes into HTML — it is quote-safe, so it covers attributes too
   — and `window.mfSafeUrl()` for `href`/`src`. Do not write your own escaper.

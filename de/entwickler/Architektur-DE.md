@@ -121,6 +121,7 @@ mit aufräumt:
 |---|---|---|
 | `register_provider` | `providers.py` | Die URL-Muster + Scraper-Klassen einer neuen Content-Quelle, geprüft von `resolve_provider()` nach jeder eingebauten Seite |
 | `register_search_source` | `search.py` | Den Suchleisten-/`/api/search`-Handler für die `site`-Id einer neuen Content-Quelle |
+| `register_home_feed_source` | `home_feed.py` | Entdecken-Zeilen + Filter-Chip für eine neue Content-Quelle auf der neuen Startseite (`/api/home-feed`) |
 | `register_hoster` | `extractors/__init__.py` | Einen neuen Video-Hoster, das externe Gegenstück zu einer Datei in `extractors/provider/` |
 | `register_notification_channel` / `register_event_hook` | `web/thirdparties/registry.py` | Einen neuen Benachrichtigungskanal / eine Reaktion auf ein Lifecycle-Event (`on_completed`, `on_errors`, `on_autosync`, ...), beide ausgelöst von `web/notifications.py`s `notify_all()` |
 | `register_site_mirrors` | `mirrors.py` | Eine Domain-Fallback-/Mirror-Liste für eine Content-Quelle, inkl. der Mirror-Bearbeitungskarte unter Settings → Sources, automatisch |
