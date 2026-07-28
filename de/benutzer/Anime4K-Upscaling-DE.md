@@ -40,8 +40,10 @@ Zu den Anime4K-Presets: **A** (restauriert, für stark komprimierte Quellen), **
 ## Queue-Verhalten
 
 - Eigener Worker, ein Upscale-Auftrag zur Zeit, mit Live-Fortschritt (bei Mehrdatei-Aufträgen anteilig pro Datei).
+- Die Warteschlange ist das Segment **Upscaling** im vereinheitlichten Warteschlangen-Fenster. Auf dem Handy über den Queue-Button in der Kopfzeile öffnen und dort auf das Segment wechseln.
+- Upscaling startet nie auf einer Datei, die ein Encoding noch braucht — siehe [Encoding → Zusammen mit Upscaling](Encoding-DE#zusammen-mit-upscaling). Stehen beide Schritte auf *nach dem Download*, läuft das Encoding zuerst und übergibt die fertige Datei.
 - Aufträge können abgebrochen, gelöscht und umsortiert werden; nach Neustart werden unterbrochene Aufträge zurückgesetzt.
-- Bei „Original ersetzen“ wird zuerst in eine Temp-Datei (`.upscale_tmp.mkv`) gerendert und erst nach Erfolg ersetzt — ein Abbruch beschädigt das Original nicht.
+- Gerendert wird immer zuerst in eine Temp-Datei — `<name>_<id>_upscale_tmp.mkv` in MediaForges Scratch-Verzeichnis auf dem Temp-Laufwerk — und das Ergebnis erst nach Erfolg an seinen Zielort verschoben; ein Abbruch beschädigt das Original also nicht und es landet keine unvollständige Datei in der Bibliothek.
 - Schlägt nur ein Teil der Dateien fehl, wird der Auftrag als abgeschlossen mit Fehlervermerk markiert.
 - Bei `after_download` startet das Upscaling bereits, während die restliche Staffel noch lädt: neue Folgen werden an den laufenden Auftrag angehängt, in die Queue kommt nur, was auch wirklich auf der Platte liegt. Wird der Auftrag abgebrochen, werden auch die restlichen Folgen dieses Downloads nicht mehr eingereiht.
 

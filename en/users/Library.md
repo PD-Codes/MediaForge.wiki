@@ -8,8 +8,8 @@ The library (`/library`) shows all downloaded series and movies from the downloa
 
 ## Browsing
 
-- **Grid or list view** — toggle in the toolbar; both show the same data.
-- Every title carries a **Series/Movie** pill and, if you have more than one library path (custom path), a small **volume tag** showing which one it came from — titles from every path/language folder are listed together instead of being grouped into separate sections.
+- **Grid or list view** — toggle in the toolbar; both show the same data. The choice is stored **on your account**, together with the results-per-page setting, so the layout you pick follows you to every browser and device instead of resetting to the poster grid on each visit.
+- Every title carries a **Series/Movie** pill and, if you have more than one library path (custom path), a small **volume tag** showing which one it came from — titles from every path/language folder are listed together instead of being grouped into separate sections. On a phone the tag keeps its label in list view and in the expanded header; only in the poster grid, where there is no room for it, does it shrink to its icon.
 - A **"New"** ribbon marks titles added to disk in the last two weeks.
 - Click a card or row to expand its seasons/episodes **inline**, directly underneath it — clicking again (or the close button) collapses it. Only one title is open at a time.
 - **Filter** by all/series/movies and **sort** by name/size/episode count, in either view.

@@ -40,8 +40,10 @@ About the Anime4K presets: **A** (restore, for heavily compressed sources), **B*
 ## Queue behavior
 
 - Dedicated worker, one upscale job at a time, with live progress (proportional per file for multi-file jobs).
+- The queue is the **Upscaling** segment of the unified Queues window. On a phone, open it with the queue button in the top bar and switch to that segment.
+- Upscaling never runs on a file an encode still has to touch — see [Encoding → Together with upscaling](Encoding#together-with-upscaling). With both steps set to *after download* the encode goes first and hands the finished file over.
 - Jobs can be cancelled, deleted and reordered; interrupted jobs are reset after a restart.
-- With "replace original", rendering goes to a temp file first (`.upscale_tmp.mkv`) and only replaces the original on success — a cancel never corrupts the original.
+- Rendering always goes to a temp file first — `<name>_<id>_upscale_tmp.mkv` in MediaForge's scratch directory on the OS temp volume — and the result is moved into place only on success, so a cancel never corrupts the original and no partial file appears in your library.
 - If only some files fail, the job is marked completed with an error note.
 - With `after_download`, upscaling starts while the rest of the season is still downloading: new episodes are appended to the running job, and only files that are actually on disk are ever queued. Cancelling the job also stops the remaining episodes of that download from being queued.
 

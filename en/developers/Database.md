@@ -2,7 +2,7 @@
 
 > 🌐 **English** · [Deutsch](Datenbank-DE)
 
-SQLite database at **`~/.mediaforge/mediaforge.db`** — WAL mode, 30 s busy timeout, connections are cached per Flask request. A PID lock (`~/.mediaforge/mediaforge.pid`) warns when two instances use the same DB.
+SQLite database at **`~/.mediaforge/mediaforge.db`** — WAL mode, `synchronous=NORMAL` (crash-safe under WAL, no fsync per commit), 16 MB page cache, 30 s busy timeout, connections are cached per Flask request. A PID lock (`~/.mediaforge/mediaforge.pid`) warns when two instances use the same DB.
 
 ## Tables
 

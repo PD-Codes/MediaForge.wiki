@@ -8,8 +8,8 @@ Die Bibliothek (`/library`) zeigt alle heruntergeladenen Serien und Filme aus de
 
 ## Ansicht
 
-- **Kachel- oder Listenansicht** — Umschalter in der Toolbar, beide zeigen dieselben Daten.
-- Jeder Titel trägt eine **Serie/Film**-Pille und, sofern mehr als ein Bibliothekspfad (Custom Path) existiert, eine kleine **Volume-Markierung**, die zeigt, aus welchem Pfad er stammt — Titel aus allen Pfaden/Sprachordnern erscheinen zusammen in einer Liste statt in getrennten Abschnitten.
+- **Kachel- oder Listenansicht** — Umschalter in der Toolbar, beide zeigen dieselben Daten. Die Wahl wird **am Konto** gespeichert, zusammen mit der Anzahl Einträge pro Seite — die gewählte Ansicht folgt damit auf jeden Browser und jedes Gerät, statt bei jedem Besuch auf die Kachelansicht zurückzufallen.
+- Jeder Titel trägt eine **Serie/Film**-Pille und, sofern mehr als ein Bibliothekspfad (Custom Path) existiert, eine kleine **Volume-Markierung**, die zeigt, aus welchem Pfad er stammt — Titel aus allen Pfaden/Sprachordnern erscheinen zusammen in einer Liste statt in getrennten Abschnitten. Auf dem Handy behält die Markierung ihre Beschriftung in der Listenansicht und im aufgeklappten Kopfbereich; nur in der Kachelansicht, wo der Platz fehlt, schrumpft sie auf ihr Symbol.
 - Ein **„Neu“**-Flag markiert Titel, die in den letzten zwei Wochen auf die Platte gekommen sind.
 - Klick auf eine Kachel/Zeile klappt Staffeln/Episoden **inline** direkt darunter auf — erneuter Klick (oder der Schließen-Button) klappt wieder zu. Es ist immer nur ein Titel gleichzeitig geöffnet.
 - **Filter** nach Alle/Serien/Filme und **Sortierung** nach Name/Größe/Episodenzahl, in beiden Ansichten.

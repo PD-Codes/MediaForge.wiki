@@ -82,8 +82,16 @@ its own badge, and *Queues* itself shows the sum.
   today** with the time each one landed. The coloured edge on the left names the
   station rather than repeating the status: violet for downloads, yellow for
   encoding, blue for upscaling, green for finished, red when it needs you.
+- **A row that failed can be clicked open.** A red chevron in front of the title
+  marks it; clicking the row (or focusing it and pressing Enter/Space) unfolds
+  the error underneath. Downloads list one line per failed episode with its
+  episode code, encoding and upscaling show their single message. The panel
+  stays open while the list refreshes, so a long ffmpeg message can be read in
+  peace. Jobs that finished but had individual files fail carry the note too,
+  even though their status is *completed*.
 - Hovering a row swaps its status word for the buttons that apply to it — move
   up/down, remove, cancel, restart. On a touch screen they are always visible.
+  Clicking those buttons does not unfold the error.
 - *Clear finished* removes completed, failed and cancelled entries from whatever
   the current segment shows. *Pause all* appears when there is something to
   pause and the big card is not already offering it.
@@ -202,7 +210,83 @@ Each episode in the search/series view has a **play (▶) button**. Clicking it 
 
 1. The app resolves the provider stream and, for HLS sources, **proxies the provider's native playlist/segments** through the server (passing only the required headers) — no FFmpeg, no re-encode, smooth playback and instant seeking.
 2. If the source is not HLS, it automatically falls back to a server-side **HLS transcode** (FFmpeg).
-3. **Language and provider** can be changed live from a small bar inside the player; the stream re-resolves and continues at the current position.
+3. **The source can be changed live** from the badge in the player's title bar — see [The player](#the-player) below.
+
+### The player
+
+The controls sit **on top of the picture** and fade out after a few seconds of
+inactivity, so nothing steals height from the video.
+
+**Transport.** Play/pause plus four jump buttons: 10 s and 30 s in each
+direction. Repeated taps add up and are applied once, so four taps forward jump
+40 s in a single move rather than restarting the stream four times.
+
+**Tracks and quality.** Subtitles, audio track, quality and playback speed are
+picked from the rail (or from the settings sheet on a phone):
+
+| Picker | Library file | Direct Play |
+|---|---|---|
+| Subtitles | every embedded text track, converted to WebVTT on demand; picture-based tracks (PGS, VobSub) are drawn into the frame instead | whatever the provider's HLS carries |
+| Audio track | every embedded track, by language and channel layout | the provider's alternative audio renditions, if any |
+| Quality | Original plus 1080p / 720p / 480p / 360p downscales | the provider's own renditions when it offers several, otherwise the same downscales |
+| Speed | 0.5x – 2x | 0.5x – 2x |
+
+Changing the audio track, the quality or a picture-based subtitle **restarts the
+server-side transcode** — FFmpeg cannot switch them inside a running output. The
+position is kept, so playback resumes where it was after a short pause.
+
+**Chapters, intro and preview.** Chapters in the file are drawn as notches in
+the seek bar and named in the hover preview. For downloaded files the server
+builds a sprite of preview frames in the background; until it is ready the
+preview shows the time only. Anime episodes with aniskip data get a **Skip
+intro** button that appears only inside the marked range.
+
+**Up next.** Towards the end of an episode the next one is offered with a
+countdown. Autoplay can be switched off in the settings menu; the setting is
+remembered per browser.
+
+**Touch.** Double tap the left or right third to jump 10 s, swipe up/down on the
+right half for volume and on the left half to dim the picture, press and hold
+for 2x speed, swipe down to close. Dragging the seek bar works with a finger —
+in the previous player it was mouse-only and did nothing on a phone.
+
+**Keyboard.**
+
+| Key | Action |
+|---|---|
+| `Space` / `K` | play / pause |
+| `←` / `→` | 10 s back / forward |
+| `Shift` + `←` / `→` | 30 s back / forward |
+| `J` / `L` | 10 s back / forward |
+| `↑` / `↓` | volume |
+| `0` – `9` | jump to 0 % – 90 % |
+| `C` | subtitles on / off |
+| `M` | mute |
+| `F` | fullscreen |
+| `P` | picture in picture |
+| `<` / `>` | slower / faster |
+| `N` | next episode |
+| `Esc` | close (or close the open menu) |
+
+### The source picker (Direct Play only)
+
+When an episode is streamed rather than played from disk, the title bar carries
+a badge with the running hoster, language and resolution. It is also the button
+that opens the **source picker**.
+
+The picker lists every hoster the site offers **for every language**, not just
+for the one selected on the series page. Each entry is measured: the server
+resolves the link and times the first response, and the result is shown as
+signal bars plus the time — so a hoster that is listed but dead is visible as
+such before you switch to it. Measurements are cached for a few minutes and
+**Re-check** forces a fresh round.
+
+Switching keeps the playback position. If the running source dies mid-episode,
+the player does not show a dead error screen: it offers the next best source
+with a short countdown and switches on its own unless you pick something else.
+
+Inside a SyncPlay room the picker is locked, because switching the source would
+desynchronise everyone else in the room.
 
 ### Resume per user
 

@@ -176,7 +176,7 @@ When enabled, an available update is installed automatically at the selected tim
 
 | Setting | DB key / env | Default | Description |
 |---|---|---|---|
-| Hard timeout | `watchdog_hang_timeout` / `MEDIAFORGE_HANG_TIMEOUT` | `1800` s | Maximum total duration of one episode download |
+| Hard timeout | `watchdog_hang_timeout` / `MEDIAFORGE_HANG_TIMEOUT` | `0` (off) | Absolute ceiling for a single episode download. Off by default — a long download is not a hang, that is what the stall timeout is for |
 | Stall timeout | `watchdog_stall_timeout` / `MEDIAFORGE_STALL_TIMEOUT` | `3600` s | Abort when no progress for this long |
 
 ## Telemetry
@@ -211,21 +211,37 @@ Some options exist only as environment variables (mostly relevant for Docker):
 |---|---|
 | `MEDIAFORGE_WEB_ADMIN_USER` / `MEDIAFORGE_WEB_ADMIN_PASS` | Auto-create the admin account on first start |
 | `MEDIAFORGE_HTTPS` | `1` = force secure cookies (behind a TLS proxy) |
+| `MEDIAFORGE_TRUSTED_PROXIES` | Number of reverse proxies in front of MediaForge (usually `1`, default `0` = off). Only with this set are `X-Forwarded-For`/`-Proto` honoured: the login rate limit then counts per real client instead of bucketing everyone behind the proxy together, and HTTPS is detected without `MEDIAFORGE_HTTPS`. Leave at `0` when MediaForge is reachable directly — otherwise any client could forge its own address. |
 | `MEDIAFORGE_REDIS_URL` | Redis storage for the login rate limit (in-memory otherwise) |
 | `MEDIAFORGE_VAPID_PRIVATE_KEY` / `MEDIAFORGE_VAPID_PUBLIC_KEY` / `MEDIAFORGE_VAPID_CLAIMS_EMAIL` | Custom Web Push keys (auto-generated otherwise) |
 | `MEDIAFORGE_INSTALL_FOLDER` | Location for auto-downloaded binaries (default `~/.mediaforge`) |
+| `MEDIAFORGE_SHOW_TLS_WARNINGS` | `1` = show urllib3's `InsecureRequestWarning` again. Suppressed by default: MediaForge only skips certificate verification for an explicitly configured bare-IP mirror, and some security suites make the warning appear spuriously on every request. |
 | `MEDIAFORGE_CAPTCHA_DEBUG_LOG` | `1` = mirror the captcha browser's console/network errors into the app log (noisy, troubleshooting only) |
 | `MEDIAFORGE_WEB_AUTH` | `1` = require login even when no admin has been created yet |
 | `MEDIAFORGE_USER_AGENT` | User-Agent used for stream proxying (default `Mozilla/5.0`) |
-| `MEDIAFORGE_TLS_INSECURE_HOSTS` | Comma-separated extra hosts whose TLS certificate is not verified — for self-hosters with an internal CA |
 | `MEDIAFORGE_CONCURRENT_FRAGMENTS` | Parallel HLS/DASH fragments per download (default `8`) |
-| `MEDIAFORGE_HANG_TIMEOUT` / `MEDIAFORGE_STALL_TIMEOUT` | Watchdog thresholds in seconds (default `1800` / `3600`) |
+| `MEDIAFORGE_HANG_TIMEOUT` / `MEDIAFORGE_STALL_TIMEOUT` | Watchdog thresholds in seconds (default `0` = off / `3600`) |
 | `MEDIAFORGE_BROWSER_PROFILE` / `MEDIAFORGE_NO_PERSISTENT_PROFILE` | Captcha browser profile path / disable the persistent profile |
 | `MEDIAFORGE_DISCORD_WEBHOOK` | Discord webhook fallback when none is configured in the WebUI |
 | `MEDIAFORGE_VIDEO_CODEC` | CLI re-encode codec: `copy`, `h264`, `h265`, `av1` (the WebUI has its own encoding settings) |
 | `MEDIAFORGE_ANISKIP`, `MEDIAFORGE_USE_IINA`, `MEDIAFORGE_RANDOM_ANIME`, `MEDIAFORGE_USE_STO_SEARCH` | CLI-only behaviour flags |
-| `MEDIAFORGE_SYNCPLAY_HOST` / `_ROOM` / `_USERNAME` / `_PASSWORD` | Syncplay defaults for CLI runs |
+| `MEDIAFORGE_SYNCPLAY_HOST` / `MEDIAFORGE_SYNCPLAY_ROOM` / `MEDIAFORGE_SYNCPLAY_USERNAME` / `MEDIAFORGE_SYNCPLAY_PASSWORD` | Syncplay defaults for CLI runs |
 | `MEDIAFORGE_DOCKER` | Set by the official image; marks a containerised install |
+| `MEDIAFORGE_SYNC_MODE` / `MEDIAFORGE_SYNC_SCHEDULE` / `MEDIAFORGE_SYNC_TIMES` / `MEDIAFORGE_SYNC_DAYS` | Auto-Sync cadence: `interval` or `weekly`; interval in hours; times as `06:00,18:00`; days as `0,1,2,3,4,5,6` (Mon–Sun). The WebUI writes the same keys. |
+| `MEDIAFORGE_SYNC_LANGUAGE` / `MEDIAFORGE_SYNC_PROVIDER` | Default language and hoster for jobs created without an explicit choice (e.g. `German Dub` / `VOE`) |
+| `MEDIAFORGE_SYNC_ERROR_RETRIES` / `MEDIAFORGE_SYNC_ERROR_RETRY_TIME` | How often a failed Auto-Sync job is retried and how long to wait in between (`5min`, `15min`, `1h`, …) |
+| `MEDIAFORGE_SYNC_PATH_UNAVAILABLE_ACTION` | What to do when a job's target path is gone: `skip` or `pause` |
+| `MEDIAFORGE_SYNC_ADAPTIVE_ENABLED` / `MEDIAFORGE_SYNC_ADAPTIVE_PAUSE_AFTER` / `MEDIAFORGE_SYNC_ADAPTIVE_RETRY_UNIT` / `MEDIAFORGE_SYNC_ADAPTIVE_RETRY_VALUE` | Adaptive Auto-Sync: jobs that found nothing new for `_PAUSE_AFTER` (e.g. `4w`) drop to a wider re-check interval until something appears again |
+| `MEDIAFORGE_DOWNLOAD_WINDOW_ENABLED` / `MEDIAFORGE_DOWNLOAD_WINDOW_START` / `MEDIAFORGE_DOWNLOAD_WINDOW_END` | Only download inside a time window (e.g. `01:00` to `07:00`); outside it the queue waits |
+| `MEDIAFORGE_DOWNLOAD_RATE_LIMIT` | Bandwidth cap in KiB/s for the download queue (`0` = unlimited) |
+| `MEDIAFORGE_HISTORY_RETENTION_DAYS` | How long finished downloads stay in the history (default `30`) |
+| `MEDIAFORGE_MOVIE_SUBFOLDER` / `MEGAKINO_MOVIE_SUBFOLDER` | Subfolder for films below the download root |
+| `MEDIAFORGE_CAPTCHA_TIMEOUT` | Seconds to wait for a captcha to be solved before the attempt is aborted |
+| `MEDIAFORGE_PERSISTENT_PROFILE` / `MEDIAFORGE_NO_ADBLOCK` / `MEDIAFORGE_SPOOF_WEBGL` | Captcha browser: keep the profile between runs, disable the ad blocker, spoof the WebGL fingerprint |
+| `MEDIAFORGE_NEW_HOME_ENABLED` | `1` = new start page layout |
+| `MEDIAFORGE_DEBUG_FORCED` | `1` = force debug logging regardless of the setting in the WebUI |
+| `MEDIAFORGE_CONFIG_DIR` | Data directory (database, secret key, image cache). Default `~/.mediaforge` — set it to run a second instance or a test run against a scratch directory |
+| `MEGAKINO_BASE_URL` / `HANIME_BASE_URL` / `HANIME_API_BASE` / `HANIME_SEARCH_URL` | Base addresses of those two sites, for when a domain moves. `HANIME_SEARCH_URL` is the one that changes most often — its old host (`search.htv-services.com`) was shut down entirely. The image proxy derives its allowed poster hosts from this URL's domain, so pointing it at a new backend also permits that backend's CDN. |
 
 These are read from the **real process environment** (Docker `-e`, `docker-compose` `environment:`, a shell export, a systemd unit) — *not* from a `.env` file, which is no longer a configuration source. Legacy `ANIWORLD_*` names still work as a fallback for every variable above.
 

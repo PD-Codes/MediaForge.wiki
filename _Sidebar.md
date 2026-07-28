@@ -36,6 +36,7 @@
 - [Database](Database)
 - [CineInfo Sources](CineInfo-Sources)
 - [SyncPlay Internals](SyncPlay-Internals)
+- [Module API](Module-API)
 
 </details>
 
@@ -75,5 +76,6 @@
 - [Datenbank](Datenbank-DE)
 - [CineInfo-Quellen](CineInfo-Quellen-DE)
 - [SyncPlay (Intern)](SyncPlay-Intern-DE)
+- [Modul-API](Modul-API-DE)
 
 </details>

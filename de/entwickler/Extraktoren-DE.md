@@ -116,11 +116,13 @@ Neustart. Der vollständige Vertrag inkl. Deinstallations-/Cleanup-Verhalten
 steht im Abschnitt "Hosters (register_hoster)" von
 `.examples/thirdparties/README.md`.
 
-## Hilfsmittel aus `config.py`
+## Hilfsmittel und Konstanten aus `config.py`
 
-| Funktion | Zweck |
+| Funktion / Konstante | Zweck |
 |---|---|
 | `GLOBAL_SESSION` | Thread-sichere niquests-Session mit realistischen Headern und DoH-DNS |
+| `MEDIAFORGE_TEMP_DIR` | Gemeinsames Scratch-Verzeichnis (`<os-temp>/mediaforge`) für Dateien in Arbeit: Rohdownloads, ffmpeg-Durchläufe, Temp-Ausgaben von Encoding/Upscaling. Zwischendateien hier ablegen und erst nach Fertigstellung an den Zielort verschieben, damit ein langsames oder Netzwerk-Ziel nie eine unvollständige Datei sieht. Vorher `os.makedirs(MEDIAFORGE_TEMP_DIR, exist_ok=True)` aufrufen — ein Neustart oder Tmp-Cleaner kann es entfernt haben. |
+| `MEDIAFORGE_CONFIG_DIR` | Konfigurations-/Datenverzeichnis pro Benutzer (`~/.mediaforge`) |
 | `is_source_unavailable(html, status)` | Erkennt entfernte Videos (404/410/451 + HTML-Marker) ohne zusätzlichen Request |
 | `check_redirect_available(url)` | Folgt dem Redirect der Streaming-Seite und prüft, ob der Hoster das Video noch hat (curl_cffi mit Chrome-Impersonation gegen Cloudflare) |
 | `resolve_redirect_url(url)` | Liefert die finale Hoster-URL hinter einem Redirect |

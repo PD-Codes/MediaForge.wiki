@@ -30,6 +30,12 @@ Missing/wrong key → `401 Unauthorized`.
 | GET | `/api/v1/library/series` | Series only |
 | GET | `/api/v1/library/movies` | Movies only |
 | GET | `/api/v1/stats` | Overall download statistics |
+| GET | `/api/v1/autosync` | Auto-Sync jobs — every job of every user (the internal `/api/autosync` is filtered to the caller) |
+| GET | `/api/v1/history` | Download history — every user; filters: `?status=`, `?limit=`, `?offset=` |
+| GET | `/api/v1/upscale` | Upscale queue: items, badge count and the running job's progress |
+| GET | `/api/v1/mediascan` | MediaScan (Plex/Jellyfin import): run status and cached title count |
+| GET | `/api/v1/uptime` | UpTime monitor: current status, uptime % and average response time per tracked source |
+| GET | `/api/v1/update-status` | Self-update: progress of a running update, or the idle state |
 
 ### Example: status
 

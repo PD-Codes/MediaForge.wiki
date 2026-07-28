@@ -114,11 +114,13 @@ merges `host_patterns` into `HOST_PROVIDER_MAP` and refreshes
 `.examples/thirdparties/README.md`'s "Hosters (register_hoster)" section for
 the full contract and the uninstall/cleanup behaviour.
 
-## Helpers from `config.py`
+## Helpers and constants from `config.py`
 
-| Function | Purpose |
+| Function / constant | Purpose |
 |---|---|
 | `GLOBAL_SESSION` | Thread-safe niquests session with realistic headers and DoH DNS |
+| `MEDIAFORGE_TEMP_DIR` | Shared scratch directory (`<os-temp>/mediaforge`) for work-in-progress files: raw downloads, ffmpeg passes, encode/upscale temp outputs. Write your intermediate file here and move it to its destination only once it is complete, so a slow or networked target never sees a partial file. Call `os.makedirs(MEDIAFORGE_TEMP_DIR, exist_ok=True)` first — a reboot or a tmp cleaner may have removed it. |
+| `MEDIAFORGE_CONFIG_DIR` | Per-user config/data directory (`~/.mediaforge`) |
 | `is_source_unavailable(html, status)` | Detects removed videos (404/410/451 + HTML markers) without an extra request |
 | `check_redirect_available(url)` | Follows the streaming site's redirect and checks whether the host still has the video (curl_cffi with Chrome impersonation against Cloudflare) |
 | `resolve_redirect_url(url)` | Returns the final host URL behind a redirect |

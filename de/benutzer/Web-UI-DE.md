@@ -85,9 +85,18 @@ ist die Summe der drei Warteschlangen.
   **Heute fertig** mit der Uhrzeit. Die farbige Kante links benennt die Station
   statt den Status zu wiederholen: violett für Downloads, gelb für Encoding,
   blau für Upscaling, grün für fertig, rot wenn es dich braucht.
+- **Fehlerhafte Zeilen lassen sich aufklappen.** Ein rotes Chevron vor dem Titel
+  markiert sie; ein Klick auf die Zeile (oder Enter/Leertaste bei Fokus) klappt
+  den Fehler darunter auf. Bei Downloads steht eine Zeile je fehlgeschlagener
+  Episode mit ihrem Episodencode, Encoding und Upscaling zeigen ihre einzelne
+  Meldung. Das Feld bleibt beim Aktualisieren der Liste offen, damit eine lange
+  ffmpeg-Meldung in Ruhe gelesen werden kann. Aufträge, die zwar durchgelaufen
+  sind, bei denen aber einzelne Dateien fehlgeschlagen sind, tragen den Hinweis
+  ebenfalls — obwohl ihr Status *abgeschlossen* lautet.
 - Fährt man über eine Zeile, tritt an die Stelle des Statuswortes die passende
   Knopfreihe — nach oben/unten, entfernen, abbrechen, neu starten. Auf
-  Touch-Geräten sind die Knöpfe dauerhaft sichtbar.
+  Touch-Geräten sind die Knöpfe dauerhaft sichtbar. Ein Klick auf diese Knöpfe
+  klappt den Fehler nicht auf.
 - *Fertige aufräumen* entfernt abgeschlossene, fehlgeschlagene und abgebrochene
   Einträge aus der gerade gezeigten Auswahl. *Alles pausieren* erscheint, wenn
   es etwas zu pausieren gibt und die große Karte es nicht ohnehin schon anbietet.
@@ -207,7 +216,87 @@ Jede Episode in der Such-/Serienansicht hat einen **Play-Button (▶)**. Ein Kli
 
 1. Die App löst den Provider-Stream auf und leitet bei HLS-Quellen die **native Playlist/Segmente des Providers** durch den Server (nur mit den nötigen Headern) — kein FFmpeg, kein Re-Encode, flüssige Wiedergabe und sofortiges Springen.
 2. Ist die Quelle kein HLS, greift automatisch ein server-seitiger **HLS-Transcode** (FFmpeg) als Fallback.
-3. **Sprache und Provider** sind live über eine kleine Leiste im Player umschaltbar; der Stream wird neu aufgelöst und an der aktuellen Position fortgesetzt.
+3. **Die Quelle ist live umschaltbar** — über das Kennzeichen in der Titelzeile des Players, siehe [Der Player](#der-player) unten.
+
+### Der Player
+
+Die Bedienelemente liegen **über dem Bild** und blenden sich nach ein paar
+Sekunden Ruhe aus. Das Video verliert dadurch keine Höhe an eine Leiste.
+
+**Steuerung.** Play/Pause und vier Sprungtasten: je 10 s und 30 s vor und
+zurück. Mehrfaches Tippen summiert sich und wird einmal ausgeführt — viermal
+vorwärts springt also 40 s am Stück, statt den Stream viermal neu zu starten.
+
+**Spuren und Qualität.** Untertitel, Tonspur, Qualität und Geschwindigkeit
+werden in der Leiste gewählt (auf dem Handy im Einstellungs-Blatt):
+
+| Auswahl | Datei aus der Bibliothek | Direct Play |
+|---|---|---|
+| Untertitel | jede eingebettete Textspur, bei Bedarf nach WebVTT umgewandelt; bildbasierte Spuren (PGS, VobSub) werden stattdessen ins Bild gezeichnet | was die HLS-Quelle des Providers mitliefert |
+| Tonspur | jede eingebettete Spur, mit Sprache und Kanalzahl | die alternativen Tonspuren des Providers, falls vorhanden |
+| Qualität | Original plus 1080p / 720p / 480p / 360p | die eigenen Stufen des Providers, sonst dieselben Downscales |
+| Tempo | 0,5× – 2× | 0,5× – 2× |
+
+Ein Wechsel von Tonspur, Qualität oder einem bildbasierten Untertitel **startet
+die serverseitige Umwandlung neu** — FFmpeg kann das in einer laufenden Ausgabe
+nicht umschalten. Die Position bleibt erhalten, die Wiedergabe läuft nach einer
+kurzen Pause an derselben Stelle weiter.
+
+**Kapitel, Intro und Vorschau.** Kapitel in der Datei erscheinen als Kerben in
+der Fortschrittsleiste und werden in der Vorschau benannt. Für heruntergeladene
+Dateien erzeugt der Server im Hintergrund Vorschaubilder; bis sie fertig sind,
+zeigt die Vorschau nur die Zeit. Anime-Episoden mit Aniskip-Daten bekommen einen
+Knopf **Intro überspringen**, der nur innerhalb des markierten Bereichs
+erscheint.
+
+**Als Nächstes.** Gegen Ende einer Folge wird die nächste mit Countdown
+angeboten. Der automatische Start lässt sich im Einstellungsmenü abschalten; die
+Einstellung merkt sich der Browser.
+
+**Touch.** Doppeltipp links oder rechts springt 10 s, Wischen hoch/runter regelt
+rechts die Lautstärke und dunkelt links das Bild ab, langes Drücken gibt 2×
+Tempo, Wischen nach unten schließt den Player. Die Fortschrittsleiste lässt sich
+mit dem Finger ziehen — im alten Player wurden nur Maus-Ereignisse ausgewertet,
+auf dem Handy passierte gar nichts.
+
+**Tastatur.**
+
+| Taste | Aktion |
+|---|---|
+| `Leertaste` / `K` | Play / Pause |
+| `←` / `→` | 10 s zurück / vor |
+| `Umschalt` + `←` / `→` | 30 s zurück / vor |
+| `J` / `L` | 10 s zurück / vor |
+| `↑` / `↓` | Lautstärke |
+| `0` – `9` | zu 0 % – 90 % springen |
+| `C` | Untertitel ein / aus |
+| `M` | Stumm |
+| `F` | Vollbild |
+| `P` | Bild im Bild |
+| `<` / `>` | langsamer / schneller |
+| `N` | nächste Folge |
+| `Esc` | schließen (bzw. offenes Menü schließen) |
+
+### Die Quellenauswahl (nur bei Direct Play)
+
+Wird eine Episode gestreamt statt von der Platte abgespielt, trägt die
+Titelzeile ein Kennzeichen mit laufendem Hoster, Sprache und Auflösung. Es ist
+gleichzeitig der Knopf für die **Quellenauswahl**.
+
+Die Liste zeigt alle Hoster der Seite **für alle Sprachen**, nicht nur für die
+auf der Serienseite gewählte. Jeder Eintrag wird gemessen: Der Server löst den
+Link auf und stoppt die Zeit bis zur ersten Antwort; das Ergebnis erscheint als
+Signalbalken mit Zeitangabe. Ein Hoster, der zwar gelistet, aber tot ist, ist
+damit sichtbar, bevor man hinwechselt. Messungen werden einige Minuten
+zwischengespeichert, **Neu prüfen** erzwingt eine frische Runde.
+
+Beim Wechsel bleibt die Position erhalten. Bricht die laufende Quelle mitten in
+der Folge weg, zeigt der Player keinen toten Fehlerbildschirm, sondern schlägt
+die nächstbeste Quelle mit kurzem Countdown vor und wechselt von selbst, wenn
+man nichts anderes wählt.
+
+In einem SyncPlay-Raum ist die Auswahl gesperrt — ein Quellenwechsel würde alle
+anderen im Raum aus dem Takt bringen.
 
 ### Resume pro Benutzer
 
