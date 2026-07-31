@@ -54,9 +54,26 @@ mit Format, Größe und Ordner. Das ist Absicht: im Regal steht ein Buch, und hi
 inklusive der zwei identischen EPUBs, die ein Calibre-Import hinterlassen kann. **Es wird nie etwas
 automatisch gelöscht**, und es gibt keine Aufräum-Aktion; die Liste ist dafür da, dass du selbst entscheidest.
 
-Cover kommen aus einer `cover.jpg` neben dem Buch. Bücher ohne Cover bekommen eine aus dem Titel erzeugte
-Kachel, und ein Cover, das sich nicht laden lässt, fällt auf dieselbe Kachel zurück statt ein kaputtes Bild
-zu zeigen.
+**Cover** kommen aus dem Buch selbst. Ein EPUB trägt sein Cover in sich, MediaForge liest es im Hintergrund
+heraus, verkleinert es und behält eine kleine Kopie — damit das Regal Bilder zeigt statt einer Wand grauer
+Kacheln. Eine `cover.jpg` neben dem Buch gewinnt weiterhin, wenn es sie gibt: das ist das Bild, das du oder
+Calibre bewusst gewählt habt.
+
+Währenddessen zeigt die Regal-Kopfzeile **„Cover werden vorbereitet"** mit einem Zähler, und die wartenden
+Karten tragen einen Spinner. Die Karten füllen sich an Ort und Stelle, es springt also nichts unter dir weg.
+Das passiert einmal pro Datei — danach kommt das Cover aus dem Cache.
+
+Zwei Formate bleiben ohne Cover, solange keine `cover.jpg` daneben liegt. **PDF**, weil das Zeichnen der
+ersten Seite einen Renderer bräuchte, den der Server nicht hat, und der Leser das ohnehin im Browser macht;
+und **MOBI/AZW3**, bis die Datei umgewandelt wurde — einmal öffnen genügt, danach ist das Cover da.
+
+Ein Buch ganz ohne Cover bekommt eine aus dem Titel erzeugte Kachel, und ein Cover, das sich nicht laden
+lässt, fällt auf dieselbe Kachel zurück statt ein kaputtes Bild zu zeigen.
+
+Cover-Cache und Umwandlungs-Cache stehen unter **Einstellungen → Bibliothek → eBooks**, mit ihrer Größe neben
+einem Knopf zum Leeren. Beide enthalten nur abgeleitete Daten: deine Buchdateien werden nie angefasst, und
+alles darin wird bei Bedarf neu erzeugt. Sie sind von den Comic-Caches getrennt — das Leeren des einen lässt
+den anderen unberührt.
 
 ### Ein Buch lesen
 

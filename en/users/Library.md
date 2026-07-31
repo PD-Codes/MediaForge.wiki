@@ -54,8 +54,25 @@ folder. That is deliberate: the shelf shows one book, and this is the evidence f
 identical EPUBs a Calibre import can leave behind. **Nothing is ever deleted automatically**, and there is no
 clean-up action; the list is there so you can decide for yourself.
 
-Covers come from a `cover.jpg` next to the book. Books without one get a generated tile derived from the
-title, and a cover that fails to load falls back to the same tile rather than showing a broken image.
+**Covers** come from inside the book. An EPUB carries its own, and MediaForge reads it out in the background,
+shrinks it and keeps a small copy — so the shelf shows pictures rather than a wall of grey tiles. A `cover.jpg`
+next to the book still wins when there is one; it is the picture you or Calibre chose deliberately.
+
+While that is running, the shelf header shows **"Preparing covers"** with a count and the waiting cards carry a
+spinner. Cards fill in as they arrive, in place, so nothing jumps under you. It only happens once per file:
+after that the cover is served from the cache.
+
+Two formats stay without one unless a `cover.jpg` is there. **PDF**, because drawing page one needs a renderer
+the server does not have and the reader does it in the browser anyway; and **MOBI/AZW3**, until the file has
+been converted — opening it once is enough, and the cover appears afterwards.
+
+A book with no cover anywhere gets a generated tile derived from the title, and a cover that fails to load
+falls back to the same tile rather than showing a broken image.
+
+The cover cache and the conversion cache both live under **Settings → Library → eBooks**, with their sizes next
+to a button that empties them. Both hold derived data only: your book files are never touched, and everything
+in them is produced again on demand. They are separate from the comic caches — clearing one leaves the other
+alone.
 
 ### Reading a book
 

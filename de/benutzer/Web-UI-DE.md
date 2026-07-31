@@ -42,9 +42,22 @@ Menüeinträge, die von [Modulen](Module-DE) beigesteuert werden, tragen eine kl
 
 ## Die neue Startseite (optional)
 
-**Einstellungen → Allgemein → „Neue Startseite verwenden"** ersetzt den
-klassischen Entdecken-Block durch Zeilen, die nach *Frage* statt nach Quelle
-gruppiert sind.
+Die neue Startseite ersetzt den klassischen Entdecken-Block durch Zeilen, die
+nach *Frage* statt nach Quelle gruppiert sind. **Jedes Konto wählt sein
+eigenes Layout** — wer sie ausprobiert, ändert für niemanden sonst auf der
+Instanz etwas.
+
+Drei Wege dorthin, alle dieselbe Einstellung:
+
+- der Banner **„Teste die neue Startseite"** oben auf der klassischen Seite.
+  Er erscheint einmal pro Konto und kommt nie wieder, sobald du geantwortet
+  hast — egal ob du umschaltest oder auf *Nicht mehr anzeigen* klickst;
+- **„Deine Startseite" → Layout** auf der Startseite selbst (der Knopf unter
+  den Quellen-Chips im klassischen Layout, das Regler-Symbol neben den
+  Filter-Chips im neuen). *Dem Instanz-Standard folgen* ist dort die dritte
+  Option und der Zustand, in dem du startest;
+- **Einstellungen → Startseite** für Admins, dort zusätzlich der Standard für
+  Konten, die nie selbst gewählt haben.
 
 **Zuerst deine eigenen Zeilen.** Jede erscheint nur, wenn sie etwas zu sagen
 hat — eine frische Installation zeigt keine davon:

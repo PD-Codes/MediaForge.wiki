@@ -72,7 +72,7 @@ The **Subscribe** button in the page header hands you a personal feed URL that a
 https://<your-mediaforge>/api/calendar/feed.ics?token=<your-token>
 ```
 
-- The feed contains the same entries as the page (same sources, same per-user AutoSync scope), as **all-day events** — air dates carry no time of day, and as noted above they refer to the country of origin.
+- The feed contains the same entries as the page (same sources, same per-user AutoSync scope), as **all-day events** — air dates carry no time of day. Series air dates are the ones TMDB lists for the show; **movie** dates follow the region configured under CineInfo and prefer the release you can actually watch (digital, then theatrical, then TV or disc) rather than a festival premiere.
 - Each event has a **stable UID**, so refreshing the feed updates entries in place instead of duplicating them. The feed advertises a 6-hour refresh interval and covers the last 30 days plus everything upcoming.
 - Calendar clients send no cookies, so the **token in the URL is the only authentication**. Treat the URL like a password: anyone who has it can read your calendar. **Generate new URL** in the same dialog rotates the token and makes the previous URL stop working immediately.
 - The feed only works while your MediaForge instance is reachable from wherever the calendar app runs. For a LAN-only instance, Google Calendar (which polls from Google's servers) cannot reach it — a locally running client such as Thunderbird can.

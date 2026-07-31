@@ -42,8 +42,21 @@ Menu entries contributed by [Modules](Modules) carry a small **"M" pill** next t
 
 ## The new home page (opt-in)
 
-**Settings → General → "Use the new home page"** swaps the classic discovery
-block for rows grouped by *question* instead of by source.
+The new home page replaces the classic discovery block with rows grouped by
+*question* instead of by source. **Every account picks its own layout** —
+trying it out changes nothing for anybody else on the instance.
+
+Three ways in, all the same setting:
+
+- the **"Try the new home page"** banner at the top of the classic page. It
+  appears once per account and never comes back after you answer it, whether
+  you switch over or click *Don't show again*;
+- **"Your home page" → Layout** on the home page itself (the button under the
+  source chips on the classic layout, the sliders icon next to the filter
+  chips on the new one). *Follow the instance default* is the third option
+  there, and the one you start on;
+- **Settings → Start Page** for an admin, which additionally sets the default
+  for accounts that never picked one.
 
 **Your rows come first.** Each one appears only when it has something to say,
 so a fresh install shows none of them:
@@ -138,9 +151,9 @@ row on the home page itself, which is how a non-admin account reaches it
 An **admin** sees a second half: *Default for new accounts*, with the same
 row list, the cards-per-row setting, the **default chip filters** (which
 sources and types are off the first time someone opens the page) and the
-"Use the new home page" switch. Changing the default never overwrites what a
-user already chose — each part of a user's layout only stops following the
-default once they change that part themselves.
+default layout switch. Changing the default never overwrites what a user
+already chose — each part of a user's layout, the layout itself included,
+only stops following the default once they change that part themselves.
 
 The classic layout stays the default, keeps one block per source with its own
 rows, and remains what dashboard-widget modules extend. Switching takes effect

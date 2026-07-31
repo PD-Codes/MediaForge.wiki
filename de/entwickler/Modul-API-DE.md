@@ -239,6 +239,7 @@ register_home_panel(
     label="Mein Modul",
     view=my_panel,               # wird nur beim Öffnen aufgerufen
     badge=lambda: 3,             # OPTIONAL, läuft bei jedem Startseitenaufruf
+    badge_label="{} Aufträge warten",  # OPTIONAL, der Tooltip zum Badge
     admin_only=False,
     icon="M3 6h18M3 12h18",      # OPTIONAL, SVG-Pfaddaten für einen 24x24-Pfad
 )
@@ -246,6 +247,12 @@ register_home_panel(
 
 Was man wissen sollte:
 
+- **Ein Badge ohne `badge_label` ist ein Rätsel.** Der Text wird zum Tooltip
+  des Knopfes und zu seinem zugänglichen Namen, `{}` wird durch die Zahl
+  ersetzt. Der eingebaute System-Knopf kam ohne aus, und seine „58" wurde für
+  eine Versionsnummer und für einen Fehlercode gehalten, bevor jemand
+  herausfand, dass sie fehlgeschlagene Downloads zählt. Übersetzt schicken,
+  wie `label`.
 - **`view` ist faul, `badge` nicht.** Der Feldinhalt wird geholt, wenn der
   Nutzer das Feld öffnet, und danach alle 20 s aktualisiert (nur solange der
   Tab sichtbar ist). Das Badge läuft bei *jedem* Aufruf der Startseite für

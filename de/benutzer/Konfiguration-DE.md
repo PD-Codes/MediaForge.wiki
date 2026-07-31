@@ -129,7 +129,8 @@ zusätzlich fest, womit ein Konto startet. Die Wahl eines Benutzers
 
 | Einstellung | DB-Key | Geltung | Standard | Beschreibung |
 |---|---|---|---|---|
-| Neue Startseite | `new_home_enabled` | Instanz | `0` | Die optionale Startseite, die dieser Reiter konfiguriert |
+| Neue Startseite | `new_home_enabled` | Instanz | `0` | Die optionale Startseite, die dieser Reiter konfiguriert. Nur der STANDARD: ein Konto, das selbst gewählt hat (`new_home` in seinen UI-Einstellungen: leer = folgt diesem Wert, `0` = klassisch, `1` = neu), behält seine eigene Wahl |
+| Layout-Banner beantwortet | `new_home_promo_done` | Konto | leer | `1`, sobald das Konto den Banner „Teste die neue Startseite" weggeklickt oder einmal umgeschaltet hat. Wird vom Banner gesetzt, nie von einem Admin |
 | Zeilenreihenfolge | `home_rows_order` | Instanz | `new,popular,movies,watchlist,upcoming,continue,library` | Reihenfolge für Konten, die sie nie geändert haben |
 | Ausgeblendete Zeilen | `home_rows_hidden` | Instanz | leer | Zeilen, die ein neues Konto nicht sieht — und nicht bezahlt: eine ausgeblendete Zeile wird gar nicht erst geholt |
 | Karten pro Zeile | `home_cards_per_row` | Instanz | `30` | Eines von 10/20/30/40/60 |

@@ -72,7 +72,7 @@ Der **Abonnieren**-Button im Seitenkopf liefert eine persönliche Feed-Adresse, 
 https://<deine-mediaforge>/api/calendar/feed.ics?token=<dein-token>
 ```
 
-- Der Feed enthält dieselben Einträge wie die Seite (gleiche Quellen, gleicher benutzerbezogener AutoSync-Umfang), als **ganztägige Termine** — Ausstrahlungstermine haben keine Uhrzeit und beziehen sich, wie oben erwähnt, auf das Ursprungsland.
+- Der Feed enthält dieselben Einträge wie die Seite (gleiche Quellen, gleicher benutzerbezogener AutoSync-Umfang), als **ganztägige Termine** — Ausstrahlungstermine haben keine Uhrzeit. Serientermine sind die, die TMDB zur Serie führt; **Film**-Termine folgen dem unter CineInfo eingestellten Land und bevorzugen die Veröffentlichung, die man tatsächlich sehen kann (digital, dann Kino, dann TV oder Datenträger) statt einer Festivalpremiere.
 - Jeder Termin hat eine **stabile UID**, ein Feed-Refresh aktualisiert Einträge also an Ort und Stelle statt sie zu duplizieren. Der Feed gibt ein 6-Stunden-Aktualisierungsintervall an und umfasst die letzten 30 Tage plus alles Kommende.
 - Kalender-Clients senden keine Cookies, deshalb ist der **Token in der URL die einzige Authentifizierung**. Behandle die Adresse wie ein Passwort: Wer sie hat, kann deinen Kalender lesen. **Neue Adresse erzeugen** im selben Dialog rotiert den Token, die bisherige Adresse funktioniert sofort nicht mehr.
 - Der Feed funktioniert nur, solange deine MediaForge-Instanz von dort erreichbar ist, wo die Kalender-App läuft. Bei einer reinen LAN-Instanz kommt Google Kalender (das von Googles Servern abruft) nicht heran — ein lokal laufender Client wie Thunderbird schon.

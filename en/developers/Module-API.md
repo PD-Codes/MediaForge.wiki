@@ -222,6 +222,7 @@ register_home_panel(
     label="My module",
     view=my_panel,               # called only when the user opens the panel
     badge=lambda: 3,             # OPTIONAL, runs on every home page visit
+    badge_label="{} jobs are waiting",  # OPTIONAL, the badge's tooltip
     admin_only=False,
     icon="M3 6h18M3 12h18",      # OPTIONAL, SVG path data for a 24x24 path
 )
@@ -229,6 +230,11 @@ register_home_panel(
 
 Rules worth knowing:
 
+- **A badge without a `badge_label` is a riddle.** The label becomes the
+  button's tooltip and its accessible name, with `{}` replaced by the count.
+  The built-in System button shipped without one, and its "58" was read as a
+  version number and as an error code before anyone worked out it counted
+  failed downloads. Send it translated, like `label`.
 - **`view` is lazy, `badge` is not.** The panel body is fetched when the user
   opens that panel and refreshed every 20 s while it is open (and while the
   tab is visible). The badge runs on *every* home page load for *every*
