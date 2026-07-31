@@ -70,7 +70,18 @@ The sidecar files yt-dlp writes are then muxed into the finished `.mkv` as **sof
 - **Capped at 12 subtitle tracks** (`MAX_SUBTITLE_TRACKS`) — a few sources advertise 40+ machine-translated renditions. Hitting the cap is logged.
 - **Runs last:** the mux is the very last step before the file is moved to its destination, deliberately **after** any upscale pass — upscaling re-encodes with a video-only mapping and would otherwise drop the subtitles again.
 - **Failure is non-fatal by design:** if the subtitle mux fails, the video is kept unchanged and a warning is logged. Losing a subtitle track never fails a download.
-- **Hoster-only:** there is no OpenSubtitles or other external lookup (that would need an API key, rate limits and hash matching).
+- **Three passes, cheapest first:** the renditions yt-dlp finds in the stream, then the tracks the hoster carries out of band in its player config, and finally — only if you switch it on — an external lookup at OpenSubtitles.com. Each pass is asked only for the languages still missing after the previous one, so nothing is fetched twice.
+
+### OpenSubtitles.com (optional)
+
+**Off by default** (*Settings → Integrations → Third Party → OpenSubtitles*, see [Configuration](Configuration#opensubtitles)). It runs as the **last** step of the subtitle chain and is only ever asked for the languages the finished file does **not** already have — so an episode that already brought German and English subtitles costs nothing, and your daily quota is not wasted.
+
+- **Matching:** first by `moviehash` (file size plus the first and last 64 KiB), which identifies the exact release and therefore subtitles that are actually in sync. If that finds nothing, a title search is used (`query` with season/episode number, or the IMDb/TMDB id when MediaForge knows it). Results are ranked by hash match first, then by download count.
+- **Result:** each subtitle is written next to the video as `<name>.<lang>.srt` and muxed into the `.mkv` as a tagged soft-sub track by the normal path — indistinguishable from a subtitle the hoster delivered.
+- **Never fatal:** a missing key, a failed login, a network error or an empty result only logs a line. Nothing here can fail a download.
+- **Account & quota:** an API key (opensubtitles.com → *Consumers*) *and* a user login are required, because downloads are bound to an account. The login token is cached for the process (~23 h) and follows the VIP host the login response returns. The remaining daily quota is read from every download response; once it is exhausted (or the API answers HTTP 406) further lookups are skipped until it resets instead of hammering the API.
+
+Modules can add **their own** external subtitle source into this same step — see [Module API](Module-API#subtitle-sources-register_subtitle_source).
 
 > **Not the same as the "Sub" language options.** This only affects sources that serve **real subtitle tracks**. MediaForge's **German Sub** / **English Sub** language options are something different: they select a video variant with the subtitles **burned into the picture**, which cannot be switched off.
 

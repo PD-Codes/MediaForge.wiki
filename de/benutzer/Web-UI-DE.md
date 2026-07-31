@@ -93,6 +93,36 @@ die oberste Zeile, in die er passt, gewinnt.
 hineinklicken holt die letzten acht Suchen zurück, und <kbd>/</kbd> springt
 von überall auf der Seite hinein.
 
+### Die Knopfleiste
+
+Unter dem Suchfeld sitzt eine Reihe Knöpfe und darunter **ein** Feld, dessen
+Inhalt vom gedrückten Knopf abhängt. Es beantwortet die Frage, die die
+Poster-Zeilen nicht beantworten: Was macht diese Instanz gerade?
+
+- **Warteschlange** — was läuft und was wartet, mit Fortschritt.
+- **Aktivität** — was zuletzt fertig wurde (oder fehlschlug).
+- **Mediathek** — wie viel du hast und was zuletzt dazukam.
+- **Speicher** *(Admins)* — wie voll jeder Download-Pfad ist; ab 90 % wird der
+  Balken gelb, ab 95 % rot.
+- **System** *(Admins)* — Version, Encoding- und Upscaling-Warteschlange, ob
+  der Downloader pausiert ist, und jeder fehlgeschlagene Eintrag.
+
+Ein Klick auf den bereits offenen Knopf schließt das Feld wieder. Welches Feld
+offen war, merkt sich MediaForge **an deinem Konto** — die Seite kommt so
+zurück, wie du sie verlassen hast. Ein Knopf, hinter dem etwas Wissenswertes
+steckt, trägt eine kleine Zahl.
+
+Aktualisiert wird nur das offene Feld (alle 20 Sekunden, und nur solange der
+Tab im Vordergrund ist). Die Leiste kostet damit eine Anfrage pro Besuch statt
+einer pro Kasten. Auf dem Handy scrollen die Knöpfe seitwärts, das Feld nimmt
+die volle Breite.
+
+Admin-Felder sind für ein normales Konto nicht nur versteckt — die Daten
+werden gar nicht erst ausgeliefert.
+
+> **Für Modul-Autoren:** `register_home_panel()` fügt einen eigenen Knopf mit
+> eigenem Feld hinzu — siehe [Module](Module).
+
 ### Einstellungen → Startseite
 
 Welche Zeilen du bekommst, in welcher Reihenfolge und mit wie vielen Karten,

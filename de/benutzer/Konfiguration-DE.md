@@ -90,9 +90,26 @@ Lädt die Untertitel, die eine Quelle anbietet, und mischt sie als umschaltbare 
 
 | Einstellung | DB-Key | Umgebungsvariable | Standard | Beschreibung |
 |---|---|---|---|---|
-| Untertitel herunterladen | `dl_subtitles` | `MEDIAFORGE_DL_SUBTITLES` | `1` | Fordert von yt-dlp jede Untertitel-Fassung der Quelle an und mischt sie als Soft-Sub-Spuren nach SubRip konvertiert (`-c:s srt`) in die `.mkv`, getaggt mit ihrem ISO-639-2/B-Sprachcode. Automatisch erzeugte Untertitel (ASR) werden nie geladen; Sprachcodes werden normalisiert (`de`/`de-DE`/`ger`/`deu` → `deu`, unbekannt → `und`, Dubletten zusammengefasst) und maximal 12 Spuren behalten. Läuft nach einem etwaigen Upscale-Durchlauf; schlägt das Muxen fehl, wird nur gewarnt und das Video bleibt unverändert. Nur vom Hoster — keine externe Untertitelsuche |
+| Untertitel herunterladen | `dl_subtitles` | `MEDIAFORGE_DL_SUBTITLES` | `1` | Fordert von yt-dlp jede Untertitel-Fassung der Quelle an und mischt sie als Soft-Sub-Spuren nach SubRip konvertiert (`-c:s srt`) in die `.mkv`, getaggt mit ihrem ISO-639-2/B-Sprachcode. Automatisch erzeugte Untertitel (ASR) werden nie geladen; Sprachcodes werden normalisiert (`de`/`de-DE`/`ger`/`deu` → `deu`, unbekannt → `und`, Dubletten zusammengefasst) und maximal 12 Spuren behalten. Läuft nach einem etwaigen Upscale-Durchlauf; schlägt das Muxen fehl, wird nur gewarnt und das Video bleibt unverändert. Umfasst die Fassungen des Streams sowie die Player-Konfiguration des Hosters; die externe OpenSubtitles-Abfrage weiter unten ist davon getrennt und standardmäßig aus |
 
 Betroffen sind nur Quellen, die **echte Untertitelspuren** ausliefern. Die Sprachoptionen **German Sub** / **English Sub** sind etwas anderes — sie wählen eine Videofassung mit **ins Bild eingebrannten** Untertiteln, die sich nicht abschalten lässt.
+
+## OpenSubtitles (Einstellungen → Integrationen → Third Party)
+
+Eine optionale externe Untertitelsuche, die als **letzter** Schritt der Untertitel-Kette läuft — und nur für die Sprachen, die der fertigen Datei noch fehlen. **Standardmäßig aus**; Details unter [Download-System](Download-System-DE#opensubtitlescom-optional).
+
+Erforderlich sind ein API-Key von opensubtitles.com → *Consumers* **und** ein Benutzer-Login, denn Downloads sind kontogebunden. Nur für Admins: **Verbindung testen** auf der Karte prüft Key und Login, ohne etwas herunterzuladen.
+
+| Einstellung | DB-Key | Standard | Beschreibung |
+|---|---|---|---|
+| OpenSubtitles aktivieren | `opensubtitles_enabled` | `0` | Hauptschalter. Aus heißt: Die Abfrage läuft nie |
+| API-Key | `opensubtitles_api_key` | — | Consumer-API-Key von opensubtitles.com. Verschlüsselt gespeichert |
+| Benutzername | `opensubtitles_username` | — | Dein opensubtitles.com-Konto |
+| Passwort | `opensubtitles_password` | — | Passwort dieses Kontos. Verschlüsselt gespeichert |
+| Sprachen | `opensubtitles_languages` | `de,en` | Kommagetrennte OpenSubtitles-/ISO-639-1-Codes, nach denen gesucht wird. Sprachen, die die Datei schon hat, werden übersprungen |
+| Hörgeschädigte | `opensubtitles_hearing_impaired` | `exclude` | `include`, `exclude` oder `only` — wie SDH-/HI-Untertitel behandelt werden |
+
+Geheimnisse verlassen den Server nie: Die Settings-API meldet nur, *ob* Key bzw. Passwort hinterlegt sind (`has_api_key`, `has_password`), und ein Speichern mit leerem Feld behält den gespeicherten Wert. API: `GET`/`PUT /api/settings/opensubtitles` und `POST /api/settings/opensubtitles/test` (nur Admin).
 
 ## Duplikat-Behandlung (Einstellungen → Downloads)
 

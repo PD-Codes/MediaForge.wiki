@@ -66,6 +66,8 @@ Alle internen Endpoints erfordern eine eingeloggte Session; POST/PUT/DELETE verl
 | GET | `/api/new-animes`, `/api/popular-animes`, `/api/new-series`, `/api/popular-series`, `/api/new-movies`, `/api/random` | Browse-Listen |
 | GET | `/api/home-feed?adult=0\|1&limit=30` | Die komplette neue Startseite in einer Antwort: Zeilen (`new`/`popular`/`movies`, über alle drei entdoppelt), die Quellenliste mit Aktiv-/Fehlerstatus und welche Quellen ausgefallen sind. Enthält von Modulen registrierte Quellen. |
 | GET | `/api/home-feed/personal` | Die persönlichen Zeilen des angemeldeten Benutzers: `continue`, `watchlist`, `library`, `upcoming`. Jede liefert im Zweifel eine leere Liste statt eines Fehlers. |
+| GET | `/api/home-panels` | Die Knopfleiste der Startseite: ein Eintrag je Feld, das dieses Konto sehen darf, jeweils mit Zähler-Badge. Admin-Felder fehlen für Nicht-Admins. Enthält auch von Modulen registrierte Felder. |
+| GET | `/api/home-panel/<id>` | Der Inhalt eines Feldes (Kennzahlen, Liste, Link). 403 bei einem Admin-Feld, 404 bei unbekanntem Feld; ein fehlgeschlagenes Feld antwortet 200 mit `error: true`. |
 | GET | `/api/home-feed/sources` | Alle Quellen, die der Feed kennt (eingebaut + von Modulen registriert), plus das effektive Zeilen-Layout — ohne irgendetwas abzurufen. Grundlage für den Startseiten-Reiter. |
 
 ### Queue

@@ -70,7 +70,18 @@ Die von yt-dlp geschriebenen Sidecar-Dateien werden anschließend als **Soft-Sub
 - **Begrenzt auf 12 Untertitelspuren** (`MAX_SUBTITLE_TRACKS`) — einzelne Quellen bewerben 40+ maschinell übersetzte Fassungen. Das Erreichen des Limits wird geloggt.
 - **Läuft zuletzt:** Das Muxen ist der allerletzte Schritt, bevor die Datei an ihr Ziel verschoben wird — bewusst **nach** einem etwaigen Upscale-Durchlauf, denn das Upscaling kodiert mit einem reinen Video-Mapping neu und würde die Untertitel sonst wieder entfernen.
 - **Fehler sind bewusst nicht fatal:** Schlägt das Muxen der Untertitel fehl, bleibt das Video unverändert erhalten und es wird nur eine Warnung geloggt. Eine verlorene Untertitelspur lässt einen Download nie scheitern.
-- **Nur vom Hoster:** Es gibt keine Abfrage bei OpenSubtitles o. Ä. (das bräuchte API-Key, Rate-Limits und Hash-Matching).
+- **Drei Durchgänge, der günstigste zuerst:** die Fassungen, die yt-dlp im Stream findet, danach die Spuren, die der Hoster außerhalb des Streams in seiner Player-Konfiguration mitliefert, und zuletzt — nur wenn du es einschaltest — eine externe Abfrage bei OpenSubtitles.com. Jeder Durchgang wird nur nach den Sprachen gefragt, die nach dem vorherigen noch fehlen; nichts wird doppelt geladen.
+
+### OpenSubtitles.com (optional)
+
+**Standardmäßig aus** (*Einstellungen → Integrationen → Third Party → OpenSubtitles*, siehe [Konfiguration](Konfiguration-DE#opensubtitles)). Die Abfrage ist der **letzte** Schritt der Untertitel-Kette und wird immer nur nach den Sprachen gefragt, die die fertige Datei **noch nicht** hat — eine Episode, die bereits deutsche und englische Untertitel mitgebracht hat, kostet also nichts und verbraucht kein Tageskontingent.
+
+- **Zuordnung:** zuerst per `moviehash` (Dateigröße plus die ersten und letzten 64 KiB). Der Hash identifiziert das exakte Release und damit Untertitel, die wirklich synchron sind. Findet er nichts, wird per Titelsuche gesucht (`query` mit Staffel-/Episodennummer bzw. der IMDb-/TMDB-ID, sofern MediaForge sie kennt). Die Treffer werden zuerst nach Hash-Treffer, dann nach Download-Zahl sortiert.
+- **Ergebnis:** Jeder Untertitel wird als `<Name>.<Sprache>.srt` neben das Video geschrieben und über den normalen Weg als getaggte Soft-Sub-Spur in die `.mkv` gemuxt — nicht von einem Untertitel des Hosters zu unterscheiden.
+- **Nie fatal:** Ein fehlender Key, ein fehlgeschlagener Login, ein Netzwerkfehler oder ein leeres Ergebnis erzeugen nur eine Logzeile. Nichts davon kann einen Download scheitern lassen.
+- **Konto & Kontingent:** Benötigt werden ein API-Key (opensubtitles.com → *Consumers*) *und* ein Benutzer-Login, denn Downloads sind kontogebunden. Das Login-Token wird pro Prozess gecacht (~23 h) und folgt dem VIP-Host, den die Login-Antwort zurückgibt. Das verbleibende Tageskontingent wird aus jeder Download-Antwort gelesen; ist es aufgebraucht (oder antwortet die API mit HTTP 406), werden weitere Abfragen bis zum Zurücksetzen übersprungen, statt die API weiter zu belasten.
+
+Module können **eigene** externe Untertitelquellen in denselben Schritt einhängen — siehe [Modul-API](Modul-API-DE#untertitelquellen-register_subtitle_source).
 
 > **Nicht zu verwechseln mit den „Sub“-Sprachoptionen.** Das betrifft nur Quellen, die **echte Untertitelspuren** ausliefern. Die Sprachoptionen **German Sub** / **English Sub** sind etwas anderes: Sie wählen eine Videofassung mit **ins Bild eingebrannten** Untertiteln, die sich nicht abschalten lassen.
 

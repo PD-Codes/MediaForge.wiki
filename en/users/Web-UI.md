@@ -90,6 +90,35 @@ topmost row it qualifies for wins.
 focus it to get your last eight searches back, and press <kbd>/</kbd>
 anywhere on the page to jump into it.
 
+### The panel bar
+
+Under the search field sits a row of buttons, and below it **one** panel whose
+content depends on the button you pressed. It answers the question the poster
+rows cannot: what is this instance doing right now.
+
+- **Queue** — what is running and what is waiting, with progress.
+- **Activity** — what finished (or failed) recently.
+- **Library** — how much you have, and what arrived last.
+- **Storage** *(admins)* — how full each download path is; the bar turns
+  amber at 90 % and red at 95 %.
+- **System** *(admins)* — version, encoding and upscaling queues, whether the
+  downloader is paused, and every failed queue item.
+
+Click the button that is already open to close the panel again. Which panel
+you had open is remembered **on your account**, so the page comes back the way
+you left it — and a button with something worth knowing behind it carries a
+small number.
+
+Only the open panel refreshes (every 20 seconds, and only while the tab is in
+front), so the bar costs one request per visit rather than one per box. On a
+phone the buttons scroll sideways and the panel is full width.
+
+Admin-only panels are not merely hidden for a normal account: the data is not
+sent either.
+
+> **For module authors:** `register_home_panel()` adds a button and a panel of
+> your own — see [Modules](Modules).
+
 ### Settings → Start Page
 
 Which rows you get, in which order, and how many cards each holds is a

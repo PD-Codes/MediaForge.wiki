@@ -74,7 +74,8 @@ Mit einem (kostenlosen) **TMDB-API-Key** reichert die App die Browse- und Suchan
 | Genres, FSK, Bewertung | Badges auf den Karten |
 | Empfehlungen | „Das könnte dir gefallen“ auf Detailseiten |
 | Trailer | YouTube-Trailer einbetten |
-| Hover-Infos | Bewertung/Genres/FSK beim Überfahren der Karten |
+| Backdrop | Nutzt das TMDB-Backdrop als Kopfbild des Titelfensters. Ausgeschaltet — oder wenn TMDB für den Titel kein Bild hat — sieht das Fenster exakt so aus wie ohne die Option, ohne leeres Band |
+| Hover-Infos | Bewertung/Genres/FSK beim Überfahren der Karten. Sie fahren als schmale Leiste an der Unterkante des Posters ein, statt das Artwork zu überdecken; auf Touch-Geräten bleibt die Leiste dauerhaft sichtbar, damit die Badges auch dort lesbar sind |
 | Erweiterte Suche | Aktiviert die Seite `/advanced-search` |
 | Kalender | Aktiviert die Seite `/calendar`, mit Unterpunkten für Seerr-Anfragen, MediaScan-Serien, die eigene Mediathek und das Aktualisierungsintervall |
 

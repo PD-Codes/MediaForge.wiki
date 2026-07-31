@@ -74,7 +74,8 @@ With a (free) **TMDB API key** the app enriches browse and search views with met
 | Genres, age rating, rating | Badges on the cards |
 | Recommendations | "You might also like" on detail pages |
 | Trailer | Embed YouTube trailers |
-| Hover info | Rating/genres/age rating on card hover |
+| Backdrop | Uses the TMDB backdrop as the header image of the title window. Off, or without artwork for that title, the window looks exactly as it does without the option — no empty band |
+| Hover info | Rating/genres/age rating on card hover. They slide in on a small drawer along the bottom edge of the poster instead of covering the artwork; on a touch screen the drawer rests open, so the badges are readable there too |
 | Advanced search | Enables the `/advanced-search` page |
 | Calendar | Enables the `/calendar` page, with sub-options for Seerr requests, MediaScan series, your own library and the refresh interval |
 
