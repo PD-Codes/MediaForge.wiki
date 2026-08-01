@@ -240,6 +240,8 @@ register_home_panel(
     view=my_panel,               # wird nur beim Öffnen aufgerufen
     badge=lambda: 3,             # OPTIONAL, läuft bei jedem Startseitenaufruf
     badge_label="{} Aufträge warten",  # OPTIONAL, der Tooltip zum Badge
+    badge_suffix="",             # OPTIONAL, eine Einheit ("%", "GB"), max. 4 Zeichen
+    badge_tone="info",           # OPTIONAL: info | err | level | muted
     admin_only=False,
     icon="M3 6h18M3 12h18",      # OPTIONAL, SVG-Pfaddaten für einen 24x24-Pfad
 )
@@ -247,6 +249,13 @@ register_home_panel(
 
 Was man wissen sollte:
 
+- **Ein Badge ist eine *Art* von Zahl — `badge_tone` sagt welche.** `info`
+  (Standard) ist eine To-do-Zahl, `err` heißt "etwas ist kaputt", `level`
+  ist ein Prozentwert (ab 90 gelb, ab 95 rot; zusammen mit
+  `badge_suffix="%"` verwenden), `muted` ist eine reine Gesamtzahl. Ohne
+  Einheit liest man jedes Badge als "so viele Dinge warten auf mich" —
+  bei einem Füllstand ist das falsch, und genau deshalb hatte der
+  eingebaute Speicher-Knopf vorher gar kein Badge.
 - **Ein Badge ohne `badge_label` ist ein Rätsel.** Der Text wird zum Tooltip
   des Knopfes und zu seinem zugänglichen Namen, `{}` wird durch die Zahl
   ersetzt. Der eingebaute System-Knopf kam ohne aus, und seine „58" wurde für

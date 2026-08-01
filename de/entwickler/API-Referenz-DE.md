@@ -69,6 +69,13 @@ Alle internen Endpoints erfordern eine eingeloggte Session; POST/PUT/DELETE verl
 | GET | `/api/home-panels` | Die Knopfleiste der Startseite: ein Eintrag je Feld, das dieses Konto sehen darf, jeweils mit Zähler-Badge. Admin-Felder fehlen für Nicht-Admins. Enthält auch von Modulen registrierte Felder. |
 | GET | `/api/home-panel/<id>` | Der Inhalt eines Feldes (Kennzahlen, Liste, Link). 403 bei einem Admin-Feld, 404 bei unbekanntem Feld; ein fehlgeschlagenes Feld antwortet 200 mit `error: true`. |
 | GET | `/api/home-feed/sources` | Alle Quellen, die der Feed kennt (eingebaut + von Modulen registriert), plus das effektive Zeilen-Layout — ohne irgendetwas abzurufen. Grundlage für den Startseiten-Reiter. |
+| GET | `/api/home-feed/row/<row>?adult=0\|1&limit=30` | Eine einzelne Entdecken-Zeile (`new`, `popular`, `movies`). Das ist, was die Startseite tatsächlich nutzt: eine langsame Quelle blockiert nicht mehr die ganze Seite, und Zeilen unterhalb des Falzes werden erst geladen, wenn man hinscrollt. Die zeilenübergreifende Entdopplung wandert dafür auf den Client. |
+| GET | `/api/mediaplayer/users` | Die Benutzerliste des konfigurierten Jellyfin-/Plex-Servers für die Profilauswahl. Nur Namen. `{configured, server, users, linked}`. |
+| GET | `/api/mediaplayer/image?path=…` | Bild-Proxy für den Medienserver, damit der Browser weder dessen Adresse noch dessen Token braucht. Nur serverrelative Pfade. |
+| GET | `/api/home/wrapped?period=YYYY-MM` | Die Monatsrückblick-Karte: `watched` (vom verknüpften Jellyfin-/Plex-Benutzer, fehlt ohne Verknüpfung) und `downloaded` (immer MediaForges eigene Historie). |
+| GET | `/api/home/onboarding` | Was dieser Instanz noch fehlt (Quellen, TMDB-Key, Bibliotheks-Scan, Module, Medienserver-Verknüpfung). Admin-Schritte entfallen für normale Konten. |
+| GET | `/api/home/suggest?q=…` | Sofortvorschläge für die Suche, gruppiert in `library` und `watchlist`. Nur lokale Nachschlagevorgänge — kein Provider-Scrape pro Tastenanschlag. |
+| POST | `/api/home/mode` | Aktiven Startseiten-Modus wechseln: `{mode, max_fsk, pin}`. Die Altersgrenze zu senken ist immer erlaubt; sie anzuheben braucht die Kindermodus-PIN, sofern eine gesetzt ist. Durchgesetzt wird die Grenze serverseitig im Feed, nie im Browser. |
 
 ### Queue
 

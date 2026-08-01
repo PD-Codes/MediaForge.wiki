@@ -85,6 +85,11 @@ Browser-Tab aufgeht.
   Server beim ersten Öffnen in ein EPUB um — bei einem normalen Buch ein bis zwei
   Sekunden, danach gecacht, und der Reader zeigt, worauf er wartet. `.KFX` ist
   kopiergeschützt und lässt sich gar nicht öffnen.
+- **DRM-geschützte Dateien** werden beim Scan erkannt (die Verschlüsselung steht
+  im Datei-Header) und im Regal als **DRM-geschützt** markiert, statt bei jedem
+  Öffnen erneut an der Umwandlung zu scheitern. Das betrifft vor allem
+  Kindle-Käufe — erkennbar an der ASIN im Dateinamen, z. B.
+  `Titel_B01EXUFAMA.azw3`. Herunterladen geht weiterhin, lesen im Reader nicht.
 - **Bedienung**: Blättern mit den Pfeiltasten, <kbd>Bild&nbsp;auf</kbd>/<kbd>Bild&nbsp;ab</kbd>
   oder den Tippflächen am linken und rechten Seitenrand, <kbd>+</kbd>/<kbd>-</kbd>
   für die Schriftgröße, <kbd>F</kbd> für Vollbild, <kbd>Esc</kbd> zum Schließen.

@@ -83,6 +83,11 @@ overlay, the same way a film opens in the player instead of a browser tab.
   EPUB by the server the first time you open them — a second or two for a typical
   book, cached afterwards, and the reader shows what it is waiting for. `.KFX` is
   DRM-protected and cannot be opened at all.
+- **DRM-protected files** are detected during the scan (the encryption flag sits
+  in the file header) and labelled **DRM-protected** on the shelf, instead of
+  failing the conversion again on every open. This mostly means Kindle
+  purchases — recognisable by the ASIN in the filename, e.g.
+  `Title_B01EXUFAMA.azw3`. They can still be downloaded, just not read here.
 - **Controls**: page with the arrow keys, <kbd>Page&nbsp;up</kbd>/<kbd>Page&nbsp;down</kbd>
   or the tap zones at the left and right edge of the page, <kbd>+</kbd>/<kbd>-</kbd>
   for text size, <kbd>F</kbd> for fullscreen, <kbd>Esc</kbd> to close.

@@ -21,7 +21,7 @@ Auf der AutoSync-Seite (`/autosync`) wird pro Serie ein Job angelegt mit:
 | Filme/Specials | Optional die „Filme“-Sammlung mitsynchronisieren — mit eigenem Download-Pfad |
 | Pfad-nicht-erreichbar-Aktion | `skip` oder `hold` (pro Job, überschreibt die globale Einstellung) |
 
-Ein Job wird über die **Suchseite** angelegt: im Serien-Dialog öffnet der Button **„Auto-Sync einrichten“** den Konfigurationsdialog (Sprache, Provider, Pfad, Episoden-Filter). Bestehende Jobs lassen sich auf der AutoSync-Seite über **Bearbeiten** anpassen.
+Ein Job wird über die **Suchseite** angelegt: im Serien-Dialog öffnet der Button **„Auto-Sync einrichten“** den Konfigurationsdialog (Sprache, Provider, Pfad, Episoden-Filter). Der Pfad ist dabei mit dem unter *Einstellungen → AutoSync → Standard-Pfad* gewählten Ordner vorbelegt; beim Bearbeiten eines bestehenden Jobs bleibt dessen eigener Pfad stehen. Bestehende Jobs lassen sich auf der AutoSync-Seite über **Bearbeiten** anpassen.
 
 Ein Job lässt sich auch direkt aus der **[Bibliothek](Bibliothek-DE)** anlegen: Die Aktion **„Zu Auto-Sync hinzufügen“** sucht den Titel zuerst auf AniWorld und serienstream.to — so werden nur Titel hinzugefügt, die tatsächlich auf einer Seite existieren. Werden mehrere Quellen gefunden, wählst du aus, welche verwendet wird; danach öffnet sich derselbe Konfigurationsdialog. Siehe [Zu Auto-Sync hinzufügen](Bibliothek-DE#zu-auto-sync-hinzufügen).
 

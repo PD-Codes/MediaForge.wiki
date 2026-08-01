@@ -216,6 +216,8 @@ Verlaufseinträge, die älter als der gewählte Zeitraum sind, werden automatisc
 
 Unter *Einstellungen* können benannte Zusatzpfade angelegt werden (z. B. ein NAS-Mount). Beim Download und bei AutoSync-Jobs kann dann pro Auftrag ein Custom Path gewählt werden. Pfade, die von Queue-Einträgen oder Sync-Jobs verwendet werden, lassen sich nicht löschen.
 
+Welcher dieser Pfade bei einem **neu eingerichteten AutoSync** vorausgewählt ist, wird unter *Einstellungen → AutoSync → Standard-Pfad* gewählt. Die Liste enthält als ersten Eintrag den globalen **Download-Pfad (Standard)**, danach alle Custom Paths. Beim **Bearbeiten** eines bestehenden Jobs bleibt immer dessen eigener Pfad ausgewählt — eine Änderung hier verschiebt also nie bereits laufende Jobs. Wird der gewählte Pfad gelöscht, fällt die Einstellung auf den Download-Pfad zurück.
+
 ![Screenshot: Custom Paths](assets/settings-download2.png)
 
 ## DNS-Einstellungen

@@ -211,6 +211,8 @@ History entries older than the selected period are deleted automatically (cleanu
 
 Named extra paths (e.g. a NAS mount) can be created under *Settings*. Downloads and AutoSync jobs can then pick a custom path per job. Paths in use by queue entries or sync jobs cannot be deleted.
 
+Which of these paths a **newly set up AutoSync** starts on is chosen under *Settings → Auto-Sync → Default Path*. The list offers the global **Download path (default)** first, then every custom path. **Editing** an existing job always keeps that job's own path, so changing this never moves jobs that already run. If the chosen path is deleted, the setting falls back to the download path.
+
 ## DNS settings
 
 If your ISP's DNS blocks the streaming sites, an alternative resolver can be selected — takes effect immediately, no restart:

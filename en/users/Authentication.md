@@ -10,6 +10,34 @@ Authentication is **enabled by default**. On first start the admin account is cr
 |---|---|
 | **admin** | Everything — incl. settings, encoding, user management, library management (delete/rename/move), custom paths, AutoSync management |
 | **user** | Search, downloads, own favourites, own notifications, view/play the library |
+| **kids** | Like *user*, but age-limited and read-only: no downloads, no Auto-Sync, no module store, no module settings |
+
+**The kids role** is a restriction, not a rank below *user*. An account that has
+it sees an age-limited app and cannot change that — there is no PIN, because
+there is nothing to leave. The limit is the one set under **Settings → Start
+Page → Kids mode → Age limit** (default 6) and is applied by the server at
+every point, not by the browser:
+
+| Where | What happens |
+|---|---|
+| Home feed | Titles rated above the limit are dropped while the rows are built; the 18+ source is never fetched |
+| Search | The adult source answers `403`; results are filtered against the cached TMDB rating |
+| Advanced search | TMDB is queried with `certification.lte`, so the paging is already limited |
+| Library | The shelf is filtered against the cached TMDB rating |
+| Playback | `/api/stream/start` refuses the file itself — a copied or guessed path does not play either |
+| Downloads | `/api/download` and Auto-Sync answer `403` |
+| Module store, module settings | Redirect / `403` |
+
+Be clear about what this can and cannot do. Filtering can only judge a title
+TMDB has a certification for, and **unrated titles are shown on purpose** —
+dropping everything unrated would empty the app on an instance without a TMDB
+key, and an empty app is one people switch the protection off for. The parts
+that do not depend on metadata at all — the refusals in the table above — are
+what actually holds.
+
+Don't confuse it with the **kids mode** on the home page: that is for a
+*shared* account with a child in front of it right now, it is entered by
+anyone and left with a PIN. The role is for a child with their own login.
 
 User management (create, delete, change role) is done by admins on the settings page. Rules: username max. 64 characters (`a–z`, `0–9`, `.`, `_`, `-`), password min. 8 characters. You cannot delete your own account. Role changes apply without re-login (the session role is refreshed from the DB every 15 s).
 

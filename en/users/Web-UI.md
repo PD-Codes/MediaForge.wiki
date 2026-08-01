@@ -94,14 +94,78 @@ topmost row it qualifies for wins.
   ones your phone gets.
 - A source that is not answering is **named**, with a *Try again* button —
   an empty row and a dead site no longer look the same.
-- The whole page is **one request** (`/api/home-feed`) instead of eleven, and
-  the 18+ source is only ever fetched when its chip is on.
+- Each row is **its own request** (`/api/home-feed/row/<row>`), and rows below
+  the fold are only fetched once you scroll to them. One unresponsive site
+  therefore delays one row instead of the whole page, and a home page you
+  never scroll does not scrape five sites. The 18+ source is only ever fetched
+  when its chip is on.
 - Posters, the "already downloaded" and Auto-Sync badges, TMDB enrichment and
   the click-through are the same components as on the classic page.
 
-**The search box** (on both home pages) remembers what you searched for:
-focus it to get your last eight searches back, and press <kbd>/</kbd>
-anywhere on the page to jump into it.
+**Fill the gaps** sits right behind *Popular right now* by default. It lists
+series with holes in them — *3 missing*, *S2E4, S2E7* — and clicking one hands
+that title to the ordinary search, so a season that is one episode short is
+one click from being finished rather than a number on the statistics page.
+Slots you marked "never mind" on **Statistics → Media** stay hidden here too.
+
+**Density and modes** live next to the filter chips:
+
+- **Comfortable / Compact / List.** Compact fits about twice the cards on a
+  wide screen; *List* stops the rows scrolling sideways and lays them out as a
+  dense text grid instead. The choice is stored on your account.
+- **Standard / Kids.** The switch only appears once an admin has both ticked
+  *Offer kids mode on the home page* and set a PIN under **Settings → Start
+  Page → Kids mode** — both, because a mode nobody can leave would lock the
+  account out of its own home page. The age limit is enforced by the **server**
+  while the rows are built, so it cannot be undone by editing a URL, and the
+  18+ chip becomes a stated fact rather than a switch. Entering the mode never
+  asks for anything; leaving it opens a PIN dialog. A note above the rows says
+  the page is limited, because a limit with nothing to remove otherwise looks
+  like the button did nothing.
+
+**Keyboard.** Arrow keys walk a row, <kbd>↑</kbd>/<kbd>↓</kbd> move between
+rows and keep your column, <kbd>Home</kbd>/<kbd>End</kbd> jump to the ends of a
+row, <kbd>Enter</kbd> opens. Each row is a single tab stop, so <kbd>Tab</kbd>
+moves between rows rather than through forty posters.
+
+**The setup checklist** appears on a fresh instance — sources, TMDB key,
+library scan, modules, media-server profile — and disappears by itself once
+everything is done. *Hide this* removes it for good; steps only an admin can
+act on are not shown to a normal account at all.
+
+**Review** is a button in the panel bar, next to *System*: hours watched,
+most-watched title, top genre, downloads, volume, busiest source, biggest
+single download, for the month that just ended. It is a panel rather than a
+card on the page because a recap is something you go and look at, not
+something that interrupts the page you opened to search on. Its *watched* half
+comes from your linked Jellyfin/Plex profile and is simply absent without one —
+it is never estimated from MediaForge's own playback positions, which only
+know about files MediaForge itself downloaded.
+
+### Your Jellyfin/Plex profile
+
+If an admin has connected a media server (**Settings → Integrations →
+MediaPlayer**), **Your home page → Your Jellyfin/Plex profile** lets you pick
+*your* user on that server. Then:
+
+- **Continue watching** shows what the media server knows — including
+  everything you started in the Jellyfin or Plex app and MediaForge never saw.
+  Those cards open the media server rather than MediaForge's own player, since
+  there is no local file behind them, and they say which server they came
+  from. The local row is replaced, not merged: two rows of half-truths in
+  different orders is worse than one.
+- **The monthly recap** counts what you watched there.
+
+Artwork is fetched through MediaForge, so your browser never needs the media
+server's address or token — which also means this works from outside that
+network.
+
+**The search box** (on both home pages) remembers what you searched for and
+now previews as you type: matching titles **in your library**, entries **on
+your watchlist** (which open that series directly instead of searching for its
+name), and your recent searches. Arrow keys pick an entry, <kbd>Enter</kbd>
+takes the highlighted one — or, with nothing highlighted, searches exactly
+what you typed. Press <kbd>/</kbd> anywhere on the page to jump into it.
 
 ### The panel bar
 

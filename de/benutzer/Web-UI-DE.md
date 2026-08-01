@@ -97,14 +97,86 @@ die oberste Zeile, in die er passt, gewinnt.
 - Eine Quelle, die nicht antwortet, wird **benannt**, mit einem
   *Erneut versuchen*-Knopf — eine leere Zeile und eine tote Seite sehen nicht
   mehr gleich aus.
-- Die ganze Seite ist **eine Anfrage** (`/api/home-feed`) statt elf, und die
-  18+-Quelle wird nur abgerufen, wenn ihr Chip an ist.
+- Jede Zeile ist **eine eigene Anfrage** (`/api/home-feed/row/<row>`), und
+  Zeilen unterhalb des Falzes werden erst geladen, wenn du hinscrollst. Eine
+  nicht antwortende Seite verzögert damit eine Zeile statt der ganzen Seite,
+  und eine Startseite, die niemand scrollt, ruft auch keine fünf Seiten ab.
+  Die 18+-Quelle wird weiterhin nur abgerufen, wenn ihr Chip an ist.
 - Poster, die Badges „Vorhanden" und Auto-Sync, die TMDB-Anreicherung und der
   Klick auf eine Karte sind dieselben Bausteine wie auf der klassischen Seite.
 
-**Das Suchfeld** (auf beiden Startseiten) merkt sich, wonach du gesucht hast:
-hineinklicken holt die letzten acht Suchen zurück, und <kbd>/</kbd> springt
-von überall auf der Seite hinein.
+**Lücken schließen** steht standardmäßig direkt hinter *Gerade beliebt*. Die
+Zeile listet Serien mit Löchern — *3 fehlen*, *S2E4, S2E7* — und ein Klick
+übergibt den Titel an die normale Suche. Eine Staffel, der eine Folge fehlt,
+ist damit einen Klick vom Fertigsein entfernt statt eine Zahl auf der
+Statistikseite. Slots, die du unter **Statistik → Medien** auf „ignorieren"
+gesetzt hast, bleiben auch hier verborgen.
+
+**Dichte und Modi** sitzen neben den Filter-Chips:
+
+- **Komfortabel / Kompakt / Liste.** Kompakt passt auf einem breiten Bildschirm
+  etwa doppelt so viele Karten; *Liste* lässt die Zeilen nicht mehr seitlich
+  scrollen, sondern legt sie als dichtes Textraster aus. Die Wahl wird auf
+  deinem Konto gespeichert.
+- **Standard / Kinder.** Der Umschalter erscheint erst, wenn ein Admin unter
+  **Einstellungen → Startseite → Kindermodus** sowohl *Kindermodus auf der
+  Startseite anbieten* angehakt als auch eine PIN gesetzt hat — beides, denn
+  ein Modus, den niemand verlassen kann, sperrt das Konto aus seiner eigenen
+  Startseite aus. Die Altersgrenze setzt der **Server** beim Bauen der Zeilen
+  durch, sie ist also nicht durch Ändern einer URL zu umgehen, und der
+  18+-Chip wird zur genannten Tatsache statt zum Schalter. Das Betreten fragt
+  nie nach etwas, das Verlassen öffnet einen PIN-Dialog. Über den Zeilen steht
+  dann, dass die Seite begrenzt ist — sonst sieht eine Grenze, die nichts zu
+  entfernen hatte, wie ein wirkungsloser Knopf aus.
+
+**Tastatur.** Pfeiltasten laufen durch eine Zeile, <kbd>↑</kbd>/<kbd>↓</kbd>
+wechseln die Zeile und behalten dabei die Spalte, <kbd>Pos1</kbd>/<kbd>Ende</kbd>
+springen an die Zeilenenden, <kbd>Enter</kbd> öffnet. Jede Zeile ist **ein**
+Tab-Stopp, <kbd>Tab</kbd> springt also von Zeile zu Zeile statt durch vierzig
+Poster.
+
+**Die Einrichtungsliste** erscheint auf einer frischen Instanz — Quellen,
+TMDB-Key, Bibliotheks-Scan, Module, Medienserver-Profil — und verschwindet von
+allein, sobald alles erledigt ist. *Ausblenden* entfernt sie endgültig;
+Schritte, die nur ein Admin erledigen kann, werden einem normalen Konto gar
+nicht erst gezeigt.
+
+**Rückblick** ist ein Knopf in der Knopfleiste, direkt neben *System*:
+gesehene Stunden, meistgesehener Titel, Top-Genre, Downloads, Datenmenge,
+meistgenutzte Quelle, größter Einzeldownload — für den gerade beendeten Monat.
+Ein Feld und keine Karte auf der Seite, weil ein Rückblick etwas ist, das man
+sich ansieht, und nicht etwas, das die Seite unterbricht, die man zum Suchen
+geöffnet hat. Die Hälfte *gesehen* stammt aus deinem verknüpften
+Jellyfin-/Plex-Profil und fehlt ohne eines schlicht — sie wird **nicht** aus
+MediaForges eigenen Wiedergabepositionen geschätzt, denn die kennen nur
+Dateien, die MediaForge selbst heruntergeladen hat.
+
+### Dein Jellyfin-/Plex-Profil
+
+Wenn ein Admin einen Medienserver verbunden hat (**Einstellungen →
+Integrationen → MediaPlayer**), kannst du unter **Deine Startseite → Dein
+Jellyfin-/Plex-Profil** *deinen* Benutzer auf diesem Server auswählen. Dann:
+
+- zeigt **Weiterschauen**, was der Medienserver weiß — inklusive allem, was du
+  in der Jellyfin- oder Plex-App begonnen hast und MediaForge nie gesehen hat.
+  Diese Karten öffnen den Medienserver statt MediaForges eigenen Player, weil
+  dahinter keine lokale Datei steht, und sie sagen, von welchem Server sie
+  kommen. Die lokale Zeile wird dabei **ersetzt**, nicht zusammengeführt: zwei
+  Zeilen halber Wahrheiten in unterschiedlicher Reihenfolge sind schlechter als
+  eine;
+- zählt **der Monatsrückblick**, was du dort gesehen hast.
+
+Bilder werden über MediaForge geholt, dein Browser braucht also weder die
+Adresse noch das Token des Medienservers — was nebenbei dafür sorgt, dass das
+auch von außerhalb dieses Netzwerks funktioniert.
+
+**Das Suchfeld** (auf beiden Startseiten) merkt sich, wonach du gesucht hast,
+und zeigt jetzt eine Vorschau beim Tippen: passende Titel **in deiner
+Mediathek**, Einträge **auf deiner Merkliste** (die die Serie direkt öffnen,
+statt nach ihrem Namen zu suchen) und deine letzten Suchen. Pfeiltasten wählen
+aus, <kbd>Enter</kbd> nimmt den markierten Eintrag — oder sucht, wenn nichts
+markiert ist, genau nach dem Getippten. <kbd>/</kbd> springt von überall auf
+der Seite hinein.
 
 ### Die Knopfleiste
 

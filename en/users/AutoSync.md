@@ -21,7 +21,7 @@ On the AutoSync page (`/autosync`) you create one job per series with:
 | Movies/specials | Optionally sync the "Movies" collection too — with its own download path |
 | Path-unavailable action | `skip` or `hold` (per job, overrides the global setting) |
 
-A job is created from the **search page**: in the series dialog the **"Set up Auto-Sync"** button opens the configuration dialog (language, provider, path, episode filter). Existing jobs can be changed via **Edit** on the AutoSync page.
+A job is created from the **search page**: in the series dialog the **"Set up Auto-Sync"** button opens the configuration dialog (language, provider, path, episode filter). The path is prefilled with the folder chosen under *Settings → Auto-Sync → Default Path*; editing an existing job keeps that job's own path. Existing jobs can be changed via **Edit** on the AutoSync page.
 
 You can also create a job straight from the **[Library](Library)**: the **"Add to Auto-Sync"** action on a series first searches AniWorld and serienstream.to for that title — so only titles that actually exist on a site are added. If several sources match, you pick which one to use, then the same configuration dialog opens. See [Add to Auto-Sync](Library#add-to-auto-sync).
 

@@ -10,6 +10,34 @@ Die Authentifizierung ist **standardmäßig aktiviert**. Beim ersten Start wird 
 |---|---|
 | **admin** | Alles — inkl. Einstellungen, Encoding, Benutzerverwaltung, Bibliothek-Verwaltung (Löschen/Umbenennen/Verschieben), Custom Paths, AutoSync-Verwaltung |
 | **user** | Suchen, Downloads, eigene Favoriten, eigene Benachrichtigungen, Bibliothek ansehen/abspielen |
+| **kids** | Wie *user*, aber altersbegrenzt und nur lesend: keine Downloads, kein Auto-Sync, kein Modul-Store, keine Modul-Einstellungen |
+
+**Die Kinder-Rolle** ist eine Einschränkung, kein Rang unterhalb von *user*. Ein
+Konto mit dieser Rolle sieht eine altersbegrenzte App und kann das nicht ändern
+— es gibt keine PIN, weil es nichts zu verlassen gibt. Die Grenze ist die unter
+**Einstellungen → Startseite → Kindermodus → Altersgrenze** gesetzte (Standard
+6) und wird vom Server durchgesetzt, nicht vom Browser:
+
+| Wo | Was passiert |
+|---|---|
+| Startseite | Titel über der Grenze fallen beim Bauen der Zeilen weg; die 18+-Quelle wird nie abgerufen |
+| Suche | Die Erwachsenen-Quelle antwortet `403`; Treffer werden gegen die gecachte TMDB-Freigabe gefiltert |
+| Erweiterte Suche | TMDB wird mit `certification.lte` abgefragt, die Paginierung ist also bereits begrenzt |
+| Mediathek | Das Regal wird gegen die gecachte TMDB-Freigabe gefiltert |
+| Wiedergabe | `/api/stream/start` verweigert die Datei selbst — auch ein kopierter oder geratener Pfad spielt nicht |
+| Downloads | `/api/download` und Auto-Sync antworten mit `403` |
+| Modul-Store, Modul-Einstellungen | Weiterleitung / `403` |
+
+Sei dir im Klaren, was das kann und was nicht. Filtern kann nur beurteilen, wofür
+TMDB eine Freigabe kennt, und **Titel ohne Freigabe werden bewusst gezeigt** —
+alles Unbewertete zu entfernen würde die App auf einer Instanz ohne TMDB-Key
+leeren, und eine leere App ist eine, für die man den Schutz abschaltet. Was
+tatsächlich hält, sind die Verweigerungen in der Tabelle oben: die hängen von
+keinerlei Metadaten ab.
+
+Nicht zu verwechseln mit dem **Kindermodus** auf der Startseite: der ist für ein
+*geteiltes* Konto, vor dem gerade ein Kind sitzt, wird von jedem betreten und
+mit einer PIN verlassen. Die Rolle ist für ein Kind mit eigenem Login.
 
 Benutzerverwaltung (anlegen, löschen, Rolle ändern) erfolgt durch Admins auf der Einstellungsseite. Regeln: Benutzername max. 64 Zeichen (`a–z`, `0–9`, `.`, `_`, `-`), Passwort min. 8 Zeichen. Das eigene Konto kann nicht gelöscht werden. Rollenänderungen greifen ohne Neuanmeldung (Session-Rolle wird alle 15 s aus der DB aktualisiert).
 

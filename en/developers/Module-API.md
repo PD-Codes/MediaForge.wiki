@@ -223,6 +223,8 @@ register_home_panel(
     view=my_panel,               # called only when the user opens the panel
     badge=lambda: 3,             # OPTIONAL, runs on every home page visit
     badge_label="{} jobs are waiting",  # OPTIONAL, the badge's tooltip
+    badge_suffix="",             # OPTIONAL, a unit ("%", "GB"), max 4 chars
+    badge_tone="info",           # OPTIONAL: info | err | level | muted
     admin_only=False,
     icon="M3 6h18M3 12h18",      # OPTIONAL, SVG path data for a 24x24 path
 )
@@ -235,6 +237,13 @@ Rules worth knowing:
   The built-in System button shipped without one, and its "58" was read as a
   version number and as an error code before anyone worked out it counted
   failed downloads. Send it translated, like `label`.
+- **A badge is a *kind* of number, and `badge_tone` says which.** `info`
+  (default) is a to-do count, `err` is something wrong, `level` is a
+  percentage that turns amber at 90 and red at 95 (pair it with
+  `badge_suffix="%"`), `muted` is a plain total. Without a suffix every
+  badge reads as "how many things are waiting for me", which is wrong for
+  a level -- the built-in Storage button had no badge at all until it
+  could say "87 %" instead of "87".
 - **`view` is lazy, `badge` is not.** The panel body is fetched when the user
   opens that panel and refreshed every 20 s while it is open (and while the
   tab is visible). The badge runs on *every* home page load for *every*

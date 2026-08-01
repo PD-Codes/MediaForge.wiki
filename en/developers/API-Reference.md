@@ -69,6 +69,13 @@ All internal endpoints require a logged-in session; POST/PUT/DELETE require `Con
 | GET | `/api/home-panels` | The home page's button bar: one entry per panel the current account may see, each with a count badge. Admin-only panels are omitted for non-admins. Includes panels registered by modules. |
 | GET | `/api/home-panel/<id>` | The body of one panel (stats, list, link). 403 for an admin-only panel, 404 for an unknown one; a panel that fails answers 200 with `error: true`. |
 | GET | `/api/home-feed/sources` | Every source the feed knows (built-in + module-registered) and the effective row layout, without fetching anything. Feeds the Start Page settings. |
+| GET | `/api/home-feed/row/<row>?adult=0\|1&limit=30` | One discovery row (`new`, `popular`, `movies`) on its own. What the home page actually uses: one slow source can no longer hold up the whole page, and rows below the fold are only fetched once they are scrolled to. Cross-row deduplication moves to the client. |
+| GET | `/api/mediaplayer/users` | The configured Jellyfin/Plex server's user list, for the profile picker. Names only. `{configured, server, users, linked}`. |
+| GET | `/api/mediaplayer/image?path=…` | Artwork proxy for the media server, so the browser never needs its address or token. Server-relative paths only. |
+| GET | `/api/home/wrapped?period=YYYY-MM` | The monthly recap card: `watched` (from the linked Jellyfin/Plex user, absent when none is linked) and `downloaded` (always MediaForge's own history). |
+| GET | `/api/home/onboarding` | What this instance still needs (sources, TMDB key, library scan, modules, media-server link). Admin-only steps are omitted for a normal account. |
+| GET | `/api/home/suggest?q=…` | Instant search suggestions, grouped into `library` and `watchlist`. Local lookups only — no provider scrape per keystroke. |
+| POST | `/api/home/mode` | Switch the active home mode: `{mode, max_fsk, pin}`. Lowering the age ceiling is always allowed; raising it needs the kids-mode PIN when one is set. The ceiling itself is enforced server-side in the feed, never in the browser. |
 
 ### Queue
 
