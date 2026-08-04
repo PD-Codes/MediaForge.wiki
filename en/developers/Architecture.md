@@ -20,6 +20,9 @@ src/mediaforge/
 │   ├── aniworld_to/           # Series / Season / Episode for aniworld.to
 │   ├── s_to/                  # Series / Season / Episode for serienstream.to
 │   ├── filmpalast_to/         # Episode (movie) for filmpalast.to
+│   ├── megakino_to/           # Series / Season / Episode + Movie for megakino
+│   ├── hanime_tv/             # Series / Season / Episode for hanime.tv (browser-based)
+│   ├── direct_link/           # Direct Link: probe, resolver, browser sniffing
 │   └── common/                # Download logic: yt-dlp + FFmpeg, progress
 ├── playwright/
 │   └── captcha.py             # Captcha detection & interactive solving (Patchright Chromium)
@@ -54,13 +57,21 @@ src/mediaforge/
 | Queue worker | Process downloads sequentially (with watchdog) | poll 3 s |
 | AutoSync worker | Run due sync jobs | poll 10 s |
 | Upscale worker | Process Anime4K jobs | poll 4 s |
+| Encoding worker | Process re-encode jobs; hands the not-yet-processed files over to the upscale queue when an item dies | poll 4 s |
 | Browse prefetch | Warm browse lists, posters and TMDB data | every 15 min |
 | Update checker | Check GitHub releases / models branch | every 24 h |
+| Auto-update | Run the self-update at the configured weekday/time, if enabled | poll 30 s |
 | MediaScan scheduler | Reload Plex/Jellyfin inventory | every 24 h |
 | TMDB keyword sync | Download keyword export for advanced search | checked hourly |
-| TMDB cache eviction | Delete expired cache entries | hourly |
+| TMDB cache eviction | Delete expired TMDB / provider / browse cache entries | hourly |
+| Image cache cleanup | Drop stale entries from the image-proxy cache; the converted-eBook cache rides along on the same loop | every 24 h |
+| Transcoder cleanup | End idle HLS sessions, sweep orphaned session directories (started on import of `transcoder.py`) | every 60 s |
+| UpTime monitor | Probe the configured sites and write heartbeats for the UpTime dashboard | `uptime_interval` setting, default 300 s |
+| devInfos monitor | Poll the devInfos server for new posts (idles until a server URL is set) | every 300 s |
+| Telemetry client | Send queued telemetry events; nothing leaves the machine without consent | queue-driven |
 | Calendar watcher | Cache TMDB schedule data for AutoSync/Seerr/Library titles (bilingual) into `calendar_media`/`calendar_episodes` | poll 10 s, 1 title/cycle |
 | Library watcher | Filesystem events → partial rescans of the affected title folders | event-driven |
+| Library auto-rescan | Rescan locations whose cache has aged past the rescan interval — covers what the watcher cannot (changes while MediaForge was down, network shares) | check every 15 min |
 
 ### Library watcher vs. statistics
 
@@ -108,26 +119,36 @@ Three layers, merged by `create_app()` at startup:
 
 ## Third-party extension points
 
-Beyond the settings-card/sidebar plugin system (`web/thirdparties/registry.py`,
-fully documented in `.examples/thirdparties/README.md`), four registries let a
-module extend parts of the app that predate that system, each keyed by the
+`register_thirdparty` (`web/thirdparties/registry.py`) registers the module
+itself — menu entry, settings card, dashboard widget, enable toggle. Around it
+sit the registries that extend individual parts of the app, each keyed by the
 module's own `item_id` so `unregister_module()` cleans them up automatically
 on disable/uninstall:
 
 | Registry function | Where | Adds |
 |---|---|---|
+| `register_thirdparty` | `web/thirdparties/registry.py` | The module itself: menu entry, settings card, dashboard widget, `extra_settings` fields, enable toggle |
 | `register_provider` | `providers.py` | A new content source's URL patterns + scraper classes, checked by `resolve_provider()` after every built-in site |
 | `register_search_source` | `search.py` | The search-bar/`/api/search` handler for a new content source's `site` id |
 | `register_home_feed_source` | `home_feed.py` | Discovery rows + a filter chip for a new content source on the new home page (`/api/home-feed`) |
+| `register_home_panel` | `home_panels.py` | A button in the home page's panel bar, with its own panel and an optional count badge |
 | `register_hoster` | `extractors/__init__.py` | A new video hoster, the external-module equivalent of a file in `extractors/provider/` |
-| `register_notification_channel` / `register_event_hook` | `web/thirdparties/registry.py` | A new notification channel / a reaction to a lifecycle event (`on_completed`, `on_errors`, `on_autosync`, ...), both fired from `web/notifications.py`'s `notify_all()` |
 | `register_site_mirrors` | `mirrors.py` | A domain fallback/mirror list for a content source, plus the Settings → Sources mirror-editing card for it, automatically |
+| `register_cineinfo_source` | `web/cineinfo/registry.py` | A metadata source next to TMDB |
+| `register_subtitle_source` | `subtitle_sources.py` | An external subtitle source in the download path, next to the built-in OpenSubtitles lookup |
 | `register_monitor_site` | `web/uptime_monitor.py` | An UpTime dashboard card + heartbeat tracking for a content source |
+| `register_notification_channel` | `web/thirdparties/registry.py` | A new notification channel next to Telegram/Pushover/Discord/ntfy, fired from `web/notifications.py`'s `notify_all()` |
+| `register_event_hook` | `web/thirdparties/registry.py` | A reaction to a lifecycle event (`on_completed`, `on_errors`, `on_autosync`, ...), fired from the same place |
+| `register_background_worker` | `web/thirdparties/registry.py` | A worker thread started and stopped with the module (and restarted when its settings change) |
+| `register_backup_category` | `web/backup.py` | The module's own tables in the Full/Selective backup |
+| `register_sensitive_keys` | `web/db.py` | Settings keys that are encrypted at rest |
 | `register_ui_pref_key` | `web/db.py` | A per-user UI preference stored on the account (`user_ui_prefs`), saved through `/api/user/preferences` and rendered into every page as `window._USER_PREFS` — the same mechanism as the core theme/dark-light/accent settings |
 
-See `.examples/thirdparties/README.md`'s "Content sources", "Hosters" and
-"Notification channels" / "Lifecycle event hooks" sections for the full
-contract and worked examples.
+`register_restart_handler` (`web/restart.py`) also exists but is **not** part of
+this API: it is core-internal and only called by `web/app.py`.
+
+The full reference with a runnable example per entry point lives in
+[Module API](Module-API) and in `.examples/thirdparties/README.md`.
 
 ## Data flow of a download
 

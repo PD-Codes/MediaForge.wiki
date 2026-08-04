@@ -20,6 +20,9 @@ src/mediaforge/
 │   ├── aniworld_to/           # Series / Season / Episode für aniworld.to
 │   ├── s_to/                  # Series / Season / Episode für serienstream.to
 │   ├── filmpalast_to/         # Episode (Film) für filmpalast.to
+│   ├── megakino_to/           # Series / Season / Episode + Movie für megakino
+│   ├── hanime_tv/             # Series / Season / Episode für hanime.tv (browserbasiert)
+│   ├── direct_link/           # Direct Link: Probe, Resolver, Browser-Sniffing
 │   └── common/                # Download-Logik: yt-dlp + FFmpeg, Fortschritt
 ├── playwright/
 │   └── captcha.py             # Captcha-Erkennung & interaktive Lösung (Patchright-Chromium)
@@ -54,13 +57,21 @@ src/mediaforge/
 | Queue-Worker | Downloads sequenziell abarbeiten (mit Watchdog) | poll 3 s |
 | AutoSync-Worker | Fällige Sync-Jobs ausführen | poll 10 s |
 | Upscale-Worker | Anime4K-Aufträge abarbeiten | poll 4 s |
+| Encoding-Worker | Re-Encode-Aufträge abarbeiten; übergibt die noch nicht bearbeiteten Dateien an die Upscale-Warteschlange, wenn ein Eintrag scheitert | poll 4 s |
 | Browse-Prefetch | Browse-Listen, Poster und TMDB-Daten vorwärmen | alle 15 min |
 | Update-Checker | GitHub-Releases / models-Branch prüfen | alle 24 h |
+| Auto-Update | Selbst-Update zum eingestellten Wochentag/Zeitpunkt ausführen, wenn aktiviert | poll 30 s |
 | MediaScan-Scheduler | Plex/Jellyfin-Bestand neu laden | alle 24 h |
 | TMDB-Keyword-Sync | Keyword-Export für erweiterte Suche laden | stündlich geprüft |
-| TMDB-Cache-Eviction | Abgelaufene Cache-Einträge löschen | stündlich |
+| TMDB-Cache-Eviction | Abgelaufene TMDB-/Provider-/Browse-Cache-Einträge löschen | stündlich |
+| Bildcache-Aufräumung | Veraltete Einträge aus dem Image-Proxy-Cache entfernen; der Cache konvertierter eBooks läuft auf derselben Schleife mit | alle 24 h |
+| Transcoder-Aufräumung | Untätige HLS-Sessions beenden, verwaiste Session-Verzeichnisse entfernen (startet beim Import von `transcoder.py`) | alle 60 s |
+| UpTime-Monitor | Die konfigurierten Seiten prüfen und Heartbeats für das UpTime-Dashboard schreiben | Einstellung `uptime_interval`, Standard 300 s |
+| devInfos-Monitor | Den devInfos-Server nach neuen Beiträgen abfragen (wartet, solange keine Server-URL gesetzt ist) | alle 300 s |
+| Telemetrie-Client | Aufgelaufene Telemetrie-Events senden; ohne Einwilligung verlässt nichts das Gerät | warteschlangengesteuert |
 | Kalender-Watcher | TMDB-Termindaten für AutoSync-/Seerr-/Mediathek-Titel (zweisprachig) in `calendar_media`/`calendar_episodes` cachen | Poll 10 s, 1 Titel/Zyklus |
 | Library-Watcher | Dateisystem-Events → partielle Rescans der betroffenen Titelordner | ereignisgesteuert |
+| Library-Auto-Rescan | Orte neu einlesen, deren Cache älter als das Rescan-Intervall ist — deckt ab, was der Watcher nicht sieht (Änderungen während MediaForge aus war, Netzlaufwerke) | Prüfung alle 15 min |
 
 ### Library-Watcher vs. Statistiken
 
@@ -110,26 +121,38 @@ Drei Schichten, die `create_app()` beim Start zusammenführt:
 
 ## Erweiterungspunkte für Drittanbieter-Module
 
-Neben dem Settings-Karte/Sidebar-Plugin-System (`web/thirdparties/registry.py`,
-vollständig dokumentiert in `.examples/thirdparties/README.md`) gibt es vier
-Registries, mit denen ein Modul Teile der App erweitern kann, die älter sind
-als dieses System — jede über die eigene `item_id` des Moduls verknüpft,
-sodass `unregister_module()` sie beim Deaktivieren/Deinstallieren automatisch
-mit aufräumt:
+`register_thirdparty` (`web/thirdparties/registry.py`) registriert das Modul
+selbst — Menüeintrag, Einstellungskarte, Dashboard-Widget, Aktivierungsschalter.
+Darum herum liegen die Registries, mit denen ein Modul einzelne Teile der App
+erweitert — jede über die eigene `item_id` des Moduls verknüpft, sodass
+`unregister_module()` sie beim Deaktivieren/Deinstallieren automatisch mit
+aufräumt:
 
 | Registry-Funktion | Wo | Fügt hinzu |
 |---|---|---|
+| `register_thirdparty` | `web/thirdparties/registry.py` | Das Modul selbst: Menüeintrag, Einstellungskarte, Dashboard-Widget, `extra_settings`-Felder, Aktivierungsschalter |
 | `register_provider` | `providers.py` | Die URL-Muster + Scraper-Klassen einer neuen Content-Quelle, geprüft von `resolve_provider()` nach jeder eingebauten Seite |
 | `register_search_source` | `search.py` | Den Suchleisten-/`/api/search`-Handler für die `site`-Id einer neuen Content-Quelle |
 | `register_home_feed_source` | `home_feed.py` | Entdecken-Zeilen + Filter-Chip für eine neue Content-Quelle auf der neuen Startseite (`/api/home-feed`) |
+| `register_home_panel` | `home_panels.py` | Einen Knopf in der Panel-Leiste der Startseite, mit eigenem Panel und optionalem Zähler-Badge |
 | `register_hoster` | `extractors/__init__.py` | Einen neuen Video-Hoster, das externe Gegenstück zu einer Datei in `extractors/provider/` |
-| `register_notification_channel` / `register_event_hook` | `web/thirdparties/registry.py` | Einen neuen Benachrichtigungskanal / eine Reaktion auf ein Lifecycle-Event (`on_completed`, `on_errors`, `on_autosync`, ...), beide ausgelöst von `web/notifications.py`s `notify_all()` |
 | `register_site_mirrors` | `mirrors.py` | Eine Domain-Fallback-/Mirror-Liste für eine Content-Quelle, inkl. der Mirror-Bearbeitungskarte unter Settings → Sources, automatisch |
-| `register_ui_pref_key` | `web/db.py` | Eine UI-Einstellung pro Benutzer, im Konto gespeichert (`user_ui_prefs`), gesichert über `/api/user/preferences` und in jede Seite als `window._USER_PREFS` gerendert — derselbe Mechanismus wie die Theme-/Dark-Light-/Akzent-Einstellungen des Kerns |
+| `register_cineinfo_source` | `web/cineinfo/registry.py` | Eine Metadatenquelle neben TMDB |
+| `register_subtitle_source` | `subtitle_sources.py` | Eine externe Untertitelquelle im Download-Pfad, neben der eingebauten OpenSubtitles-Abfrage |
 | `register_monitor_site` | `web/uptime_monitor.py` | Eine UpTime-Dashboard-Karte + Heartbeat-Tracking für eine Content-Quelle |
+| `register_notification_channel` | `web/thirdparties/registry.py` | Einen neuen Benachrichtigungskanal neben Telegram/Pushover/Discord/ntfy, ausgelöst von `web/notifications.py`s `notify_all()` |
+| `register_event_hook` | `web/thirdparties/registry.py` | Eine Reaktion auf ein Lifecycle-Event (`on_completed`, `on_errors`, `on_autosync`, ...), ausgelöst an derselben Stelle |
+| `register_background_worker` | `web/thirdparties/registry.py` | Einen Worker-Thread, der mit dem Modul startet und stoppt (und bei Einstellungsänderungen neu startet) |
+| `register_backup_category` | `web/backup.py` | Die eigenen Tabellen des Moduls im Voll-/Auswahl-Backup |
+| `register_sensitive_keys` | `web/db.py` | Einstellungs-Keys, die verschlüsselt gespeichert werden |
+| `register_ui_pref_key` | `web/db.py` | Eine UI-Einstellung pro Benutzer, im Konto gespeichert (`user_ui_prefs`), gesichert über `/api/user/preferences` und in jede Seite als `window._USER_PREFS` gerendert — derselbe Mechanismus wie die Theme-/Dark-Light-/Akzent-Einstellungen des Kerns |
 
-Der vollständige Vertrag inkl. Beispielen steht in den Abschnitten "Content
-sources", "Hosters" und "Notification channels" / "Lifecycle event hooks" von
+`register_restart_handler` (`web/restart.py`) existiert ebenfalls, gehört aber
+**nicht** zu dieser API: Sie ist kerninterne Funktionalität und wird nur von
+`web/app.py` aufgerufen.
+
+Der vollständige Vertrag inkl. eines lauffähigen Beispiels pro Einstiegspunkt
+steht unter [Modul-API](Modul-API-DE) und in
 `.examples/thirdparties/README.md`.
 
 ## Datenfluss eines Downloads

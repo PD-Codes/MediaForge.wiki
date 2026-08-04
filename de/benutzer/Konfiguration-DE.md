@@ -282,7 +282,15 @@ Telemetrie ist **Opt-in** und an eine Einwilligung gebunden: Ein Dialog beim ers
 - **Stufe 2** — Feature-Nutzungs-Flags (welche Features überhaupt genutzt werden)
 - **Stufe 3** — Detail-Statistiken zur Feature-Nutzung
 
-Die Installations-ID ist eine **zufällige UUID** ohne Bezug zu dir oder deinem System; sie lässt sich jederzeit über **„Identität zurücksetzen"** neu erzeugen.
+Die Installations-ID ist eine **zufällige UUID** ohne Bezug zu dir oder deinem System; sie lässt sich jederzeit über **„Identität zurücksetzen"** neu erzeugen — dabei wird auch das unten beschriebene Geräte-Geheimnis verworfen, der Schnitt ist also ein sauberer.
+
+Seit **1.4.2** meldet sich jede Installation einmalig beim Server an und bekommt ein eigenes Geräte-Geheimnis; jede Telemetrie-Anfrage wird damit signiert (HMAC-SHA256 über die Anfrage, mit Zeitstempel und Einmal-Nonce). Das Geheimnis liegt verschlüsselt und wird nie in der Oberfläche angezeigt. Vorher genügte die Installations-ID allein, um einen Export oder eine Löschung zu beantragen — wer sie zufällig sah, etwa auf einem Screenshot oder in einem Support-Log, konnte über deine Daten verfügen. Am Umfang der Übertragung ändert sich nichts, nur daran, wer danach fragen darf.
+
+### Was unabhängig von der Telemetrie abgerufen wird
+
+MediaForge ruft beim Start und danach alle fünf Minuten den **Dev-Infos-Feed** vom selben Server ab — unabhängig davon, ob Telemetrie eingeschaltet ist. Das ist der Changelog samt Statusmeldungen, den du in der Seitenleiste und als Banner auf der Startseite siehst. Es ist ein einfaches `GET`: **keine Installations-ID, keine andere Kennung**, nichts über deine Bibliothek, deine Einstellungen oder deine Downloads. Bewusst nicht abschaltbar — über den Feed erreicht dich eine Breaking Change oder eine Störungsmeldung.
+
+Gut zu wissen, weil es von außen verwirrend aussieht: Auch mit ausgeschalteter Telemetrie tauchen im Firewall-Log weiterhin Verbindungen zum Telemetrie-Server auf. Das ist dieser Feed (und, nur solange die Seite offen ist, der Katalog des Modul-Stores) — keine Telemetrie.
 
 ## Bibliotheks-Scan
 

@@ -61,7 +61,7 @@ All internal endpoints require a logged-in session; POST/PUT/DELETE require `Con
 | Method | Path | Description |
 |---|---|---|
 | POST | `/api/search` | `{keyword, site: "aniworld"|"sto"|"filmpalast"}` |
-| GET | `/api/series` / `/api/seasons` / `/api/episodes` | Series/season/episode data for a URL |
+| GET | `/api/series` / `/api/seasons` / `/api/episodes` | Series/season/episode data for a URL. `/api/episodes` additionally answers with `locations`: where this season's already-downloaded files sit, as `{root_label, folder, episodes}` per folder, biggest first. `root_label` is the custom path's name (empty = the global download folder); the absolute `path` is only included for admins. |
 | GET | `/api/providers` | Available hosts/languages of an episode |
 | GET | `/api/new-animes`, `/api/popular-animes`, `/api/new-series`, `/api/popular-series`, `/api/new-movies`, `/api/random` | Browse lists |
 | GET | `/api/home-feed?adult=0\|1&limit=30` | The whole new home page in one answer: rows (`new`/`popular`/`movies`, deduplicated across all three), the source list with its enabled/error state, and which sources failed upstream. Includes sources registered by modules. |

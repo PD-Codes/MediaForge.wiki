@@ -19,6 +19,7 @@ services:
     volumes:
       - ./Downloads:/app/Downloads          # Downloads auf dem Host
       - mediaforge-data:/home/mediaforge/.mediaforge  # Konfiguration & Datenbank
+      - mediaforge-tmp:/tmp/mediaforge      # Arbeitsverzeichnis (siehe Hinweis unten)
     # Sicherheits-Härtung
     cap_drop:
       - ALL
@@ -32,7 +33,10 @@ services:
 
 volumes:
   mediaforge-data:
+  mediaforge-tmp:
 ```
+
+> **Warum das zusätzliche `mediaforge-tmp`-Volume:** Das `/tmp`-tmpfs liegt im RAM, bleibt deshalb bewusst klein (512 MB) und enthält nur Kleinkram — Logdatei, Sockets, den Fallback für das Captcha-Browserprofil. Alles, was mehrere Gigabyte groß werden kann, wird stattdessen nach `/tmp/mediaforge` geschrieben: die Zwischendateien von yt-dlp/ffmpeg beim Download und Encoden sowie die HLS-Segmente des Players, die bei einem spulbaren Stream bis zum Sitzungsende die Segmente des kompletten Titels vorhalten (bis zu 8 gleichzeitige Sitzungen). Ohne das Volume landet all das im tmpfs, füllt den RAM und reißt neben dem Download auch Logging und Captcha-Browser mit. Plane für das Volume die größte Downloaddatei plus etwa die Quellgröße je gleichzeitigem Zuschauer ein.
 
 > **Wichtig:** `./Downloads` vor dem ersten Start anlegen (`mkdir -p Downloads`) — sonst erstellt Docker den Ordner als `root` und es kommt zu Berechtigungsfehlern (der Container läuft als unprivilegierter Benutzer `mediaforge`).
 

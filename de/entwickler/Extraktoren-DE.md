@@ -10,12 +10,25 @@ Aktiv geschaltet (`SUPPORTED_PROVIDERS` in `config.py`):
 
 | Hoster | Modul | Besonderheiten |
 |---|---|---|
-| VOE | `voe.py` | Mehrstufige Deobfuskation (ROT13, Junk-Patterns, Base64), Captcha-Unterstützung |
-| Vidmoly | `vidmoly.py` | Referer `https://vidmoly.biz` erforderlich |
-| Vidoza | `vidoza.py` | — |
-| VeeV | `veev.py` | Eigene Header (Referer/Origin `veev.to`), Verfügbarkeits-Check via `/api/veev/check` |
+| VOE | `voe.py` | Mehrstufige Deobfuskation des Inline-Player-JSON (ROT13, Junk-Entfernung, doppeltes Base64, Byte-Shift, Umkehrung); fällt auf eine Redirect-URL in der Seite zurück, Captcha-Unterstützung. Standard-Provider der meisten Modell-Klassen |
+| Vidmoly | `vidmoly.py` | Schlichtes Inline-JS — die `file: '…m3u8'`-URL wird aus den `<script>`-Tags herausgelesen. Referer `https://vidmoly.biz` erforderlich; View-URLs werden zuvor in Embed-URLs umgeschrieben |
+| Vidoza | `vidoza.py` | Schlichte Inline-JW-Player-Config, `src: "…"` per Regex, keine Deobfuskation |
+| VeeV | `veev.py` | Braucht einen Headless-Browser (patchright): Die CDN-URL funktioniert nur mit den Session-Cookies + User-Agent, für die sie ausgestellt wurde. `download_from_veev()` holt URL/Cookies/UA einmal, schließt den Browser und überträgt per parallelen HTTP-Range-Requests — umgeht damit den generischen Dispatch. Verfügbarkeits-Check via `/api/veev/check` |
+| Vidara | `vidara.py` | API-basiert: `POST <host>/api/stream` mit dem Filecode liefert die m3u8. Der API-Host stammt aus der Embed-URL, damit alle rotierenden Mirror-Domains von Vidara funktionieren |
+| Vidavaca | `vidavaca.py` | Vidara-Klon — dasselbe `/api/stream`-Schema, die Extraktion wird an die Helfer in `vidara.py` delegiert |
 
-Vorhanden, aber deaktiviert (auskommentiert in `SUPPORTED_PROVIDERS`): Doodstream, Filemoon, LoadX, Luluvdo, Streamtape, Vidara.
+Vorhanden, aber deaktiviert (auskommentiert in `SUPPORTED_PROVIDERS`):
+
+| Hoster | Modul | Besonderheiten |
+|---|---|---|
+| Doodstream | `doodstream.py` | Signierte, kurzlebige Links: `pass_md5`-URL + Token werden aus der Embed-Seite gelesen, der finale Link aus Zufallsstring, Token und einem Unix-Ablaufzeitpunkt zusammengesetzt |
+| Filemoon | `filemoon.py` | Zwei Strategien: die moderne Byse-REST-API (`/api/videos/<code>`, AES-256-GCM-Payload, dessen Key aus `key_parts` zusammengesetzt wird), sonst Altseiten mit dem Dean-Edwards-Obfuskator `eval(function(p,a,c,k,e,d))` |
+| LoadX | `loadx.py` | Stub — beide Funktionen werfen `NotImplementedError` |
+| Luluvdo | `luluvdo.py` | Stub — beide Funktionen werfen `NotImplementedError` |
+| Streamtape | `streamtape.py` | Stub — beide Funktionen werfen `NotImplementedError` |
+
+`hanime.py` liegt ebenfalls in `extractors/provider/`, ist aber kein Hoster und
+steht nicht in `SUPPORTED_PROVIDERS` — siehe den nächsten Abschnitt.
 
 ## hanime (Sonderfall — Browser-basiert, kein Fremd-Hoster)
 
@@ -47,11 +60,17 @@ echten Fortschrittsbalken.
 
 ## Auto-Discovery
 
-`extractors/__init__.py` lädt beim Import **alle Module** aus `extractors/provider/` und registriert jede Funktion, deren Name mit `get_direct_link_from_` oder `get_preview_image_link_from_` beginnt, im Dict `provider_functions`:
+`extractors/__init__.py` lädt beim Import **alle Module** aus `extractors/provider/` und registriert jede Funktion, deren Name mit `get_direct_link_from_`, `get_preview_image_link_from_` oder `get_subtitles_from_` beginnt, im Dict `provider_functions`:
 
 ```python
 provider_functions["get_direct_link_from_voe"](embed_url)
 ```
+
+Der Modell-Code wählt den Extraktor nicht anhand des Labels, das die Streaming-Seite
+neben das Embed geschrieben hat — Seiten beschriften einen Link häufig mit
+„Vidara“, während der Redirect auf einer voe.sx-Seite landet. `get_direct_link_for()`
+löst zuerst den Redirect auf und schlägt den Netloc in `HOST_PROVIDER_MAP` nach
+(exakt oder als Subdomain-Suffix); das Label der Seite ist nur der Fallback.
 
 Beim App-Start probt `_get_working_providers()` (web/app.py) jeden Eintrag aus `SUPPORTED_PROVIDERS` mit einem leeren URL-String: Wirft der Extraktor `NotImplementedError`, gilt er als nicht implementiert; jede andere Exception heißt „implementiert“ (er hat die leere URL korrekt abgelehnt). Nur funktionsfähige Provider erscheinen in der UI (`WORKING_PROVIDERS`).
 
@@ -82,7 +101,8 @@ def get_direct_link_from_<hoster>(embed_url: str) -> str:
 
 3. **Provider aktivieren:** Namen in `SUPPORTED_PROVIDERS` (`config.py`) eintragen — die Schreibweise muss `func_name = f"get_direct_link_from_{p.lower()}"` entsprechen.
 4. **Header definieren:** Falls der Hoster spezielle Header braucht, in `PROVIDER_HEADERS_D` (Download) und ggf. `PROVIDER_HEADERS_W` (Watch) in `config.py` ergänzen — diese werden beim yt-dlp-/FFmpeg-Aufruf mitgegeben.
-5. Optional: `get_preview_image_link_from_<hoster>()` für Vorschaubilder.
+5. Optional: `get_preview_image_link_from_<hoster>()` für Vorschaubilder und `get_subtitles_from_<hoster>()` für Untertitelspuren (`[{"url", "lang", "label"}]`, im Fehlerfall `[]` zurückgeben — Untertitel dürfen nie einen Download scheitern lassen).
+6. Optional: Liefert der Hoster den Link auch unter weiteren Domains, diese in `HOST_PROVIDER_MAP` ergänzen, damit falsch beschriftete Embeds trotzdem aufgelöst werden.
 
 ## Externe Hoster (`register_hoster`)
 

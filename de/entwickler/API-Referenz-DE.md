@@ -61,7 +61,7 @@ Alle internen Endpoints erfordern eine eingeloggte Session; POST/PUT/DELETE verl
 | Methode | Pfad | Beschreibung |
 |---|---|---|
 | POST | `/api/search` | `{keyword, site: "aniworld"|"sto"|"filmpalast"}` |
-| GET | `/api/series` / `/api/seasons` / `/api/episodes` | Serien-/Staffel-/Episodendaten zu einer URL |
+| GET | `/api/series` / `/api/seasons` / `/api/episodes` | Serien-/Staffel-/Episodendaten zu einer URL. `/api/episodes` liefert zusätzlich `locations`: wo die bereits heruntergeladenen Dateien dieser Staffel liegen, je Ordner als `{root_label, folder, episodes}`, größter zuerst. `root_label` ist der Name des Custom Paths (leer = globaler Download-Ordner); der absolute `path` ist nur für Admins enthalten. |
 | GET | `/api/providers` | Verfügbare Hoster/Sprachen einer Episode |
 | GET | `/api/new-animes`, `/api/popular-animes`, `/api/new-series`, `/api/popular-series`, `/api/new-movies`, `/api/random` | Browse-Listen |
 | GET | `/api/home-feed?adult=0\|1&limit=30` | Die komplette neue Startseite in einer Antwort: Zeilen (`new`/`popular`/`movies`, über alle drei entdoppelt), die Quellenliste mit Aktiv-/Fehlerstatus und welche Quellen ausgefallen sind. Enthält von Modulen registrierte Quellen. |

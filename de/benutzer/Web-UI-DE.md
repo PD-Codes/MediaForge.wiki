@@ -2,7 +2,7 @@
 
 > 🌐 [English](Web-UI) · **Deutsch**
 
-Die Oberfläche ist als **Progressive Web App (PWA)** gebaut — sie kann über den Browser „installiert“ werden und ist in **Deutsch und Englisch** verfügbar (Sprachumschalter unten in der Sidebar, pro Benutzer gespeichert).
+Die Oberfläche ist als **Progressive Web App (PWA)** gebaut — sie kann über den Browser „installiert“ werden und ist in **Deutsch und Englisch** verfügbar (Sprachumschalter unten in der Sidebar, pro Benutzer gespeichert — dieselbe Auswahl mit Flaggen steht unter **Dein Profil → Sprache**). Mit welcher Sprache ein *neu angelegtes* Konto startet, legt ein Admin unter **Einstellungen → Design → Standard für neue Konten → Sprache** fest; bestehende Konten bleiben davon unberührt.
 
 ![Screenshot: Übersicht der WebUI](assets/webui-uebersicht.png)
 

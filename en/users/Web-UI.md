@@ -2,7 +2,7 @@
 
 > 🌐 **English** · [Deutsch](Web-UI-DE)
 
-The interface is built as a **Progressive Web App (PWA)** — it can be "installed" from the browser and is available in **German and English** (language switcher at the bottom of the sidebar, stored per user).
+The interface is built as a **Progressive Web App (PWA)** — it can be "installed" from the browser and is available in **German and English** (language switcher at the bottom of the sidebar, stored per user — the same choice, with flags, sits under **Your profile → Language**). Which language a *newly created* account starts in is an instance default an admin sets under **Settings → Design → Default appearance for new accounts → Language**; it never changes accounts that already exist.
 
 ![Screenshot: WebUI overview](assets/webui-uebersicht.png)
 

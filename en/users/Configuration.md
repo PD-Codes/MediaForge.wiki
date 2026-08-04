@@ -269,7 +269,15 @@ Telemetry is **opt-in** and consent-gated: a first-run dialog asks for consent, 
 - **Stage 2** — feature usage flags (which features are used at all)
 - **Stage 3** — feature detail statistics
 
-The install ID is a **random UUID** with no link to you or your system; it can be regenerated at any time via **"Reset identity"**.
+The install ID is a **random UUID** with no link to you or your system; it can be regenerated at any time via **"Reset identity"** — which also discards the device credential below, so the reset really is a clean break.
+
+Since **1.4.2** each installation registers once with the server and receives its own device secret, and every telemetry request is signed with it (HMAC-SHA256 over the request, with a timestamp and a one-time nonce). The secret is stored encrypted and is never shown in the interface. Before this, the install ID alone was enough to request an export or a deletion, so anyone who happened to see it — in a screenshot or a support log — could act on your data. Nothing changes about *what* is transmitted; only who is allowed to ask for it.
+
+### What is fetched regardless of telemetry
+
+MediaForge polls the **Dev Infos feed** from the same server every five minutes, and on startup, whether or not telemetry is switched on. This is the changelog and status notice you see in the sidebar and as a banner on the home page. It is a plain `GET`: it carries **no install ID and no other identifier**, and nothing about your library, your settings or your downloads. It is deliberately not switchable — the feed is how a breaking change or an outage reaches you.
+
+Worth knowing because it looks confusing from the outside: with telemetry off you will still see connections to the telemetry server in a firewall log. Those are this feed (and, only while you have the page open, the Module Store catalog) — not telemetry.
 
 ## Library scanning
 
