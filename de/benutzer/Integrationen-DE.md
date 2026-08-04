@@ -135,9 +135,15 @@ Natives, eingebautes Monitoring der Quellen-Seiten — kein externes Uptime Kuma
 
 Jede Prüfung nutzt **dieselbe Erreichbarkeits- und Echtheits-Verifizierung wie der [DNS-Test](Konfiguration-DE#dns-einstellungen)** — eine Seite gilt nur als online, wenn der echte Inhalt antwortet; eine ISP-/CUII-Sperrseite wird **nicht** als online gewertet. Prüfungen kontaktieren immer zuerst den kanonischen Host der Seite und laufen bei Fehlern weiterhin durch die Mirror-Liste, pinnen den Live-Traffic der App dabei aber nie auf einen Fallback-Mirror. Zustände je Seite:
 
-- **Online** — erreichbar und die echte Seite wurde verifiziert.
+- **Online** — erreichbar und die echte Seite wurde verifiziert. Verifiziert heißt: der Status liegt unter 400 **und** die CDN-Signatur passt, oder der Seiteninhalt enthält einen bekannten Marker der echten Seite. Ein 403/404 gilt nie allein aufgrund der CDN-Signatur als online — eine Cloudflare-Sperrseite liefert dieselbe Signatur wie die echte Seite und wurde früher fälschlich als **Online** gemeldet.
 - **Eingeschränkt** — erreichbar, aber der Inhalt konnte nicht bestätigt werden (z. B. eine Cloudflare-Challenge-Seite), **oder** ein vorübergehender Fehler, der die Fehler-Schwelle noch nicht erreicht hat.
 - **Offline** — für *Fehler-Schwelle* aufeinanderfolgende Prüfungen nicht erreichbar, oder eine Sperr-/ISP-Seite wurde erkannt.
+
+Das **Uptime-%** zählt ausschließlich **Online**-Prüfungen. *Eingeschränkt* zählt bewusst nicht mit: die Fehler-Schwelle schreibt genau die ersten Runden eines echten Ausfalls als *Eingeschränkt*, sodass jeder Ausfall sonst systematisch zu kurz ausgewiesen würde.
+
+Die Überwachungsquellen folgen derselben Regel wie überall sonst in der App: jede Quelle ist standardmäßig **an**, eine Erwachsenen-Quelle (hanime) standardmäßig **aus**. Das Dashboard ist ausschließlich für Erwachsenen- und Admin-Konten erreichbar; ein Kinder-Konto bekommt `/uptime` gar nicht mehr zu sehen.
+
+**„Jetzt prüfen".** Eine laufende Prüfrunde wird nie parallel ein zweites Mal gestartet — ein Klick während einer laufenden Runde wird abgelehnt, statt eine zweite Runde daneben laufen zu lassen (das erzeugte doppelte Messpunkte und ließ die Fehler-Schwelle zu früh auslösen).
 
 Das Dashboard zeigt jede überwachte Quelle als volle Reihe mit Uptime-%, durchschnittlicher Antwortzeit, einem Heartbeat-Verlauf und der letzten Fehlermeldung. Es aktualisiert sich alle paar Sekunden live — ohne die Seite neu zu laden.
 

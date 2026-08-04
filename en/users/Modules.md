@@ -8,6 +8,23 @@ The **Module Manager** (`/extensions`, admin only) lets you install and manage *
 
 The store is built into the `/extensions` page: the catalog loads automatically in the browser, and the **Refresh** button bypasses the ~15 minute cache. The store URL and the trusted signing keys are **compiled into the build** and cannot be changed via the UI (shown read-only). Admins can, however, add **extra repository URLs** — one http(s) URL per line.
 
+### Store unreachable: `RecursionError: maximum recursion depth exceeded`
+
+Not a network or certificate problem — a broken Python interpreter. `truststore` (which MediaForge uses to validate against the operating system's certificate store) captures the real `ssl.SSLContext` class when it is imported. If **something else** in that Python installation wrote a subclass into the `ssl` module first — typically a `.pth` file or a `sitecustomize.py`, as corporate TLS-inspection tooling installs — CPython's own `verify_mode` setter calls itself until the stack is full. Every TLS handshake through truststore is then affected: the store, the Dev Info feed and the mpv download.
+
+The culprit observed in practice is the **`pip-system-certs`** package, whose `pip_system_certs.pth` injects `pip._vendor.truststore` into the `ssl` module at interpreter startup. `pip uninstall pip-system-certs` removes the cause.
+
+> **Important:** MediaForge's fallback only covers the store, the Dev Info feed and the mpv download. `urllib3-future` (which `GLOBAL_SESSION` and the DoH resolver run on) builds its own context on **every** connection and recurses the same way — that cannot be intercepted from outside. While the injection is in place, everything can still go "offline" at once, DNS included.
+
+Since v1.3.x MediaForge detects this at startup, reports it once in the log and under **Settings → Network & Access → DNS test**, and falls back to the bundled certificate store. **Certificate verification stays fully enabled** — only which root certificates validate the chain changes.
+
+To find the culprit:
+
+```
+python -c "import ssl,truststore as t;print(ssl.SSLContext is t._ssl_constants._original_SSLContext)"
+dir <Python>\Lib\site-packages\*.pth
+```
+
 ## Trust tiers
 
 The trust tier is decided by **cryptographic signature verification** — not by what the store index claims:

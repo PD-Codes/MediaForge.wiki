@@ -23,7 +23,7 @@ function. Everything below is called from there.
 | `register_site_mirrors` | `mirrors` | Mirror domains for a site, with automatic failover |
 | `register_cineinfo_source` | `web.cineinfo.registry` | A metadata source next to TMDB |
 | `register_subtitle_source` | `subtitle_sources` | An external subtitle source in the download path, next to the built-in OpenSubtitles lookup |
-| `register_monitor_site` | `web.uptime_monitor` | A card on the UpTime dashboard, probed like the built-in sites |
+| `register_monitor_site` | `web.uptime_monitor` | A card on the UpTime dashboard, probed like the built-in sites. Pass `enabled_setting_default=False` if your `enabled_setting_key` is opt-in; it defaults to `True` (an installed module source is on) |
 | `register_notification_channel` | `web.thirdparties.registry` | A notification channel next to Telegram/Pushover/Discord/ntfy |
 | `register_event_hook` | `web.thirdparties.registry` | A callback on app events (download finished, queue item failed, …) |
 | `register_background_worker` | `web.thirdparties.registry` | A worker thread started and stopped with the module |

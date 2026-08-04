@@ -135,9 +135,15 @@ Native, built-in monitoring of the source sites — no external Uptime Kuma need
 
 Each check uses the **same reachability + real-site verification as the [DNS test](Configuration#dns-settings)**, so a site counts as up only when the genuine content answers — an ISP/CUII block page is **not** treated as online. Checks always probe the site's canonical host first and still walk the mirror list on failure, but never pin the app's live traffic to a fallback mirror. States per site:
 
-- **Online** — reachable and the real site was verified.
+- **Online** — reachable and the real site was verified. Verified means the status is below 400 **and** the CDN signature matches, or the body carries a known marker of the real site. A 403/404 never counts as online on the CDN signature alone — a Cloudflare block page serves the very same signature as the real site, and used to be reported as **Online**.
 - **Degraded** — reachable but the content couldn't be confirmed (e.g. a Cloudflare challenge page), **or** a transient failure that hasn't yet reached the failure threshold.
 - **Offline** — unreachable for *failure threshold* consecutive checks, or a block/ISP page was detected.
+
+**Uptime %** counts only **Online** checks. *Degraded* deliberately does not count towards it: the failure threshold records exactly the first rounds of a real outage as *Degraded*, so every outage would otherwise be reported shorter than it was.
+
+Monitored sources follow the same rule as everywhere else in the app: every source is on by default, an adult source (hanime) is off by default. The dashboard is reachable by adult and admin accounts only — a kids account no longer sees `/uptime` at all.
+
+**"Check now"** never starts a second round alongside a running one — a click during a running round is refused rather than probing everything twice (which produced duplicate data points and tripped the failure threshold early).
 
 The dashboard lists every tracked source as a full-width row with uptime %, average response time, a heartbeat history and the last error message. It refreshes itself live every few seconds — no page reload.
 

@@ -24,7 +24,7 @@ Ein Modul ist ein Ordner unter `web/thirdparties/<name>/` mit einer Funktion
 | `register_site_mirrors` | `mirrors` | Mirror-Domains einer Seite, mit automatischem Failover |
 | `register_cineinfo_source` | `web.cineinfo.registry` | Eine Metadatenquelle neben TMDB |
 | `register_subtitle_source` | `subtitle_sources` | Eine externe Untertitelquelle im Download-Pfad, neben der eingebauten OpenSubtitles-Abfrage |
-| `register_monitor_site` | `web.uptime_monitor` | Eine Karte auf dem UpTime-Dashboard, geprüft wie die eingebauten Seiten |
+| `register_monitor_site` | `web.uptime_monitor` | Eine Karte auf dem UpTime-Dashboard, geprüft wie die eingebauten Seiten. `enabled_setting_default=False` übergeben, wenn der `enabled_setting_key` opt-in ist; Standard ist `True` (eine installierte Modul-Quelle ist an) |
 | `register_notification_channel` | `web.thirdparties.registry` | Einen Benachrichtigungskanal neben Telegram/Pushover/Discord/ntfy |
 | `register_event_hook` | `web.thirdparties.registry` | Einen Callback auf App-Ereignisse (Download fertig, Queue-Eintrag fehlgeschlagen, …) |
 | `register_background_worker` | `web.thirdparties.registry` | Einen Worker-Thread, der mit dem Modul startet und stoppt |

@@ -8,6 +8,23 @@ Der **Modul-Manager** (`/extensions`, nur Admin) installiert und verwaltet **Mod
 
 Der Store ist direkt in die `/extensions`-Seite integriert: Der Katalog lädt automatisch im Browser, der Button **Aktualisieren** umgeht den ~15-Minuten-Cache. Die Store-URL und die vertrauenswürdigen Signaturschlüssel sind **fest in den Build kompiliert** und lassen sich nicht über die Oberfläche ändern (nur lesend angezeigt). Admins können jedoch **zusätzliche Repository-URLs** hinterlegen — eine http(s)-URL pro Zeile.
 
+### Store nicht erreichbar: `RecursionError: maximum recursion depth exceeded`
+
+Kein Netzwerk- oder Zertifikatsproblem, sondern ein defekter Python-Interpreter. `truststore` (womit MediaForge gegen den Zertifikatsspeicher des Betriebssystems prüft) merkt sich beim Import die echte `ssl.SSLContext`-Klasse. Hat **etwas anderes** in dieser Python-Installation vorher eine Unterklasse in das `ssl`-Modul geschrieben — typischerweise eine `.pth`-Datei oder eine `sitecustomize.py`, wie sie Firmen-Werkzeuge zur TLS-Inspektion ablegen — ruft sich der `verify_mode`-Setter von CPython selbst auf, bis der Stack voll ist. Betroffen ist dann jeder TLS-Handshake über truststore, also Store, Dev-Info-Feed und der mpv-Download.
+
+Der in der Praxis beobachtete Verursacher ist das Paket **`pip-system-certs`**, das über seine `pip_system_certs.pth` beim Start des Interpreters `pip._vendor.truststore` in das `ssl`-Modul schreibt. `pip uninstall pip-system-certs` behebt die Ursache.
+
+> **Wichtig:** Der Ausweg von MediaForge deckt nur Store, Dev-Info-Feed und mpv-Download ab. `urllib3-future` (worauf `GLOBAL_SESSION` und der DoH-Resolver laufen) baut seinen Kontext bei **jeder** Verbindung selbst auf und rekursiert genauso — das lässt sich von außen nicht abfangen. Solange die Injection besteht, kann also weiterhin alles gleichzeitig „offline" gehen, DNS eingeschlossen.
+
+MediaForge erkennt diesen Zustand seit v1.3.x beim Start, meldet ihn einmalig im Log sowie unter **Einstellungen → Netzwerk & Zugriff → DNS-Test** und weicht auf den mitgelieferten Zertifikatsspeicher aus. **Die Zertifikatsprüfung bleibt dabei vollständig aktiv** — es ändert sich nur, welche Wurzelzertifikate die Kette prüfen.
+
+Den Verursacher findest du so:
+
+```
+python -c "import ssl,truststore as t;print(ssl.SSLContext is t._ssl_constants._original_SSLContext)"
+dir <Python>\Lib\site-packages\*.pth
+```
+
 ## Vertrauensstufen
 
 Die Vertrauensstufe wird durch **kryptografische Signaturprüfung** bestimmt — nicht durch die Angabe im Store-Index:
