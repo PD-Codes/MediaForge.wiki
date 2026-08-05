@@ -60,7 +60,8 @@ All internal endpoints require a logged-in session; POST/PUT/DELETE require `Con
 
 | Method | Path | Description |
 |---|---|---|
-| POST | `/api/search` | `{keyword, site: "aniworld"|"sto"|"filmpalast"}` |
+| GET | `/api/search/sources` | Every content source a keyword search can currently reach: built-ins plus the ones installed modules registered (`search.register_search_source`), each with `{id, label, adult, thirdparty, enabled, css_class}`, plus the user's saved `order` and `hide_disabled_in_search`. This is the list the WebUI fans a search out to, chips under the search field, and lists in Settings → Sources -- so a module source needs no frontend change. 18+ sources are omitted entirely for an age-limited session. |
+| POST | `/api/search` | `{keyword, site}` -- `site` is any `id` from `/api/search/sources` (built-in: `aniworld`, `sto`, `filmpalast`, `megakino`, `hanime`; or a module's own). An 18+ source answers 403 `age_limited` for a limited session. |
 | GET | `/api/series` / `/api/seasons` / `/api/episodes` | Series/season/episode data for a URL. `/api/episodes` additionally answers with `locations`: where this season's already-downloaded files sit, as `{root_label, folder, episodes}` per folder, biggest first. `root_label` is the custom path's name (empty = the global download folder); the absolute `path` is only included for admins. |
 | GET | `/api/providers` | Available hosts/languages of an episode |
 | GET | `/api/new-animes`, `/api/popular-animes`, `/api/new-series`, `/api/popular-series`, `/api/new-movies`, `/api/random` | Browse lists |

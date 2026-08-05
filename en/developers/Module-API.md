@@ -16,7 +16,7 @@ function. Everything below is called from there.
 |---|---|---|
 | `register_thirdparty` | `web.thirdparties.registry` | The module itself: menu entry, settings card, dashboard widget, `extra_settings` fields, enable toggle. See "Where a settings card lands" below |
 | `register_provider` | `providers` | A content source (site) with its own series/season/episode classes |
-| `register_search_source` | `search` | An additional source for the global search |
+| `register_search_source` | `search` | An additional source for the global search. Registering it is all that is needed: `GET /api/search/sources` lists it and the WebUI fans every keyword out to that list, so your source gets its own result section, a chip under the search field and an on/off row in Settings → Sources. `adult=True` puts it behind the 18+ confirmation; `enabled_key=` reuses a settings key you already own. The `site_id` must match `[a-z0-9][a-z0-9_-]{1,39}` |
 | `register_home_feed_source` | `home_feed` | Rows and a chip for that source on the new home page |
 | `register_home_panel` | `home_panels` | A button in the home page's panel bar, with its own panel and an optional count badge |
 | `register_hoster` | `extractors` | A hoster/extractor that resolves an embed URL to a stream |

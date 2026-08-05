@@ -60,7 +60,8 @@ Alle internen Endpoints erfordern eine eingeloggte Session; POST/PUT/DELETE verl
 
 | Methode | Pfad | Beschreibung |
 |---|---|---|
-| POST | `/api/search` | `{keyword, site: "aniworld"|"sto"|"filmpalast"}` |
+| GET | `/api/search/sources` | Alle Inhaltsquellen, die eine Stichwortsuche gerade erreichen kann: die eingebauten plus die, die installierte Module registriert haben (`search.register_search_source`), je `{id, label, adult, thirdparty, enabled, css_class}`, dazu die gespeicherte `order` und `hide_disabled_in_search`. Aus dieser Liste fächert die WebUI die Suche auf, baut die Chips unter dem Suchfeld und die Zeilen in Einstellungen → Quellen — eine Modulquelle braucht also keine Frontend-Änderung. 18+-Quellen fehlen in einer altersbeschränkten Sitzung vollständig. |
+| POST | `/api/search` | `{keyword, site}` — `site` ist eine beliebige `id` aus `/api/search/sources` (eingebaut: `aniworld`, `sto`, `filmpalast`, `megakino`, `hanime`; oder die eines Moduls). Eine 18+-Quelle antwortet einer beschränkten Sitzung mit 403 `age_limited`. |
 | GET | `/api/series` / `/api/seasons` / `/api/episodes` | Serien-/Staffel-/Episodendaten zu einer URL. `/api/episodes` liefert zusätzlich `locations`: wo die bereits heruntergeladenen Dateien dieser Staffel liegen, je Ordner als `{root_label, folder, episodes}`, größter zuerst. `root_label` ist der Name des Custom Paths (leer = globaler Download-Ordner); der absolute `path` ist nur für Admins enthalten. |
 | GET | `/api/providers` | Verfügbare Hoster/Sprachen einer Episode |
 | GET | `/api/new-animes`, `/api/popular-animes`, `/api/new-series`, `/api/popular-series`, `/api/new-movies`, `/api/random` | Browse-Listen |

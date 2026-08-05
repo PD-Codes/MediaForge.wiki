@@ -17,7 +17,7 @@ Ein Modul ist ein Ordner unter `web/thirdparties/<name>/` mit einer Funktion
 |---|---|---|
 | `register_thirdparty` | `web.thirdparties.registry` | Das Modul selbst: Menüeintrag, Einstellungskarte, Dashboard-Widget, `extra_settings`-Felder, Ein/Aus-Schalter. Siehe „Wo eine Einstellungskarte landet" unten |
 | `register_provider` | `providers` | Eine Inhaltsquelle (Seite) mit eigenen Serien-/Staffel-/Episoden-Klassen |
-| `register_search_source` | `search` | Eine zusätzliche Quelle für die globale Suche |
+| `register_search_source` | `search` | Eine zusätzliche Quelle für die globale Suche. Die Registrierung genügt: `GET /api/search/sources` listet sie, und die WebUI fächert jedes Stichwort auf genau diese Liste auf — die Quelle bekommt also ihren eigenen Ergebnisabschnitt, einen Chip unter dem Suchfeld und eine An/Aus-Zeile in Einstellungen → Quellen. `adult=True` stellt sie hinter die 18+-Bestätigung; `enabled_key=` nutzt einen Einstellungsschlüssel, den das Modul schon besitzt. Die `site_id` muss zu `[a-z0-9][a-z0-9_-]{1,39}` passen |
 | `register_home_feed_source` | `home_feed` | Zeilen und einen Chip für diese Quelle auf der neuen Startseite |
 | `register_home_panel` | `home_panels` | Einen Knopf in der Leiste der Startseite, mit eigenem Feld und optionalem Zähler-Badge |
 | `register_hoster` | `extractors` | Einen Hoster/Extractor, der eine Embed-URL zu einem Stream auflöst |
