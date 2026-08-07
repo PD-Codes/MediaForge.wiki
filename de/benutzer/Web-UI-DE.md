@@ -498,3 +498,28 @@ Admins können unter [Einstellungen → Allgemein](Konfiguration-DE#web-konsole)
 - **Hell/Dunkel-Theme** und responsives Layout für Mobilgeräte.
 - **Prefetch:** Ein Hintergrund-Worker wärmt alle 15 Minuten Browse-Listen, Poster und TMDB-Daten vor, damit die Startseite sofort lädt.
 - **Dev-Infos:** Beiträge in der Dev-Infos-Ansicht lassen sich einzeln als gelesen markieren; der Sidebar-Badge zeigt die Anzahl ungelesener Beiträge und aktualisiert sich sofort. Der Gelesen-Status gilt instanzweit, nicht pro Benutzer. Jeder Beitrag hat einen Typ: *Feature*, *Fix*, *Ankündigung*, *Warnung*, *Wichtig* oder *Release*. **Warnungen** erscheinen zusätzlich als ausblendbares Banner oben auf der Startseite. **Wichtig**-Beiträge zeigen dieses Banner **und** öffnen auf der Startseite ein Popup, das sich nicht wegklicken lässt — mit dem Bestätigen wird der Beitrag als gelesen markiert und die Dev-Infos-Seite geöffnet. Das Popup erscheint so lange erneut, bis der Beitrag als gelesen markiert ist (es ist keine browserlokale Ausblendung). **Release**-Beiträge kündigen eine Version an: Das Banner auf der Startseite zeigt die Überschrift, die Versionsnummer und einen **Zu den Updates**-Button, der direkt zu Einstellungen → Updates springt; auf der Dev-Infos-Seite steht der Text und darunter eine aufklappbare **Changelog**-Box mit den Release Notes dieser Version. Kein Popup.
+
+## Katalog
+
+`/catalogue` zeigt die **vollständige A–Z-Liste** einer Quellen-Seite — AniWorlds rund 2.400 Animes und SerienStreams rund 10.800 Serien — sodass du beliebig viele Titel markieren und auf einmal übergeben kannst. In der Seitenleiste steht der Eintrag unter **Home**, neben Erweiterter Suche und Favoriten.
+
+| Bedienelement | Wirkung |
+| --- | --- |
+| Quellen-Tabs | Zwischen AniWorld und SerienStream wechseln. Eine in den Einstellungen ausgeschaltete Quelle wird angezeigt, ist aber nicht auswählbar. |
+| Filter | Sofortsuche über den sichtbaren Titel **und** die Alternativtitel der Seite — „Shingeki no Kyojin" findet „Attack on Titan". |
+| Alle angezeigten auswählen | Markiert, was der aktuelle Filter übrig lässt, nicht den ganzen Katalog. |
+| Details | Cover, Beschreibung, Genres, Jahr und die komplette Episodenliste eines Titels. Das Öffnen ändert die Markierung nie. |
+| Nur fehlende Episoden | Standardmäßig an: bereits vorhandene Episoden werden gar nicht erst eingereiht. |
+
+Markierte Titel bleiben über Filtern, Quellenwechsel, Details-Modal und Neuladen der Seite erhalten.
+
+### Warteschlange oder Auto-Sync
+
+- **In die Warteschlange** — ein Eintrag je Serie mit allen Episoden, die es heute gibt.
+- **Auto-Sync-Aufträge anlegen** — ein Auto-Sync-Auftrag je Serie. Dieser Klick lädt nichts herunter; der Auto-Sync-Worker übernimmt die Serie und holt auch künftige Episoden. Bei laufenden Serien ist das meist das, was man eigentlich will.
+
+Da `/api/download` eine Episodenliste braucht, muss die Auswahl erst aufgelöst werden: jede Serienseite und jede ihrer Staffeln wird abgerufen. Das passiert **auf dem Server**, eine Serie nach der anderen mit kurzer Pause, als Hintergrund-Auftrag, den du beobachten und stoppen kannst — Tab schließen oder wegnavigieren stoppt ihn nicht, und beim Zurückkommen wird die Fortschrittsanzeige wieder aufgenommen. Der Auftrag taucht außerdem unter **Einstellungen → Betrieb** auf wie jeder andere Worker.
+
+Die gewählte Sprache gilt für die gesamte Auswahl — deshalb ist eine **Sprachgruppe** (Einstellungen → Downloads) hier meist die bessere Wahl: jede Serie hat andere Sprachen, und eine einzelne feste Sprache scheitert bei einer großen Auswahl an einem guten Teil davon.
+
+Mehr als 500 Serien auf einmal werden abgelehnt — ab da ist eine Anfrage keine Anfrage mehr.
