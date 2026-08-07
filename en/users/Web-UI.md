@@ -274,7 +274,34 @@ The search bar on the home page queries, depending on the selected source:
 - **serienstream.to** — series search via serienstream.to
 - **FilmPalast** — movie search via the autocomplete API; result URLs are validated automatically (umlauts in titles are handled)
 - **MegaKino** — movie & series search via the megakino.to JSON API
+- **filmo.to** — movie search via the server-rendered results page (posters included)
+- **9anime** / **Aniwaves** — anime series search, English-only catalogues; only queried when the source is enabled (they ship off, no age confirmation needed)
 - **hanime** — adult (18+) search; only queried when the source is enabled
+
+## Catalogue
+
+`/catalogue` shows the **complete A–Z list** a source site publishes — AniWorld's ~2,400 anime and SerienStream's ~10,800 series — so you can mark any number of titles and hand them all over at once. It sits in the sidebar under **Home**, next to Advanced Search and Favorites.
+
+| Control | What it does |
+| --- | --- |
+| Source tabs | Switch between AniWorld and SerienStream. A source switched off in Settings is shown but not selectable. |
+| Filter | Instant search over the visible title **and** the site's own alternate titles — "Shingeki no Kyojin" finds "Attack on Titan". |
+| Select all shown | Marks everything the current filter left, not the whole catalogue. |
+| Details | Cover, description, genres, year and the full episode list for one title. Opening it never changes your selection. |
+| Only missing episodes | On by default: episodes already on disk are left out instead of queued and skipped later. |
+
+Marked titles are remembered across filtering, switching source, opening details and reloading the page.
+
+### Queue or Auto-Sync
+
+- **Add to queue** — one queue entry per series, holding every episode that exists today.
+- **Create Auto-Sync jobs** — one Auto-Sync job per series. Nothing is downloaded by that click; the Auto-Sync worker picks the series up and keeps picking up new episodes later. For a running series this is usually what you actually want.
+
+Because `/api/download` needs a list of episodes, the selection has to be expanded first: each series page and each of its seasons is fetched. That happens **on the server**, one series at a time with a short pause, as a background job you can watch and stop — closing the tab or navigating away does not stop it, and coming back to the page picks the progress display back up. The job also appears in **Settings → Operations** like every other worker.
+
+The language you pick applies to the whole selection, so a **language group** (Settings → Downloads) is usually the better choice: every series has different languages, and a single fixed one fails on a good share of a large selection.
+
+A selection larger than 500 series is rejected — past that point a single request stops being a request.
 
 ## Advanced search (TMDB Discover)
 

@@ -14,6 +14,9 @@ Von diesen Seiten können URLs übergeben werden:
 | SerienStream | serienstream.to | ✅ Funktioniert | Serien, Deutsch/Englisch Dub (die alte `s.to`-Domain wurde deaktiviert) |
 | FilmPalast | filmpalast.to | ✅ Funktioniert | Filme, Deutsch Dub |
 | MegaKino | megakino.to | ✅ Funktioniert | Filme & Serien, Deutsch Dub (ein Post = eine Staffel) |
+| filmo.to | filmo.to | ✅ Funktioniert | Filme, mehrere Sprachen pro Film (anders als FilmPalast/MegaKino) |
+| 9anime | 9anime.or.at | ✅ Funktioniert | Anime-Serien, **nur Englisch** — standardmäßig deaktiviert, aktivierbar unter Einstellungen → Quellen. Keine Altersbestätigung nötig: keine nicht jugendfreie Quelle |
+| Aniwaves | aniwaves.ru | ✅ Funktioniert | Anime-Serien, **nur Englisch** — standardmäßig deaktiviert, aktivierbar unter Einstellungen → Quellen. Keine Altersbestätigung nötig: keine nicht jugendfreie Quelle |
 | hanime | hanime.tv | ✅ Funktioniert | **Nicht jugendfrei / 18+**, standardmäßig deaktiviert — in den Einstellungen mit Altersbestätigung aktivierbar. Hentai; japanischer Ton + Untertitel; ein Franchise gilt als eine Serie |
 
 ## Video-Extraktoren
@@ -22,12 +25,15 @@ Die Hoster, die im Hintergrund den Stream liefern:
 
 | Extraktor | Status | Zuletzt getestet |
 | --- | --- | --- |
-| VOE | ✅ Funktioniert | 06/26 |
-| Vidoza | ✅ Funktioniert | 04/26 |
-| Vidmoly | ✅ Funktioniert | 06/26 |
-| Vidara | ✅ Funktioniert | 07/26 |
-| Veev | ✅ Funktioniert | 06/26 |
-| Vidavaca | ✅ Funktioniert | 07/26 |
+| VOE | ✅ Funktioniert | 08/26 |
+| Vidoza | ✅ Funktioniert | 08/26 |
+| Vidmoly | ✅ Funktioniert | 08/26 |
+| Vidara | ✅ Funktioniert | 08/26 |
+| Veev | ✅ Funktioniert | 08/26 |
+| Vidavaca | ✅ Funktioniert | 08/26 |
+| Megaplay | ✅ Funktioniert | 08/26 |
+| EchoVideo | ✅ Funktioniert | 08/26 |
+| OneAnime | ✅ Funktioniert | 08/26 |
 | Filemoon | ⏳ Nicht implementiert | — |
 | Doodstream | ⏳ Nicht implementiert | — |
 | Vidsonic | ⏳ Nicht implementiert | — |
@@ -43,6 +49,9 @@ Die Hoster, die im Hintergrund den Stream liefern:
 - **SerienStream** — VOE, Vidoza
 - **FilmPalast** — VOE, Veev, Vidara
 - **MegaKino** — VOE, Vidara, Vidavaca
+- **filmo.to** — wird pro Sprache über die seiteneigenen Einmal-Tokens („mint") aufgelöst und dann an den passenden Hoster-Extraktor übergeben
+- **9anime** — OneAnime (der seiteneigene Player auf `my.1anime.site`, direktes MP4) und Megaplay; 9anime nennt jeden Server „HD", der Hoster wird deshalb über den Embed-Host erkannt, nicht über dieses Label
+- **Aniwaves** — EchoVideo (auf der Seite „Vidplay" genannt)
 - **hanime** — eigener AES-128-HLS-Stream (kein Fremd-Hoster); Metadaten und der signierte Stream werden über einen Headless-Browser aufgelöst
 
 

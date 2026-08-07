@@ -54,7 +54,7 @@ Ohne die Option ist `{episode}` die Nummer innerhalb der Staffel, die Datei hei�
 
 Details:
 
-* **Nur AniWorld.** s.to, MegaKino, FilmPalast und hanime haben keine solche Markierung und bleiben unverändert.
+* **Nur AniWorld.** s.to, MegaKino, FilmPalast, filmo.to, 9anime, Aniwaves und hanime haben keine solche Markierung und bleiben unverändert.
 * Episoden **ohne** Markierung behalten ihre Nummer innerhalb der Staffel — eine Staffel kann also gemischt sein, wenn AniWorld nur einen Teil markiert.
 * **Filme/Specials** (`/filme`) werden nie umnummeriert.
 * Gilt **nur für neue Downloads**. Bereits vorhandene Dateien werden nicht umbenannt; wird die Option mitten in einer Mediathek aktiviert, liegen beide Schemata nebeneinander — **doppelt geladen wird deswegen nichts**: Eine Episode gilt unter *beiden* Namen als vorhanden. Das „Bereits heruntergeladen“-Kennzeichen im Download-Dialog, die Skip-Prüfung im Auto-Sync und das Aufräumen alter Dateien beim Sprach-Upgrade prüfen beide Namen, eine vollständige Serie bleibt also im Moment des Umschaltens vollständig. Neue Downloads bekommen ab dann den neuen Namen.
@@ -141,7 +141,7 @@ zusätzlich fest, womit ein Konto startet. Die Wahl eines Benutzers
 
 ## Quellen (Startseite & Suche)
 
-Die fünf eingebauten Quellen — **AniWorld** (Anime), **SerienStream** (Serien), **FilmPalast** (Filme), **MegaKino** (Filme & Serien) und **hanime** (Erwachsene / 18+, standardmäßig aus) — lassen sich auf der Settings-Seite sortieren und ein-/ausschalten. Alle Optionen werden **global** in der Datenbank gespeichert und sind **nur für Admins** verfügbar. Sie haben keine Umgebungsvariable (nur DB).
+Die eingebauten Quellen — **AniWorld** (Anime), **SerienStream** (Serien), **FilmPalast** (Filme), **MegaKino** (Filme & Serien), **filmo.to** (Filme), **9anime** und **Aniwaves** (Anime, nur Englisch, beide standardmäßig aus) sowie **hanime** (Erwachsene / 18+, standardmäßig aus) — lassen sich auf der Settings-Seite sortieren und ein-/ausschalten. Alle Optionen werden **global** in der Datenbank gespeichert und sind **nur für Admins** verfügbar. Sie haben keine Umgebungsvariable (nur DB).
 
 ### Reihenfolge & Bereiche (Einstellungen → Quellen)
 
@@ -158,9 +158,12 @@ Im Tab **Quellen** schaltest du jede Quelle einzeln an oder aus. Eine deaktivier
 
 | Einstellung | DB-Key | Standard | Beschreibung |
 |---|---|---|---|
-| Reihenfolge der Quellen | `home_source_order` | `aniworld,sto,filmpalast,megakino,hanime` | Reihenfolge der Quellen-Blöcke auf der Startseite |
+| Reihenfolge der Quellen | `home_source_order` | `aniworld,sto,filmpalast,megakino,filmo,nineanime,aniwaves,hanime` | Reihenfolge der Quellen-Blöcke auf der Startseite |
 | Bereichsreihenfolge (AniWorld) | `home_section_order_aniworld` | `new,popular` | Ob Neu oder Beliebt zuerst kommt |
 | Bereichsreihenfolge (SerienStream) | `home_section_order_sto` | `new,popular` | Ob Neu oder Beliebt zuerst kommt |
+| Bereichsreihenfolge (filmo.to) | `home_section_order_filmo` | `new,popular` | Ob Neu oder Beliebt zuerst kommt |
+| Bereichsreihenfolge (9anime) | `home_section_order_nineanime` | `new,popular` | Ob Neu oder Beliebt zuerst kommt |
+| Bereichsreihenfolge (Aniwaves) | `home_section_order_aniwaves` | `new,popular` | Ob Neu oder Beliebt zuerst kommt |
 | Bereichsreihenfolge (MegaKino) | `home_section_order_megakino` | `new_movies,popular_movies,new_series,popular_series` | Reihenfolge der vier MegaKino-Bereiche |
 | Bereichsreihenfolge (hanime) | `home_section_order_hanime` | `new,trending` | Reihenfolge der hanime-Bereiche |
 | Neu anzeigen (AniWorld) | `source_show_new_aniworld` | `1` | Bereich „Neue Animes" ein-/ausblenden |
@@ -171,12 +174,21 @@ Im Tab **Quellen** schaltest du jede Quelle einzeln an oder aus. Eine deaktivier
 | Beliebte Filme anzeigen (MegaKino) | `source_show_popular_movies_megakino` | `1` | MegaKino-Bereich „Beliebte Filme" ein-/ausblenden |
 | Neue Serien anzeigen (MegaKino) | `source_show_new_series_megakino` | `1` | MegaKino-Bereich „Neue Serien" ein-/ausblenden |
 | Beliebte Serien anzeigen (MegaKino) | `source_show_popular_series_megakino` | `1` | MegaKino-Bereich „Beliebte Serien" ein-/ausblenden |
+| Neu anzeigen (filmo.to) | `source_show_new_filmo` | `1` | filmo.to-Bereich „Neue Filme" ein-/ausblenden |
+| Beliebt anzeigen (filmo.to) | `source_show_popular_filmo` | `1` | filmo.to-Bereich „Beliebte Filme" ein-/ausblenden |
+| Neu anzeigen (9anime) | `source_show_new_nineanime` | `1` | 9anime-Bereich „Neue Animes" ein-/ausblenden |
+| Beliebt anzeigen (9anime) | `source_show_popular_nineanime` | `1` | 9anime-Bereich „Beliebte Animes" ein-/ausblenden |
+| Neu anzeigen (Aniwaves) | `source_show_new_aniwaves` | `1` | Aniwaves-Bereich „Neue Animes" ein-/ausblenden |
+| Beliebt anzeigen (Aniwaves) | `source_show_popular_aniwaves` | `1` | Aniwaves-Bereich „Beliebte Animes" ein-/ausblenden |
 | Neu anzeigen (hanime) | `source_show_new_hanime` | `1` | hanime-Bereich „Neu" ein-/ausblenden |
 | Trending anzeigen (hanime) | `source_show_trending_hanime` | `1` | hanime-Bereich „Trending" ein-/ausblenden |
 | AniWorld aktiv | `source_enabled_aniworld` | `1` | AniWorld auf der Startseite anzeigen/laden |
 | SerienStream aktiv | `source_enabled_sto` | `1` | SerienStream auf der Startseite anzeigen/laden |
 | FilmPalast aktiv | `source_enabled_filmpalast` | `1` | FilmPalast auf der Startseite anzeigen/laden |
 | MegaKino aktiv | `source_enabled_megakino` | `1` | MegaKino auf der Startseite anzeigen/laden |
+| filmo.to aktiv | `source_enabled_filmo` | `1` | filmo.to auf der Startseite anzeigen/laden |
+| 9anime aktiv | `source_enabled_nineanime` | `0` | 9anime anzeigen/laden — **nur Englisch**, standardmäßig aus; Aktivierung erfordert KEINE Altersbestätigung |
+| Aniwaves aktiv | `source_enabled_aniwaves` | `0` | Aniwaves anzeigen/laden — **nur Englisch**, standardmäßig aus; Aktivierung erfordert KEINE Altersbestätigung |
 | hanime aktiv | `source_enabled_hanime` | `0` | hanime (18+) anzeigen/laden — standardmäßig aus, Aktivierung erfordert Altersbestätigung |
 | Deaktivierte aus Suche ausblenden | `sources_hide_in_search` | `0` | Deaktivierte Quellen auch in Suchergebnissen überspringen |
 
@@ -232,7 +244,7 @@ Falls die Streaming-Seiten vom eigenen ISP-DNS blockiert werden, kann ein altern
 | `quad9` | 9.9.9.9 (DoH) |
 | `custom` | Eigene Server-IP |
 
-Die Umstellung wirkt auf zwei Ebenen: HTTP-Anfragen der App nutzen DNS-over-HTTPS (niquests), und `socket.getaddrinfo` wird gepatcht, damit auch Subprozesse wie FFmpeg den gewählten Server verwenden. Ein eingebauter **DNS-Test** prüft alle Quellen-Seiten (aniworld.to, serienstream.to, filmpalast.to, megakino.to, hanime.tv). Er prüft nicht nur die Erreichbarkeit, sondern ob die **echte Seite** antwortet: aufgelöste IPs werden mit ihrem CDN-Anbieter beschriftet (z. B. Cloudflare), und eine ISP-/CUII-**Sperrseite wird als solche erkannt**, statt als erreichbar zu gelten. Dieselbe Prüfung treibt das [UpTime-Monitoring](Integrationen-DE#uptime-überwachung) an.
+Die Umstellung wirkt auf zwei Ebenen: HTTP-Anfragen der App nutzen DNS-over-HTTPS (niquests), und `socket.getaddrinfo` wird gepatcht, damit auch Subprozesse wie FFmpeg den gewählten Server verwenden. Kann der gewählte Resolver einen Host **gar nicht** auflösen, wird genau diese Anfrage einmal über den Resolver des Betriebssystems wiederholt und eine Warnung mit dem Hostnamen ins Log geschrieben — ein blockierter oder gefilterter DoH-Anbieter legt damit keine Quellen-Seite mehr komplett lahm. Ein eingebauter **DNS-Test** prüft alle Quellen-Seiten (aniworld.to, serienstream.to, filmpalast.to, megakino.to, filmo.to, 9anime.or.at, aniwaves.ru, hanime.tv). Er prüft nicht nur die Erreichbarkeit, sondern ob die **echte Seite** antwortet: aufgelöste IPs werden mit ihrem CDN-Anbieter beschriftet (z. B. Cloudflare), und eine ISP-/CUII-**Sperrseite wird als solche erkannt**, statt als erreichbar zu gelten. Dieselbe Prüfung treibt das [UpTime-Monitoring](Integrationen-DE#uptime-überwachung) an.
 
 ![Screenshot: DNS](assets/settings-network.png)
 
@@ -279,7 +291,7 @@ Wenn aktiviert, wird ein verfügbares Update automatisch zur gewählten Uhrzeit 
 Telemetrie ist **Opt-in** und an eine Einwilligung gebunden: Ein Dialog beim ersten Start fragt nach der Zustimmung — **ohne Einwilligung wird nichts gesendet**. Die Zustimmung ist gestuft:
 
 - **Stufe 1** — Absturzberichte, Systeminfos und eine anonyme Installations-ID
-- **Stufe 2** — Feature-Nutzungs-Flags (welche Features überhaupt genutzt werden)
+- **Stufe 2** — Feature-Nutzungs-Flags (welche Features überhaupt genutzt werden, dazu welche der eingebauten Quellen-Seiten du nutzt — ein Schalter, hanime ausgenommen)
 - **Stufe 3** — Detail-Statistiken zur Feature-Nutzung
 
 Die Installations-ID ist eine **zufällige UUID** ohne Bezug zu dir oder deinem System; sie lässt sich jederzeit über **„Identität zurücksetzen"** neu erzeugen — dabei wird auch das unten beschriebene Geräte-Geheimnis verworfen, der Schnitt ist also ein sauberer.

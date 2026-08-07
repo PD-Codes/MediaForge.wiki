@@ -54,7 +54,7 @@ Without the option, `{episode}` is the season-relative number and the file becom
 
 Details:
 
-* **AniWorld only.** s.to, MegaKino, FilmPalast and hanime have no such marker and are unaffected.
+* **AniWorld only.** s.to, MegaKino, FilmPalast, filmo.to, 9anime, Aniwaves and hanime have no such marker and are unaffected.
 * Episodes **without** a marker keep their season-relative number, so a season can end up mixed if AniWorld only tags part of it.
 * **Movies/specials** (`/filme`) are never renumbered.
 * Affects **new downloads only**. Files already on disk are not renamed, so switching the option on mid-library leaves two numbering schemes side by side — but **nothing is downloaded twice because of it**: an episode counts as present under *either* name. The "already downloaded" badge in the download dialog, auto-sync's skip check and the language-upgrade file cleanup all check both, so a complete show stays complete the moment the setting is flipped. New downloads use the new name from then on.
@@ -140,7 +140,7 @@ they actually changed — see [Web UI](Web-UI#settings--start-page).
 
 ## Sources (start page & search)
 
-The five built-in sources — **AniWorld** (anime), **SerienStream** (series), **FilmPalast** (movies), **MegaKino** (movies & series) and **hanime** (adult / 18+, off by default) — can be reordered and toggled from the settings page. All options are stored **globally** in the database and are **admin only**. They have no environment variable (DB only).
+The built-in sources — **AniWorld** (anime), **SerienStream** (series), **FilmPalast** (movies), **MegaKino** (movies & series), **filmo.to** (movies), **9anime** and **Aniwaves** (anime, English only, both off by default) and **hanime** (adult / 18+, off by default) — can be reordered and toggled from the settings page. All options are stored **globally** in the database and are **admin only**. They have no environment variable (DB only).
 
 ### Order & sections (Settings → Sources)
 
@@ -157,9 +157,12 @@ The **Sources** tab lets you switch each source on or off. A disabled source is 
 
 | Setting | DB key | Default | Description |
 |---|---|---|---|
-| Source order | `home_source_order` | `aniworld,sto,filmpalast,megakino,hanime` | Order of the source blocks on the start page |
+| Source order | `home_source_order` | `aniworld,sto,filmpalast,megakino,filmo,nineanime,aniwaves,hanime` | Order of the source blocks on the start page |
 | Section order (AniWorld) | `home_section_order_aniworld` | `new,popular` | Whether New or Popular is shown first |
 | Section order (SerienStream) | `home_section_order_sto` | `new,popular` | Whether New or Popular is shown first |
+| Section order (filmo.to) | `home_section_order_filmo` | `new,popular` | Whether New or Popular is shown first |
+| Section order (9anime) | `home_section_order_nineanime` | `new,popular` | Whether New or Popular is shown first |
+| Section order (Aniwaves) | `home_section_order_aniwaves` | `new,popular` | Whether New or Popular is shown first |
 | Section order (MegaKino) | `home_section_order_megakino` | `new_movies,popular_movies,new_series,popular_series` | Order of MegaKino's four sections |
 | Section order (hanime) | `home_section_order_hanime` | `new,trending` | Order of hanime's sections |
 | Show New (AniWorld) | `source_show_new_aniworld` | `1` | Show/hide the "New Anime" section |
@@ -170,12 +173,21 @@ The **Sources** tab lets you switch each source on or off. A disabled source is 
 | Show Popular Movies (MegaKino) | `source_show_popular_movies_megakino` | `1` | Show/hide MegaKino's "Popular Movies" section |
 | Show New Series (MegaKino) | `source_show_new_series_megakino` | `1` | Show/hide MegaKino's "New Series" section |
 | Show Popular Series (MegaKino) | `source_show_popular_series_megakino` | `1` | Show/hide MegaKino's "Popular Series" section |
+| Show New (filmo.to) | `source_show_new_filmo` | `1` | Show/hide filmo.to's "New Movies" section |
+| Show Popular (filmo.to) | `source_show_popular_filmo` | `1` | Show/hide filmo.to's "Popular Movies" section |
+| Show New (9anime) | `source_show_new_nineanime` | `1` | Show/hide 9anime's "New Anime" section |
+| Show Popular (9anime) | `source_show_popular_nineanime` | `1` | Show/hide 9anime's "Popular Anime" section |
+| Show New (Aniwaves) | `source_show_new_aniwaves` | `1` | Show/hide Aniwaves' "New Anime" section |
+| Show Popular (Aniwaves) | `source_show_popular_aniwaves` | `1` | Show/hide Aniwaves' "Popular Anime" section |
 | Show New (hanime) | `source_show_new_hanime` | `1` | Show/hide hanime's "New" section |
 | Show Trending (hanime) | `source_show_trending_hanime` | `1` | Show/hide hanime's "Trending" section |
 | AniWorld enabled | `source_enabled_aniworld` | `1` | Show/load AniWorld on the start page |
 | SerienStream enabled | `source_enabled_sto` | `1` | Show/load SerienStream on the start page |
 | FilmPalast enabled | `source_enabled_filmpalast` | `1` | Show/load FilmPalast on the start page |
 | MegaKino enabled | `source_enabled_megakino` | `1` | Show/load MegaKino on the start page |
+| filmo.to enabled | `source_enabled_filmo` | `1` | Show/load filmo.to on the start page |
+| 9anime enabled | `source_enabled_nineanime` | `0` | Show/load 9anime — **English only**, off by default; enabling needs no age confirmation |
+| Aniwaves enabled | `source_enabled_aniwaves` | `0` | Show/load Aniwaves — **English only**, off by default; enabling needs no age confirmation |
 | hanime enabled | `source_enabled_hanime` | `0` | Show/load hanime (18+) — off by default, enabling needs an age confirmation |
 | Hide disabled from search | `sources_hide_in_search` | `0` | Also skip disabled sources in search results |
 
@@ -225,7 +237,7 @@ If your ISP's DNS blocks the streaming sites, an alternative resolver can be sel
 | `quad9` | 9.9.9.9 (DoH) |
 | `custom` | Your own server IP |
 
-The switch works on two levels: the app's HTTP requests use DNS-over-HTTPS (niquests), and `socket.getaddrinfo` is patched so subprocesses like FFmpeg use the chosen server too. A built-in **DNS test** checks all source sites (aniworld.to, serienstream.to, filmpalast.to, megakino.to, hanime.tv). It verifies not only reachability but that the **real site** answers: resolved IPs are labelled with their CDN provider (e.g. Cloudflare), and an ISP/CUII **block page is flagged as such** instead of counting as reachable. The same check powers [UpTime monitoring](Integrations#uptime-monitoring).
+The switch works on two levels: the app's HTTP requests use DNS-over-HTTPS (niquests), and `socket.getaddrinfo` is patched so subprocesses like FFmpeg use the chosen server too. If the chosen resolver cannot resolve a host **at all**, that single request is retried once through your operating system's resolver and a warning naming the host is written to the log — a blocked or filtered DoH provider therefore no longer takes a source site offline outright. A built-in **DNS test** checks all source sites (aniworld.to, serienstream.to, filmpalast.to, megakino.to, filmo.to, 9anime.or.at, aniwaves.ru, hanime.tv). It verifies not only reachability but that the **real site** answers: resolved IPs are labelled with their CDN provider (e.g. Cloudflare), and an ISP/CUII **block page is flagged as such** instead of counting as reachable. The same check powers [UpTime monitoring](Integrations#uptime-monitoring).
 
 ## Syncplay
 
@@ -266,7 +278,7 @@ When enabled, an available update is installed automatically at the selected tim
 Telemetry is **opt-in** and consent-gated: a first-run dialog asks for consent, and **nothing is sent without it**. Consent is staged:
 
 - **Stage 1** — crash reports, system info and an anonymous install ID
-- **Stage 2** — feature usage flags (which features are used at all)
+- **Stage 2** — feature usage flags (which features are used at all, plus which of the built-in source sites you use — one switch, hanime excluded)
 - **Stage 3** — feature detail statistics
 
 The install ID is a **random UUID** with no link to you or your system; it can be regenerated at any time via **"Reset identity"** — which also discards the device credential below, so the reset really is a clean break.

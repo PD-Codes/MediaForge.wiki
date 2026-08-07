@@ -292,6 +292,8 @@ Die Suchleiste auf der Startseite durchsucht je nach gewählter Quelle:
 - **serienstream.to** — Seriensuche über serienstream.to
 - **FilmPalast** — Filmsuche über die Autocomplete-API; Treffer-URLs werden automatisch validiert (auch bei Umlauten im Titel)
 - **MegaKino** — Film- & Seriensuche über die megakino.to-JSON-API
+- **filmo.to** — Filmsuche über die serverseitig gerenderte Ergebnisseite (inkl. Poster)
+- **9anime** / **Aniwaves** — Anime-Seriensuche, rein englischsprachige Kataloge; werden nur abgefragt, wenn die Quelle aktiviert ist (standardmäßig aus, keine Altersbestätigung nötig)
 - **hanime** — Erwachsenen-Suche (18+); wird nur abgefragt, wenn die Quelle aktiviert ist
 
 ## Erweiterte Suche (TMDB Discover)
@@ -538,3 +540,27 @@ Die letzte Zeile ist die wichtige. API-Antworten zu cachen, damit die App „off
 Die Offline-Seite zeigt deshalb **gar keine Daten** und sagt das auch. Range-Anfragen (Video) gehen unangetastet durch — der Player verlässt sich auf die 206-Behandlung des Servers, und ein Service Worker, der dort „hilft", zerstört das Spulen. Nicht-GET-Anfragen werden nie abgefangen: Ein aus dem Cache wiederholter POST wäre ein doppelt eingereihter Download.
 
 > **Offline-Wiedergabe — Episoden für einen Flug herunterladen — ist nicht umgesetzt.** Das braucht Background Fetch (nur Chromium), Range-Behandlung und ein Konzept für das Speicherkontingent; eine halbfertige Variante, die still die ersten 40 MB einer Datei behält, ist schlechter als gar keine.
+## Katalog
+
+`/catalogue` zeigt die **vollständige A–Z-Liste** einer Quellen-Seite — AniWorlds rund 2.400 Animes und SerienStreams rund 10.800 Serien — sodass du beliebig viele Titel markieren und auf einmal übergeben kannst. In der Seitenleiste steht der Eintrag unter **Home**, neben Erweiterter Suche und Favoriten.
+
+| Bedienelement | Wirkung |
+| --- | --- |
+| Quellen-Tabs | Zwischen AniWorld und SerienStream wechseln. Eine in den Einstellungen ausgeschaltete Quelle wird angezeigt, ist aber nicht auswählbar. |
+| Filter | Sofortsuche über den sichtbaren Titel **und** die Alternativtitel der Seite — „Shingeki no Kyojin" findet „Attack on Titan". |
+| Alle angezeigten auswählen | Markiert, was der aktuelle Filter übrig lässt, nicht den ganzen Katalog. |
+| Details | Cover, Beschreibung, Genres, Jahr und die komplette Episodenliste eines Titels. Das Öffnen ändert die Markierung nie. |
+| Nur fehlende Episoden | Standardmäßig an: bereits vorhandene Episoden werden gar nicht erst eingereiht. |
+
+Markierte Titel bleiben über Filtern, Quellenwechsel, Details-Modal und Neuladen der Seite erhalten.
+
+### Warteschlange oder Auto-Sync
+
+- **In die Warteschlange** — ein Eintrag je Serie mit allen Episoden, die es heute gibt.
+- **Auto-Sync-Aufträge anlegen** — ein Auto-Sync-Auftrag je Serie. Dieser Klick lädt nichts herunter; der Auto-Sync-Worker übernimmt die Serie und holt auch künftige Episoden. Bei laufenden Serien ist das meist das, was man eigentlich will.
+
+Da `/api/download` eine Episodenliste braucht, muss die Auswahl erst aufgelöst werden: jede Serienseite und jede ihrer Staffeln wird abgerufen. Das passiert **auf dem Server**, eine Serie nach der anderen mit kurzer Pause, als Hintergrund-Auftrag, den du beobachten und stoppen kannst — Tab schließen oder wegnavigieren stoppt ihn nicht, und beim Zurückkommen wird die Fortschrittsanzeige wieder aufgenommen. Der Auftrag taucht außerdem unter **Einstellungen → Betrieb** auf wie jeder andere Worker.
+
+Die gewählte Sprache gilt für die gesamte Auswahl — deshalb ist eine **Sprachgruppe** (Einstellungen → Downloads) hier meist die bessere Wahl: jede Serie hat andere Sprachen, und eine einzelne feste Sprache scheitert bei einer großen Auswahl an einem guten Teil davon.
+
+Mehr als 500 Serien auf einmal werden abgelehnt — ab da ist eine Anfrage keine Anfrage mehr.
