@@ -101,3 +101,22 @@ Before each job the worker checks free space at the target path. If it falls bel
 ## Statistics
 
 Average speed (MB/s) and total size are recorded per job; aggregates are shown on the statistics page (`/stats`).
+
+
+## Why did this fail?
+
+A failed queue entry no longer shows only a traceback. The raw error is classified into one of about twenty **causes**, and the queue shows the cause and a concrete next step first; the original text stays one click below, because that is what a bug report needs.
+
+Causes cover disk and permission problems, captcha and rate limiting, dead hosters, missing episodes or languages, DNS/TLS/timeout/connection failures, the internal watchdogs, and ffmpeg. Anything that does not match a known pattern is reported as **unknown** with the raw text and no advice — a wrong explanation sends you to fix the wrong thing, which is worse than none.
+
+Errors are **grouped by cause with a count**. A twelve-episode job that failed twelve times almost always failed for one reason, and saying it once is the difference between a queue entry somebody reads and one they scroll past.
+
+The summary also reports whether retrying is worth it *at all*. A job that is half "disk full" is not fixed by pressing retry, so it is not offered as the obvious next step.
+
+## Bulk actions
+
+Select several queue entries and apply one action to all of them: **cancel**, **remove**, **retry**, **move to top**, **move to bottom**.
+
+Every id is processed independently and reported back individually. A selection of twenty where one entry was already gone must not fail the other nineteen — and "it didn't work" without saying which one is exactly how bulk actions get distrusted.
+
+A kids account may not use **retry**, for the same reason it may not start a download at all (see [Authentication](Authentication)). The other actions have the same standing as the single-entry buttons they batch.

@@ -84,3 +84,39 @@ The `/api/v1/...` endpoints don't use session login but an **API key** in the `X
 ## Running without authentication
 
 Internally a no-auth mode exists (virtual admin), but the standard launch always enables authentication. Never expose an instance without auth to untrusted networks.
+
+## Groups & permissions
+
+Three fixed roles have no middle: to let somebody approve downloads you had to make them an admin, which also handed them the settings, the module store and every other account.
+
+A **group** bundles two things that always travelled together anyway: a set of **permissions** (`library.read`, `queue.write`, `settings.admin`, …) and a **library scope** — which library locations its members may see at all. Keeping them in one object is deliberate; splitting them means every "why can this person not see that folder?" question has two places to look, and they drift.
+
+Groups are managed in **Settings → Authentication → Groups & Permissions**, next to the user list.
+
+### Built-in groups
+
+`admin`, `user` and `kids` exist as **built-in** groups matching the three roles. They cannot be renamed, edited or deleted: they define what the roles mean app-wide, the decorators rely on them, and editing them from the UI would let an admin lock themselves out of the settings page that fixes it.
+
+`kids` is a restriction, not a rank. Note the absence of `adult.view` — the age gate is expressed as a permission rather than as another role-name comparison scattered through the routes.
+
+### How they combine
+
+A user's effective permissions are the **union** of the built-in group matching their role and every custom group they belong to. That makes groups purely additive: nobody loses access on upgrade, and `admin_required` keeps working unchanged because `admin` still holds the wildcard.
+
+Library scope works the other way round: an **explicit scope beats the wildcard**. Every user is in a built-in group whose scope is `*`, so if the wildcard simply won, scoping would be permanently dead. As soon as any of a user's groups names concrete locations, the user is restricted to the union of those. Admins are never scoped — an admin who cannot see a library cannot fix it either.
+
+A permission this build does not know is **dropped when you save**, not stored: a permission nothing checks looks granted in the UI and does nothing, and that is how people end up believing an account is restricted when it is not.
+
+Every group change is recorded in the [Audit Log](Audit-Log).
+
+### Library scoping
+
+A group's **scope** names the library locations its members may see: `default` for the download root, or a custom path's id. The group editor lists them by name, so nobody has to remember an id — a scope naming a location that does not exist looks configured and restricts nothing.
+
+Enforcement is at the choke points rather than per route, which is the only way it stays true as routes are added:
+
+* `/api/library` and `/api/library/overview` drop out-of-scope locations, including from the **counters**. Counting everything and showing some of it is how a "restricted" view leaks exactly what it was meant to hide.
+* `lib_resolve_library_file()` — the single "may the caller touch this file?" answer, used by delete, rename, media-info, the eBook and comic routes and the upscale queue — refuses paths outside the caller's scope. Background workers pass `scoped=False`: they have no session, and an upscale job must not fail because the account that queued it was later restricted.
+* The player's `_resolve_media_path()` applies it too. "Cannot see it in the library but can still stream it by path" is not a restriction.
+
+Scanning deliberately stays unscoped. The index has to cover the whole library regardless of who happens to be logged in when a scan runs; filtering there would make the cache depend on the session that populated it.

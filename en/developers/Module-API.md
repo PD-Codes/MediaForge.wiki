@@ -23,7 +23,7 @@ function. Everything below is called from there.
 | `register_site_mirrors` | `mirrors` | Mirror domains for a site, with automatic failover |
 | `register_cineinfo_source` | `web.cineinfo.registry` | A metadata source next to TMDB |
 | `register_subtitle_source` | `subtitle_sources` | An external subtitle source in the download path, next to the built-in OpenSubtitles lookup |
-| `register_monitor_site` | `web.uptime_monitor` | A card on the UpTime dashboard, probed like the built-in sites. Pass `enabled_setting_default=False` if your `enabled_setting_key` is opt-in; it defaults to `True` (an installed module source is on) |
+| `register_monitor_site` | `web.uptime_monitor` | A card on the UpTime dashboard **and** a row in the DNS test (both read the same `_MONITOR_SITES` entry) -- one call covers both. Pass `enabled_setting_default=False` if your `enabled_setting_key` is opt-in; it defaults to `True` (an installed module source is on) |
 | `register_image_hosts` | `web.routes.image_proxy` | Your own image CDN host(s)/domain(s) on the `/api/img` proxy allowlist -- required for any `poster_url` your module returns to actually load, since the proxy fetches from an allowlist only |
 | `register_notification_channel` | `web.thirdparties.registry` | A notification channel next to Telegram/Pushover/Discord/ntfy |
 | `register_event_hook` | `web.thirdparties.registry` | A callback on app events (download finished, queue item failed, …) |

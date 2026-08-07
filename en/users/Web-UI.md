@@ -474,3 +474,45 @@ Admins can enable a read-only **Web Console** under [Settings → General](Confi
 - **Light/dark theme** and a responsive layout for mobile devices.
 - **Prefetch:** A background worker warms browse lists, posters and TMDB data every 15 minutes so the home page loads instantly.
 - **Dev infos:** Posts in the dev infos view can be marked as read individually; the sidebar badge shows the unread count and updates immediately. The read state is instance-wide, not per user. Posts carry a type: *feature*, *fix*, *announcement*, *warning*, *important* or *release*. **Warning** posts additionally appear as a dismissible banner at the top of the home page. **Important** posts show that banner **and** open a modal on the home page that cannot be dismissed — confirming it marks the post as read and opens the dev infos page. The modal keeps reappearing until the post is marked as read (it is not a per-browser dismissal). **Release** posts announce a version: the home page banner shows the headline, the version number and a **Go to updates** button that jumps straight to Settings → Updates; on the dev infos page the post shows the text plus a collapsible **Changelog** box with that version's release notes. No modal.
+
+## "Because you watched X"
+
+A personal home row built from what is already on disk — no ratings, no collaborative signal, no user graph. MediaForge has none of those, and inventing one from a single household's viewing would be astrology with a progress bar.
+
+What it does have is reliable: what you finished, what is in the library, and what the TMDB cache already knows about both. The most recently **finished** title becomes the seed (recency beats "most watched" — what somebody finished last night predicts tonight better than a binge two years ago), and library titles sharing its genres are offered, ordered by how much they overlap.
+
+Three deliberate limits:
+
+* The row **names its seed** in the heading. It is the only row on the home page that guesses, and a suggestion nobody can trace back to a reason is a suggestion nobody trusts — naming X makes a bad card read as "wrong guess" rather than "why is this here at all".
+* Titles you already watched are excluded, and so is the seed itself.
+* If there is no seed, or the seed has no genre information, the row **does not appear**. A section header with nothing under it reads as a bug.
+
+Everything comes from the caches — never the disk, never the network. The home page is the first thing that renders after login, and a row that blocks on a filesystem walk is how an overview page ends up feeling worse than the list it replaced.
+
+It sits behind "Continue watching" in the default order: the thing you already started beats anything this can infer. Kids accounts do not get the row at all, since the seed would come from the shared progress bucket.
+
+## Skeletons and empty states
+
+Every page used to invent its own waiting state — a spinner here, "Loading…" there, a blank area somewhere else. Three problems, in increasing order of cost: it looked like three applications; a blank area cannot be told apart from "there is nothing here", so you cannot tell whether to wait or leave; and content arriving into an empty box makes the page jump.
+
+There is now one set of blocks (`mf_components.css` + `window.MFSkeleton`), shaped like the thing that is coming, so the real cards drop into exactly the space the placeholder held. The shimmer is a gradient sweep rather than an opacity pulse — dozens of boxes pulsing in step read as a fault light, a sweep reads as progress — and it stops entirely under `prefers-reduced-motion`.
+
+Empty states are the other half: they say what is missing and, where there is one, what to do about it.
+
+## Offline behaviour (PWA)
+
+MediaForge installs to a home screen and receives push notifications, but until now it was a PWA in name only: the service worker cached two files and never served them — there was no fetch handler at all — so the app went blank the moment the network hiccupped.
+
+It now handles fetches, with three deliberately different rules:
+
+| Request | Strategy |
+|---|---|
+| `/static/…` | Cache first, refresh in the background. A stylesheet from disk is the difference between rendering instantly and flashing unstyled |
+| Page navigations | Network first, cache as fallback, offline page as a last resort |
+| Everything else, **including `/api/`** | Network only, never cached |
+
+That last row is the important one. Caching API responses so the app "works offline" is tempting and would be actively harmful: a queue claiming three downloads are running while the server is unreachable, or a library listing full of files deleted this morning, is worse than an honest "you are offline". Stale operational data reads as truth.
+
+The offline page therefore shows **no data at all** and says so. Range requests (video) pass through untouched — the player relies on the server's own 206 handling, and a service worker "helping" there breaks seeking. Non-GET requests are never intercepted: a POST replayed from a cache would be a download queued twice.
+
+> **Offline playback — downloading episodes for a flight — is not implemented.** It needs Background Fetch (Chromium only), range-request handling and a storage-quota story, and a half-built version that silently keeps the first 40 MB of a file is worse than not offering it.

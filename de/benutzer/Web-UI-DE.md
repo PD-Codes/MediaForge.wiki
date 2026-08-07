@@ -496,3 +496,45 @@ Admins können unter [Einstellungen → Allgemein](Konfiguration-DE#web-konsole)
 - **Hell/Dunkel-Theme** und responsives Layout für Mobilgeräte.
 - **Prefetch:** Ein Hintergrund-Worker wärmt alle 15 Minuten Browse-Listen, Poster und TMDB-Daten vor, damit die Startseite sofort lädt.
 - **Dev-Infos:** Beiträge in der Dev-Infos-Ansicht lassen sich einzeln als gelesen markieren; der Sidebar-Badge zeigt die Anzahl ungelesener Beiträge und aktualisiert sich sofort. Der Gelesen-Status gilt instanzweit, nicht pro Benutzer. Jeder Beitrag hat einen Typ: *Feature*, *Fix*, *Ankündigung*, *Warnung*, *Wichtig* oder *Release*. **Warnungen** erscheinen zusätzlich als ausblendbares Banner oben auf der Startseite. **Wichtig**-Beiträge zeigen dieses Banner **und** öffnen auf der Startseite ein Popup, das sich nicht wegklicken lässt — mit dem Bestätigen wird der Beitrag als gelesen markiert und die Dev-Infos-Seite geöffnet. Das Popup erscheint so lange erneut, bis der Beitrag als gelesen markiert ist (es ist keine browserlokale Ausblendung). **Release**-Beiträge kündigen eine Version an: Das Banner auf der Startseite zeigt die Überschrift, die Versionsnummer und einen **Zu den Updates**-Button, der direkt zu Einstellungen → Updates springt; auf der Dev-Infos-Seite steht der Text und darunter eine aufklappbare **Changelog**-Box mit den Release Notes dieser Version. Kein Popup.
+
+## „Weil du X gesehen hast"
+
+Eine persönliche Startseiten-Zeile aus dem, was ohnehin auf der Platte liegt — keine Bewertungen, kein kollaboratives Signal, kein Nutzergraph. MediaForge hat nichts davon, und so etwas aus dem Sehverhalten eines einzelnen Haushalts zu erfinden wäre Astrologie mit Fortschrittsbalken.
+
+Verlässlich ist dagegen: was du zu Ende gesehen hast, was in der Bibliothek liegt, und was der TMDB-Cache über beides schon weiß. Der zuletzt **beendete** Titel wird zum Ausgangspunkt (Aktualität schlägt „am meisten gesehen" — was jemand gestern Abend beendet hat, sagt mehr über heute als ein Marathon vor zwei Jahren), und Titel der Bibliothek mit gemeinsamen Genres werden vorgeschlagen, sortiert nach Überschneidung.
+
+Drei bewusste Grenzen:
+
+* Die Zeile **nennt ihren Ausgangspunkt** in der Überschrift. Sie ist die einzige Zeile der Startseite, die rät, und ein Vorschlag, den niemand auf einen Grund zurückführen kann, ist ein Vorschlag, dem niemand traut — X zu nennen macht aus einer schlechten Karte „falsch geraten" statt „warum steht das hier".
+* Schon gesehene Titel fallen raus, der Ausgangspunkt selbst ebenfalls.
+* Gibt es keinen Ausgangspunkt oder keine Genre-Information dazu, **erscheint die Zeile nicht**. Eine Überschrift ohne Inhalt darunter wirkt wie ein Fehler.
+
+Alles kommt aus den Caches — nie von der Platte, nie aus dem Netz. Die Startseite ist das Erste, was nach dem Login rendert, und eine Zeile, die auf einen Dateisystem-Durchlauf wartet, ist der Weg, auf dem eine Übersichtsseite sich schlechter anfühlt als die Liste, die sie ersetzt hat.
+
+In der Standardreihenfolge steht sie hinter „Weiterschauen": Was du bereits angefangen hast, schlägt alles, was hier erschlossen werden kann. Kinderkonten bekommen die Zeile gar nicht, da der Ausgangspunkt aus dem gemeinsamen Fortschritts-Topf käme.
+
+## Skeletons und Leerzustände
+
+Jede Seite hatte ihren eigenen Wartezustand erfunden — hier ein Spinner, dort „Lädt…", woanders eine leere Fläche. Drei Probleme, mit steigenden Kosten: Es sah nach drei Anwendungen aus; eine leere Fläche ist nicht von „hier ist nichts" zu unterscheiden, man weiß also nicht, ob man warten oder gehen soll; und Inhalt, der in eine leere Box fällt, lässt die Seite springen.
+
+Jetzt gibt es einen Satz Bausteine (`mf_components.css` + `window.MFSkeleton`), geformt wie das, was kommt — die echten Karten landen genau in dem Platz, den der Platzhalter gehalten hat. Das Schimmern ist ein Farbverlauf, der durchläuft, kein Aufblinken der Deckkraft: Dutzende gleichzeitig pulsende Kästen wirken wie eine Störungsanzeige, ein Durchlauf wirkt wie Fortschritt. Bei `prefers-reduced-motion` steht es still.
+
+Leerzustände sind die andere Hälfte: Sie sagen, was fehlt — und wo es einen gibt, auch den Weg dahin.
+
+## Offline-Verhalten (PWA)
+
+MediaForge lässt sich auf den Startbildschirm legen und empfängt Push-Nachrichten, war aber bislang nur dem Namen nach eine PWA: Der Service Worker legte zwei Dateien in den Cache und lieferte sie nie aus — es gab überhaupt keinen Fetch-Handler — die App wurde also weiß, sobald das Netz zuckte.
+
+Jetzt behandelt er Anfragen, mit drei bewusst verschiedenen Regeln:
+
+| Anfrage | Strategie |
+|---|---|
+| `/static/…` | Zuerst Cache, Auffrischung im Hintergrund. Ein Stylesheet von der Platte ist der Unterschied zwischen sofortigem Rendern und kurz ungestylt aufblitzen |
+| Seitenaufrufe | Zuerst Netz, dann Cache, zuletzt die Offline-Seite |
+| Alles andere, **inklusive `/api/`** | Nur Netz, nie gecacht |
+
+Die letzte Zeile ist die wichtige. API-Antworten zu cachen, damit die App „offline funktioniert", ist verlockend und wäre aktiv schädlich: Eine Warteschlange, die drei laufende Downloads behauptet, während der Server nicht erreichbar ist, oder eine Bibliotheksliste voller heute Morgen gelöschter Dateien, ist schlimmer als ein ehrliches „du bist offline". Veraltete Betriebsdaten liest man als Wahrheit.
+
+Die Offline-Seite zeigt deshalb **gar keine Daten** und sagt das auch. Range-Anfragen (Video) gehen unangetastet durch — der Player verlässt sich auf die 206-Behandlung des Servers, und ein Service Worker, der dort „hilft", zerstört das Spulen. Nicht-GET-Anfragen werden nie abgefangen: Ein aus dem Cache wiederholter POST wäre ein doppelt eingereihter Download.
+
+> **Offline-Wiedergabe — Episoden für einen Flug herunterladen — ist nicht umgesetzt.** Das braucht Background Fetch (nur Chromium), Range-Behandlung und ein Konzept für das Speicherkontingent; eine halbfertige Variante, die still die ersten 40 MB einer Datei behält, ist schlechter als gar keine.

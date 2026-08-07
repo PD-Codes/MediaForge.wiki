@@ -44,6 +44,9 @@ Danach öffnet sich `http://localhost:8080` — beim ersten Start wird ein Setup
 | [Encoding](Encoding-DE) | Video-Reencoding beim Download (H.264/H.265, HW-Beschleunigung, Encoding-Queue) |
 | [Module](Module-DE) | Modul-Manager & Module Store: Erweiterungen installieren, Vertrauensstufen, Abhängigkeiten |
 | [Backup](Backup-DE) | Vollständiges & selektives Backup/Restore (`.mfbackup`), verschlüsselte Secrets |
+| [Betrieb](Betrieb-DE) | Worker-Zustände, Schema-Migrationen, Datenbank-Snapshots & Rollback, Ruhezeiten, Diagnose |
+| [Audit-Log](Audit-Log-DE) | Nur anhängbares, hash-verkettetes Protokoll: wer wann was geändert hat |
+| [Regeln & Sprachen](Regeln-und-Sprachen-DE) | Bedingte Behandlung pro Titel/Anbieter, Sprachprofile pro Titel |
 | [Docker](Docker-DE) | Container-Deployment mit Compose |
 
 ## Entwickler-Dokumentation

@@ -114,3 +114,17 @@ If a job has a custom path that is unreachable:
 ## Notifications
 
 AutoSync fires the events `on_autosync` (new episodes are being downloaded), `on_sync_error`, `on_sync_hold` and `on_sync_resume` — configurable per service and user ([Notifications](Notifications)).
+
+## Dry run
+
+**Dry run** on a job card answers "what would this job do if it ran right now?" — and does none of it.
+
+The result shows how many episodes exist online, how many are already on disk, and per language exactly what would be queued (with a sample of the episodes and a count). Anything skipped because it is already in the queue is listed separately, with the reason.
+
+The point is the number. A job that is about to queue 200 episodes because of a filter typo says so **before** it does it, which is the one moment that is cheap to fix.
+
+Nothing is written. Not the queue, and — the part that is easy to get wrong — not the job's own bookkeeping either: `last_check`, `episodes_found`, the "new episodes" badge and the retry count are all left alone. A preview that resets those has changed the thing it was asked to describe, and the next real run would find nothing new.
+
+The same holds when the preview **fails**: an unreachable provider during a dry run does not set `last_error`, does not burn a retry, and does not fire an error notification for a run that never happened.
+
+It runs synchronously, so it can take a few seconds while the provider is fetched. A preview whose result has to be polled for is a preview nobody uses.

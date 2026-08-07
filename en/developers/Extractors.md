@@ -148,3 +148,25 @@ the full contract and the uninstall/cleanup behaviour.
 ## Captcha integration
 
 When an extractor detects a captcha page (`is_captcha_page` from `playwright/captcha.py`), it can call `solve_captcha(...)`. If the call runs inside the queue worker, the `queue_id` is set via thread-local — which makes the solving **interactive in the WebUI** (live screenshot + click forwarding). Chromium runs with stealth patches, network ad blocking and protection against ad overlays.
+
+## Provider contract tests
+
+A provider breaks in a very specific way: the site quietly changes its markup, the parser stops finding episodes, and Auto-Sync starts reporting "could not read the series page". Nothing in the codebase changed, so nothing in CI noticed — the first signal is an issue from somebody whose downloads stopped three days ago.
+
+Two checks close that gap, and they are deliberately separate.
+
+**Offline** (`tests/test_provider_contracts.py`, part of the normal suite). Parses the recorded fixtures in `tests/contracts/` and asserts the parser still extracts what it used to — episode URLs still match the provider's `episode_pattern`, seasons and episodes are still found. This catches **our** regressions: a refactor that breaks episode extraction fails the pull request that introduced it. No network, so it runs everywhere.
+
+**Live** (`MEDIAFORGE_CONTRACT_LIVE=1`, the `provider-contracts.yaml` workflow, daily). Fetches the real page and checks the *shape* of what comes back. This catches **their** changes. It is not in `ci.yaml` on purpose: a site being down would otherwise fail an unrelated pull request, and a check that fails for reasons the author cannot fix is one the team learns to ignore and then disables. It reports by commenting on a single open `provider-contract` issue rather than opening one a day.
+
+Counts are compared with a floor, not for equality — a series gains episodes, and a check that fires because a new one aired is a check nobody trusts. What must not change is that there *are* episodes, seasons and a title.
+
+### Recording a fixture
+
+```bash
+python tests/contracts/record.py aniworld https://aniworld.to/anime/stream/<slug>
+```
+
+The recorder strips scripts and inline handlers, and **refuses** to save a page that carries session markers (`logout`, `csrf`, …) or one the parser found no episodes in — recording a broken parse would pin the broken state as the expected one. Nothing from an adult provider goes in there; the fixtures are committed to a public repository.
+
+When the live check fails and the offline one passes, the site changed: fix the parser, re-record, and the offline test now guards the new shape.

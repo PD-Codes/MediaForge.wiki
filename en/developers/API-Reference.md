@@ -87,6 +87,8 @@ All internal endpoints require a logged-in session; POST/PUT/DELETE require `Con
 | POST | `/api/queue/pause` / `/api/queue/resume` | Global pause |
 | POST | `/api/queue/<id>/cancel` / `restart` / `skip-episode` / `retry-episode` / `move` | Actions |
 | DELETE | `/api/queue/<id>` / `/api/queue/completed` | Delete an entry / all finished entries |
+| POST | `/api/autosync/<id>/dry-run` | What the job would do right now: episodes online/local, what would be queued per language, what was skipped. Writes nothing — not the queue, not the job's own bookkeeping, not even on failure |
+| POST | `/api/queue/bulk` | One action (`cancel`/`remove`/`retry`/`top`/`bottom`) on up to 500 ids; every id is reported individually in `succeeded`/`failed` |
 
 ### AutoSync
 
@@ -174,3 +176,87 @@ Backed by `web/crunchyroll_service.py` — a thread-safe client cache (6 h re-lo
 | GET | `/api/history/facets` | Providers and languages present in the history, for the filter dropdowns |
 | GET | `/api/media/incomplete` | One page of incomplete or ignored series: `?view=incomplete\|ignored&page=&per_page=&q=` |
 | GET | `/api/stats/queue`, `/api/stats/sync`, `/api/stats/general` | Individual statistics sections |
+
+### Health probes (no authentication)
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/healthz` | Liveness. `{"status": "ok"}` while the process is up |
+| GET | `/readyz` | Readiness. `200` when the database answers, `503` when it does not |
+
+Both are deliberately login-exempt (Docker `HEALTHCHECK`, k8s probes, external monitors have no session) and return a **single status string and nothing else** — no version, no worker names, no error text. The detailed view is admin-gated at `/api/ops/workers`.
+
+### Operations *(all admin)*
+
+Registered by `web/routes/ops.py`. Every endpoint below is listed in that module's `ADMIN_ONLY_OPS_ENDPOINTS`, which `app.py` folds into `_admin_only` — importing the set instead of re-typing it is what stops a new endpoint from being registered but unprotected (asserted by `tests/test_ops.py`).
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/ops/audit` | Audit entries; `?q=&category=&severity=&since=&until=&limit=&offset=` |
+| GET | `/api/ops/audit/stats` | Totals, per-category counts, available categories/severities |
+| GET | `/api/ops/audit/verify` | Recompute the hash chain; reports the first mismatching row |
+| GET | `/api/ops/audit/export` | CSV of the filtered view |
+| GET/POST | `/api/ops/groups` | List / create groups |
+| PUT/DELETE | `/api/ops/groups/<id>` | Update / delete a group (built-ins refuse both) |
+| PUT | `/admin/api/users/<id>/groups` | Set a user's custom group membership |
+| GET | `/api/ops/schema` | Migration status + snapshot list |
+| POST | `/api/ops/snapshots` | Create a manual snapshot |
+| GET | `/api/ops/snapshots/<id>/verify` | Open read-only and prove it is restorable |
+| POST | `/api/ops/snapshots/<id>/restore` | Replace the live database (restart required) |
+| DELETE | `/api/ops/snapshots/<id>` | Delete a snapshot |
+| GET | `/api/ops/workers` | Worker heartbeats + health roll-up |
+| GET/POST | `/api/ops/maintenance` | List (incl. currently active limits) / create a window |
+| PUT/DELETE | `/api/ops/maintenance/<id>` | Update / delete a window |
+| GET | `/api/ops/diagnostics` | Scrubbed diagnostic bundle (ZIP download) |
+| GET | `/api/ops/profile/export` | Settings profile as plain JSON (secret-free, allowlisted) |
+| POST | `/api/ops/profile/preview` | Validate an uploaded profile and report what it would change |
+| POST | `/api/ops/profile/import` | Apply a profile, optionally limited to `keys` |
+| GET/POST | `/api/ops/rules` | List (incl. field/operator/action catalogue) / create a rule |
+| PUT/DELETE | `/api/ops/rules/<id>` | Update / delete a rule |
+| POST | `/api/ops/rules/test` | Evaluate the saved rules against a hypothetical context |
+| GET/POST | `/api/ops/language-profiles` | List (incl. bindings) / create a profile |
+| PUT/DELETE | `/api/ops/language-profiles/<id>` | Update / delete a profile |
+| POST | `/api/ops/language-profiles/bind` | Bind or unbind a title (`profile_id: null` unbinds) |
+
+See [Operations](Operations), [Audit Log](Audit-Log) and [Rules & Languages](Rules-and-Languages) for what these do.
+
+## Versioning, scopes and the spec
+
+### The specification is generated, not written
+
+`GET /api/v1/openapi.json` describes every endpoint, its path parameters and the scope it requires. It is built from the routes that are actually registered, so it cannot drift from the code — a specification maintained separately from the implementation is a specification that is wrong.
+
+It is readable **without a key**, on purpose: a client cannot know which scopes to ask for until it can read the spec, and the document describes shapes rather than data.
+
+### Deprecation policy
+
+A v1 endpoint is never removed and never changes shape in a breaking way. Anything that has to change appears under a new path. Anything on its way out answers with a `Deprecation` header for at least one minor release before it stops being documented.
+
+### Scoped API keys
+
+The original `external_api_key` is all-or-nothing: whatever can read `/api/v1/status` can also read the whole library and the download history. A Home Assistant dashboard and a script that manages downloads got identical credentials, and revoking one meant revoking both.
+
+A **scoped key** (Settings → API) carries only the scopes you pick:
+
+| Scope | Opens |
+|---|---|
+| `status:read` | `/api/v1/status` |
+| `queue:read` | queue, single queue item, upscale queue |
+| `library:read` | library, series, movies, mediascan |
+| `history:read` | download history |
+| `stats:read` | statistics |
+| `autosync:read` | Auto-Sync jobs |
+| `uptime:read` | uptime monitor |
+| `update:read` | update status |
+
+Three properties matter:
+
+* **Hashed.** Only a SHA-256 is stored. The plaintext is shown once, at creation, and cannot be recovered — a stolen database must not hand over working credentials. This is why the old key could not simply grow a scopes column: it is stored in clear text by design, because the settings page displays it.
+* **Individually revocable and expirable.** An unparseable expiry counts as expired rather than being ignored; the alternative lets a malformed date make a key eternal.
+* **Unknown scopes are dropped on save.** A scope nothing checks looks granted and does nothing.
+
+An authenticated key without the required scope gets **403**, not 401. The credential was fine, the permission was not, and conflating the two sends people to regenerate a key that was never the problem.
+
+The legacy key keeps working and grants every scope. Breaking every existing integration to introduce scopes would be a poor trade, so scoped keys are an upgrade, not an imposition.
+
+> **Fixed along the way:** the login-exemption list named seven of the thirteen v1 endpoints by hand. The other six — autosync, uptime, update-status, mediascan, upscale, history — were wrapped in `login_required`, which answers `/api/` paths with a bare 401. A caller with a perfectly valid API key was told its key was wrong, and the obvious next step (regenerating it) changed nothing. The list is now derived from the endpoint→scope map, so a new v1 endpoint cannot be born broken the same way.

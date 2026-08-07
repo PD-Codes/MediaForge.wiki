@@ -110,3 +110,71 @@ Module erweitern die Liste zur Laufzeit über **`register_sensitive_keys(keys)`*
 - `get_setting(key, default)` / `set_setting(key, value)` / `delete_setting(key)` — zentrale Settings-API (ver-/entschlüsselt transparent); `get_json_setting()` / `set_json_setting()` für JSON-Werte.
 - Queue-Claiming (`claim_next_queued`) nutzt eine eigene Verbindung mit atomarem `UPDATE … WHERE status='queued'`, damit nie zwei Worker denselben Auftrag greifen; die Upscale-/Encoding-Claims kommen mit dem oben beschriebenen wechselseitigen Ausschluss dazu.
 - `get_encoding_ffmpeg_opts()` übersetzt die Encoding-Einstellungen in fertige FFmpeg-Argumente (inkl. Expert-Flag-Parser).
+
+## Aufbau
+
+Die Persistenzschicht ist das Paket `mediaforge/web/db/`, kein einzelnes Modul. Früher war es eine `db.py` mit 6939 Zeilen — die Datei, in der jede Suche am längsten dauerte, die die meisten Merge-Konflikte erzeugte und an der ein Fehler die ganze App mitnimmt. Nichts davon lag daran, dass der Code kompliziert wäre, sondern nur daran, dass alles in einer Datei wohnte.
+
+Die Aufteilung erfolgt **nach Domäne und ist ein reines Verschieben**: Jede Funktion ist das, was sie war, in einer Datei, die nach der Tabellenfamilie benannt ist, die sie anfasst.
+
+| Modul | Zuständig für |
+|---|---|
+| `_core` | Verbindungen, WAL-Pragmas, Instanz-Lock, Verschlüsselung von Geheimnissen |
+| `users` | Konten, Rollen, SSO-Identitäten |
+| `queue` | Die Download-Warteschlange |
+| `paths` | Eigene Download-Pfade |
+| `language_groups` | Die **Tabelle** der Fallback-Gruppen (das Vokabular liegt in `web/language_groups.py`) |
+| `autosync` | Auto-Sync-Jobs |
+| `history` | Episodenweiser Download-Verlauf und dessen Aufbewahrung |
+| `stats` | Auswertungen über Warteschlange, Verlauf und Bibliothek |
+| `favourites`, `seerr` | Favoriten, ausgeblendete Seerr-Anfragen |
+| `library` | Scan-Cache und Ignorierliste |
+| `settings` | `app_settings`, verschlüsselte Werte, Änderungs-Listener |
+| `notifications`, `push`, `ui_prefs` | Tabellen der Benutzereinstellungen |
+| `caches`, `browse_cache` | TMDB-/Provider-/Browse-Ergebniscaches |
+| `calendar` | Tabellen des Kalender-Watchers |
+| `upscale`, `encoding` | Die zwei Nachbearbeitungs-Warteschlangen |
+| `misc` | Wiedergabe-/Lesefortschritt, Lesezeichen, UpTime-Heartbeats, Dev-Infos |
+
+**Importiert wird aus `mediaforge.web.db`, nie aus einem Untermodul.** `db/__init__.py` exportiert alle rund 280 öffentlichen Namen weiter, damit jedes bestehende `from ..db import x` weiterläuft; in welcher Datei eine Funktion liegt, ist ein Interna — eine Funktion zwischen Domänen zu verschieben darf keine brechende Änderung sein.
+
+Der Abhängigkeitsgraph der Untermodule ist ein **DAG** — `_core` unten, dann `ui_prefs` → `settings` → `users`, `push` → `notifications`, `encoding` → `upscale` — deshalb ist die Importreihenfolge in `__init__.py` stabil und es gibt keine verzögerten Importe, die einen Zyklus umgehen. `tests/test_db_package.py` sichert den DAG ab, die Vollständigkeit der Re-Exporte und dass kein Untermodul wieder über ~1200 Zeilen wächst.
+
+> **Wissenswerte Falle:** `db/language_groups.py` und `web/language_groups.py` heißen gleich und liegen einen Punkt auseinander. Innerhalb des Pakets importiert `from .language_groups import ...` sich **selbst**; das Modul mit Präfix und Kettenauflösung ist `..language_groups`. Zwei Funktionen trugen genau diesen Fehler nach der Aufteilung und scheiterten beim ersten Aufruf.
+
+## Schema-Migrationen
+
+Seit `web/dbmigrate.py` sind Schemaänderungen **versioniert**. Eine Tabelle `schema_migrations` hält `(version, name, applied_at, app_version, baselined)` fest.
+
+- Migrationen werden mit einer dauerhaften Nummer über den Dekorator `@migration(n, "name")` in `dbmigrate.py` registriert und laufen **einmalig beim Start, vor jedem `init_*_db()`**. Diese Reihenfolge trägt: `run_pending()` unterscheidet „frische Datenbank“ von „bestehende Datenbank“ anhand von Tabellen, die der alte Code angelegt hat. Ruft man es nach diesen Funktionen auf, sieht eine brandneue Datenbank alt aus und jede Migration wird als angewendet vermerkt, ohne zu laufen.
+- Jede Migration läuft in **einer eigenen Transaktion**. Scheitert eine, bleibt jede frühere committet und die gescheiterte wird vollständig zurückgenommen — eine korrigierte Version setzt genau dort an. Eine gescheiterte Migration wird protokolliert, ist aber nicht fatal.
+- Datenbanken, die älter als die Engine sind, werden bei `BASELINE_VERSION` (1) **baselined** — dem Schema, das der `init_*_db()`-Pfad erzeugt. Migrationen oberhalb der Baseline laufen immer, denn sie legen Tabellen an, die keine `init_*_db()`-Funktion kennt.
+- Migrationsrümpfe dürfen nie `commit()` aufrufen (die Engine besitzt die Transaktion) und nie auf Modulebene aus `db.py` importieren (Zirkelbezug).
+
+### Snapshots
+
+`dbmigrate.snapshot()` schreibt eine in sich geschlossene Kopie nach `~/.mediaforge/db_snapshots/` — über die **Online-Backup-API von SQLite**, nicht per `shutil.copy`. Im WAL-Modus liegt ein Teil des committeten Zustands in der `-wal`-Datei; eine reine Dateikopie ergäbe eine gültige Datenbank, der still die neuesten Transaktionen fehlen.
+
+Vor jeder ausstehenden Migration und vor jedem Zurückspielen wird automatisch ein Snapshot angelegt; automatische werden auf die zehn neuesten begrenzt, manuelle nie. `verify_snapshot()` öffnet schreibgeschützt und fährt `integrity_check` + `foreign_key_check` + Zeilenzahlen; `restore_snapshot()` verweigert den Dienst, wenn das nicht besteht, entfernt die `-wal`/`-shm`-Beidateien der laufenden DB (ein übriggebliebenes WAL würde Transaktionen einspielen, die der Snapshot bewusst nicht enthält) und verlangt danach einen Neustart.
+
+Snapshot-IDs kommen aus einer HTTP-Route und sind damit nicht vertrauenswürdig: `_snapshot_path()` weist alles mit Trennzeichen oder `..` ab und prüft, dass das aufgelöste Elternverzeichnis das Snapshot-Verzeichnis ist.
+
+## Tabellen aus der Migrations-Engine
+
+| Tabelle | Migration | Zweck |
+|---|---|---|
+| `schema_migrations` | — | Versionsführung |
+| `user_groups`, `user_group_members` | 2 | Berechtigungen + Bibliotheks-Bereich (siehe [Authentifizierung](Authentifizierung-DE)) |
+| `download_rules` | 3 | Regel-Engine (`web/rules.py`) |
+| `language_profiles`, `title_language_profile` | 4 | Sprachprofile pro Titel (`web/langprofiles.py`) |
+| `maintenance_windows` | 5 | Zeitabhängige Worker-Grenzen (`web/maintenance.py`) |
+| `worker_heartbeats` | 6 | Worker-Lebenszeichen (`web/worker_registry.py`) |
+| `api_keys` | 7 | API-Schlüssel mit Scopes — gespeichert wird nur der Hash |
+
+`user_group_members` hat **keinen** Fremdschlüssel auf `users`, aus demselben Grund wie `user_ui_prefs` (der Pseudo-Benutzer 0 im No-Auth-Betrieb). `delete_user()` räumt die Tabelle deshalb ausdrücklich — SQLite vergibt Benutzer-IDs wieder, und die *Rechte* eines gelöschten Kontos zu erben ist die schlimmste Variante dieses Fehlers.
+
+`title_language_profile` deklariert `ON DELETE CASCADE`, die Kaskade greift aber nie, weil `PRAGMA foreign_keys` auf jeder Verbindung aus ist; `langprofiles.delete_profile()` löscht die Bindungen selbst.
+
+## Die Audit-Datenbank
+
+Das Audit-Log ist eine **eigene Datenbankdatei**, `~/.mediaforge/audit.db` (`web/audit.py`) — das Warum steht unter [Audit-Log](Audit-Log-DE). Sie ist auf Datenbankebene nur anhängbar (`BEFORE UPDATE`/`BEFORE DELETE`-Trigger), pro Zeile hash-verkettet und wird von einem Hintergrund-Thread aus einer begrenzten Warteschlange geschrieben, damit ein Audit-Eintrag den protokollierten Request weder verlangsamen noch scheitern lassen kann. Das Kürzen nach Aufbewahrungsfrist öffnet dafür ausdrücklich eine Torzeile, die der Lösch-Trigger prüft, und schließt sie in derselben Transaktion.

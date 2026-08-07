@@ -24,7 +24,7 @@ Ein Modul ist ein Ordner unter `web/thirdparties/<name>/` mit einer Funktion
 | `register_site_mirrors` | `mirrors` | Mirror-Domains einer Seite, mit automatischem Failover |
 | `register_cineinfo_source` | `web.cineinfo.registry` | Eine Metadatenquelle neben TMDB |
 | `register_subtitle_source` | `subtitle_sources` | Eine externe Untertitelquelle im Download-Pfad, neben der eingebauten OpenSubtitles-Abfrage |
-| `register_monitor_site` | `web.uptime_monitor` | Eine Karte auf dem UpTime-Dashboard, geprüft wie die eingebauten Seiten. `enabled_setting_default=False` übergeben, wenn der `enabled_setting_key` opt-in ist; Standard ist `True` (eine installierte Modul-Quelle ist an) |
+| `register_monitor_site` | `web.uptime_monitor` | Eine Karte auf dem UpTime-Dashboard **und** eine Zeile im DNS-Test (beide lesen denselben `_MONITOR_SITES`-Eintrag) -- ein Aufruf deckt beides ab. `enabled_setting_default=False` übergeben, wenn der `enabled_setting_key` opt-in ist; Standard ist `True` (eine installierte Modul-Quelle ist an) |
 | `register_image_hosts` | `web.routes.image_proxy` | Eigene Bild-CDN-Host(s)/Domain(s) auf der Allowlist des `/api/img`-Proxys -- erforderlich, damit eine vom Modul zurückgegebene `poster_url` überhaupt lädt, da der Proxy nur von erlaubten Hosts abruft |
 | `register_notification_channel` | `web.thirdparties.registry` | Einen Benachrichtigungskanal neben Telegram/Pushover/Discord/ntfy |
 | `register_event_hook` | `web.thirdparties.registry` | Einen Callback auf App-Ereignisse (Download fertig, Queue-Eintrag fehlgeschlagen, …) |

@@ -87,6 +87,8 @@ Alle internen Endpoints erfordern eine eingeloggte Session; POST/PUT/DELETE verl
 | POST | `/api/queue/pause` / `/api/queue/resume` | Globale Pause |
 | POST | `/api/queue/<id>/cancel` / `restart` / `skip-episode` / `retry-episode` / `move` | Aktionen |
 | DELETE | `/api/queue/<id>` / `/api/queue/completed` | Eintrag bzw. alle erledigten löschen |
+| POST | `/api/autosync/<id>/dry-run` | Was der Job jetzt täte: Episoden online/lokal, was pro Sprache eingereiht würde, was übersprungen wurde. Schreibt nichts — weder Warteschlange noch Job-Zustand, auch nicht im Fehlerfall |
+| POST | `/api/queue/bulk` | Eine Aktion (`cancel`/`remove`/`retry`/`top`/`bottom`) auf bis zu 500 IDs; jede ID wird einzeln in `succeeded`/`failed` gemeldet |
 
 ### AutoSync
 
@@ -174,3 +176,87 @@ Basiert auf `web/crunchyroll_service.py` — ein thread-sicherer Client-Cache (6
 | GET | `/api/history/facets` | Im Verlauf vorkommende Provider und Sprachen für die Filter-Auswahl |
 | GET | `/api/media/incomplete` | Eine Seite unvollständiger bzw. ignorierter Serien: `?view=incomplete\|ignored&page=&per_page=&q=` |
 | GET | `/api/stats/queue`, `/api/stats/sync`, `/api/stats/general` | Einzelne Statistik-Abschnitte |
+
+### Health-Probes (ohne Authentifizierung)
+
+| Methode | Pfad | Beschreibung |
+|---|---|---|
+| GET | `/healthz` | Lebenszeichen. `{"status": "ok"}`, solange der Prozess läuft |
+| GET | `/readyz` | Bereitschaft. `200`, wenn die Datenbank antwortet, sonst `503` |
+
+Beide sind bewusst vom Login ausgenommen (Docker-`HEALTHCHECK`, k8s-Probes und externe Monitore haben keine Sitzung) und geben **genau eine Statuszeichenkette zurück und sonst nichts** — keine Version, keine Worker-Namen, keinen Fehlertext. Die ausführliche Sicht liegt admin-geschützt unter `/api/ops/workers`.
+
+### Betrieb *(alles Admin)*
+
+Registriert von `web/routes/ops.py`. Jeder Endpunkt steht in `ADMIN_ONLY_OPS_ENDPOINTS` dieses Moduls, das `app.py` in `_admin_only` einmischt — das Set zu importieren statt abzutippen ist das, was verhindert, dass ein neuer Endpunkt registriert, aber ungeschützt ist (durch `tests/test_ops.py` abgesichert).
+
+| Methode | Pfad | Beschreibung |
+|---|---|---|
+| GET | `/api/ops/audit` | Audit-Einträge; `?q=&category=&severity=&since=&until=&limit=&offset=` |
+| GET | `/api/ops/audit/stats` | Summen, Zählung je Kategorie, verfügbare Kategorien/Schweregrade |
+| GET | `/api/ops/audit/verify` | Hash-Kette nachrechnen; meldet die erste abweichende Zeile |
+| GET | `/api/ops/audit/export` | CSV der gefilterten Ansicht |
+| GET/POST | `/api/ops/groups` | Gruppen auflisten / anlegen |
+| PUT/DELETE | `/api/ops/groups/<id>` | Gruppe ändern / löschen (eingebaute verweigern beides) |
+| PUT | `/admin/api/users/<id>/groups` | Eigene Gruppenmitgliedschaft eines Benutzers setzen |
+| GET | `/api/ops/schema` | Migrationsstatus + Snapshot-Liste |
+| POST | `/api/ops/snapshots` | Manuellen Snapshot anlegen |
+| GET | `/api/ops/snapshots/<id>/verify` | Schreibgeschützt öffnen und Rückspielbarkeit nachweisen |
+| POST | `/api/ops/snapshots/<id>/restore` | Laufende Datenbank ersetzen (Neustart nötig) |
+| DELETE | `/api/ops/snapshots/<id>` | Snapshot löschen |
+| GET | `/api/ops/workers` | Worker-Herzschläge + Gesundheitsüberblick |
+| GET/POST | `/api/ops/maintenance` | Auflisten (inkl. gerade aktiver Grenzen) / Fenster anlegen |
+| PUT/DELETE | `/api/ops/maintenance/<id>` | Fenster ändern / löschen |
+| GET | `/api/ops/diagnostics` | Bereinigtes Diagnosepaket (ZIP-Download) |
+| GET | `/api/ops/profile/export` | Einstellungsprofil als reines JSON (ohne Geheimnisse, Positivliste) |
+| POST | `/api/ops/profile/preview` | Hochgeladenes Profil prüfen und melden, was sich ändern würde |
+| POST | `/api/ops/profile/import` | Profil übernehmen, optional auf `keys` beschränkt |
+| GET/POST | `/api/ops/rules` | Auflisten (inkl. Feld-/Operator-/Aktionskatalog) / Regel anlegen |
+| PUT/DELETE | `/api/ops/rules/<id>` | Regel ändern / löschen |
+| POST | `/api/ops/rules/test` | Gespeicherte Regeln gegen einen gedachten Kontext auswerten |
+| GET/POST | `/api/ops/language-profiles` | Auflisten (inkl. Bindungen) / Profil anlegen |
+| PUT/DELETE | `/api/ops/language-profiles/<id>` | Profil ändern / löschen |
+| POST | `/api/ops/language-profiles/bind` | Titel binden oder lösen (`profile_id: null` löst) |
+
+Was diese Endpunkte tun, steht unter [Betrieb](Betrieb-DE), [Audit-Log](Audit-Log-DE) und [Regeln & Sprachen](Regeln-und-Sprachen-DE).
+
+## Versionierung, Scopes und die Spezifikation
+
+### Die Spezifikation wird erzeugt, nicht geschrieben
+
+`GET /api/v1/openapi.json` beschreibt jeden Endpunkt, seine Pfadparameter und den benötigten Scope. Sie wird aus den tatsächlich registrierten Routen gebaut und kann daher nicht vom Code abweichen — eine Spezifikation, die getrennt von der Implementierung gepflegt wird, ist eine falsche Spezifikation.
+
+Sie ist **ohne Schlüssel** lesbar, und das mit Absicht: Ein Client kann nicht wissen, welche Scopes er anfragen muss, bevor er die Spezifikation lesen kann, und das Dokument beschreibt Formen, keine Daten.
+
+### Deprecation-Politik
+
+Ein v1-Endpunkt wird nie entfernt und ändert nie brechend seine Form. Was sich ändern muss, erscheint unter einem neuen Pfad. Was ausläuft, antwortet mindestens eine Minor-Version lang mit einem `Deprecation`-Header, bevor es aus der Dokumentation verschwindet.
+
+### API-Schlüssel mit Scopes
+
+Der ursprüngliche `external_api_key` ist alles-oder-nichts: Was `/api/v1/status` lesen kann, liest auch die ganze Bibliothek und den Download-Verlauf. Ein Home-Assistant-Dashboard und ein Skript, das Downloads verwaltet, bekamen identische Zugangsdaten, und einen zu widerrufen hieß, beide zu widerrufen.
+
+Ein **Schlüssel mit Scopes** (Einstellungen → API) trägt nur, was du auswählst:
+
+| Scope | Öffnet |
+|---|---|
+| `status:read` | `/api/v1/status` |
+| `queue:read` | Warteschlange, einzelner Eintrag, Upscale-Warteschlange |
+| `library:read` | Bibliothek, Serien, Filme, MediaScan |
+| `history:read` | Download-Verlauf |
+| `stats:read` | Statistiken |
+| `autosync:read` | Auto-Sync-Jobs |
+| `uptime:read` | UpTime-Monitor |
+| `update:read` | Update-Status |
+
+Drei Eigenschaften sind wichtig:
+
+* **Gehasht.** Gespeichert wird nur ein SHA-256. Der Klartext wird einmal beim Anlegen gezeigt und ist danach nicht wiederherstellbar — eine gestohlene Datenbank darf keine funktionierenden Zugangsdaten herausgeben. Genau deshalb konnte der alte Schlüssel nicht einfach eine Scopes-Spalte bekommen: Er liegt bewusst im Klartext, weil die Einstellungsseite ihn anzeigt.
+* **Einzeln widerrufbar und befristbar.** Ein nicht lesbares Ablaufdatum gilt als abgelaufen statt ignoriert zu werden; die Alternative macht aus einem Tippfehler einen ewigen Schlüssel.
+* **Unbekannte Scopes werden beim Speichern verworfen.** Ein Scope, den nichts prüft, sieht gewährt aus und tut nichts.
+
+Ein authentifizierter Schlüssel ohne den nötigen Scope bekommt **403**, nicht 401. Die Zugangsdaten waren in Ordnung, die Berechtigung nicht — die beiden zu vermischen schickt Leute dazu, einen Schlüssel neu zu erzeugen, der nie das Problem war.
+
+Der alte Schlüssel funktioniert weiter und gewährt alle Scopes. Jede bestehende Integration zu brechen, um Scopes einzuführen, wäre ein schlechter Tausch.
+
+> **Nebenbei gefixt:** Die Login-Ausnahmeliste nannte sieben der dreizehn v1-Endpunkte von Hand. Die anderen sechs — autosync, uptime, update-status, mediascan, upscale, history — steckten in `login_required`, das `/api/`-Pfade mit einem nackten 401 beantwortet. Ein Aufrufer mit völlig gültigem API-Schlüssel bekam gesagt, sein Schlüssel sei falsch, und der naheliegende nächste Schritt (neu erzeugen) änderte nichts. Die Liste wird jetzt aus der Endpunkt→Scope-Zuordnung abgeleitet, damit ein neuer v1-Endpunkt nicht auf dieselbe Art kaputt geboren wird.

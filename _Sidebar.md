@@ -24,6 +24,9 @@
 - [Modules](Modules)
 - [Theme Packs](Theme-Packs)
 - [Backup](Backup)
+- [Operations](Operations)
+- [Audit Log](Audit-Log)
+- [Rules & Languages](Rules-and-Languages)
 - [Docker](Docker)
 - [Supported Sites](Supported-Sites)
 
@@ -65,6 +68,9 @@
 - [Module](Module-DE)
 - [Theme-Pakete](Theme-Packs-DE)
 - [Backup](Backup-DE)
+- [Betrieb](Betrieb-DE)
+- [Audit-Log](Audit-Log-DE)
+- [Regeln & Sprachen](Regeln-und-Sprachen-DE)
 - [Docker](Docker-DE)
 - [Unterstützte Seiten](Unterstuetzte-Seiten-DE)
 

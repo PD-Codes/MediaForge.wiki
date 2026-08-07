@@ -30,7 +30,17 @@ src/mediaforge/
 └── web/
     ├── app.py                 # Flask app: all routes, workers, create_app()
     ├── auth.py                # Login, setup, OIDC, user management, rate limit
-    ├── db.py                  # SQLite access, schema, settings (incl. encryption)
+    ├── db/                    # SQLite access, split by domain (see Database)
+    ├── dbmigrate.py           # Versioned schema migrations + database snapshots
+    ├── audit.py               # Append-only audit log in its own audit.db
+    ├── groups.py              # Permission sets + library scoping
+    ├── rules.py               # Conditional download handling
+    ├── langprofiles.py        # Per-title language fallback chains
+    ├── maintenance.py         # Time-of-day worker limits
+    ├── worker_registry.py     # Worker heartbeats
+    ├── error_explain.py       # Raw failure -> cause + next step
+    ├── diagnostics.py         # Scrubbed support bundle
+    ├── settings_profile.py    # Secret-free, shareable settings export
     ├── notifications.py       # Web Push, Telegram, Discord, Pushover, ntfy, WhatsApp
     ├── transcoder.py          # HLS live transcoding for the browser player
     ├── library_watcher.py     # watchdog-based library monitoring
@@ -141,8 +151,8 @@ on disable/uninstall:
 | `register_event_hook` | `web/thirdparties/registry.py` | A reaction to a lifecycle event (`on_completed`, `on_errors`, `on_autosync`, ...), fired from the same place |
 | `register_background_worker` | `web/thirdparties/registry.py` | A worker thread started and stopped with the module (and restarted when its settings change) |
 | `register_backup_category` | `web/backup.py` | The module's own tables in the Full/Selective backup |
-| `register_sensitive_keys` | `web/db.py` | Settings keys that are encrypted at rest |
-| `register_ui_pref_key` | `web/db.py` | A per-user UI preference stored on the account (`user_ui_prefs`), saved through `/api/user/preferences` and rendered into every page as `window._USER_PREFS` — the same mechanism as the core theme/dark-light/accent settings |
+| `register_sensitive_keys` | `web/db/settings.py` | Settings keys that are encrypted at rest |
+| `register_ui_pref_key` | `web/db/ui_prefs.py` | A per-user UI preference stored on the account (`user_ui_prefs`), saved through `/api/user/preferences` and rendered into every page as `window._USER_PREFS` — the same mechanism as the core theme/dark-light/accent settings |
 
 `register_restart_handler` (`web/restart.py`) also exists but is **not** part of
 this API: it is core-internal and only called by `web/app.py`.

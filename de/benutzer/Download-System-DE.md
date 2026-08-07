@@ -101,3 +101,22 @@ Vor jedem Auftrag prüft der Worker den freien Platz am Zielpfad. Unterschreitet
 ## Statistiken
 
 Pro Auftrag werden Durchschnittsgeschwindigkeit (MB/s) und Gesamtgröße erfasst; aggregierte Werte gibt es auf der Statistik-Seite (`/stats`).
+
+
+## Warum ist das fehlgeschlagen?
+
+Ein fehlgeschlagener Warteschlangeneintrag zeigt nicht mehr nur einen Traceback. Der Rohfehler wird einer von rund zwanzig **Ursachen** zugeordnet, und die Warteschlange zeigt zuerst die Ursache und einen konkreten nächsten Schritt; der Originaltext steht einen Klick darunter — den braucht ein Fehlerbericht.
+
+Abgedeckt sind Speicherplatz- und Rechteprobleme, Captcha und Drosselung, tote Hoster, fehlende Episoden oder Sprachen, DNS-/TLS-/Timeout-/Verbindungsfehler, die internen Watchdogs und ffmpeg. Was auf kein bekanntes Muster passt, wird als **unbekannt** mit dem Rohtext und ohne Ratschlag gemeldet — eine falsche Erklärung schickt einen dazu, das Falsche zu reparieren, und das ist schlimmer als gar keine.
+
+Fehler werden **nach Ursache gruppiert und gezählt**. Ein Zwölf-Episoden-Job, der zwölfmal scheiterte, scheiterte fast immer aus einem Grund; ihn einmal zu nennen ist der Unterschied zwischen einem Eintrag, den jemand liest, und einem, an dem man vorbeiscrollt.
+
+Die Zusammenfassung sagt außerdem, ob ein erneuter Versuch **überhaupt** lohnt. Ein Job, der zur Hälfte „kein Speicherplatz“ ist, wird durch Wiederholen nicht besser — deshalb wird das dann nicht als naheliegender nächster Schritt angeboten.
+
+## Sammelaktionen
+
+Mehrere Einträge auswählen und eine Aktion auf alle anwenden: **abbrechen**, **entfernen**, **erneut versuchen**, **nach oben**, **nach unten**.
+
+Jede ID wird einzeln verarbeitet und einzeln zurückgemeldet. Eine Auswahl von zwanzig, bei der ein Eintrag schon weg war, darf die anderen neunzehn nicht scheitern lassen — und „hat nicht geklappt“ ohne zu sagen, bei welchem, ist genau der Grund, warum man Sammelaktionen misstraut.
+
+Ein Kinderkonto darf **erneut versuchen** nicht nutzen, aus demselben Grund, aus dem es überhaupt keinen Download starten darf (siehe [Authentifizierung](Authentifizierung-DE)). Die übrigen Aktionen haben dieselbe Stellung wie die Einzelknöpfe, die sie bündeln.

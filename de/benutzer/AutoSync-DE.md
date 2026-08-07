@@ -114,3 +114,17 @@ Hat ein Job einen Custom Path und ist dieser nicht erreichbar:
 ## Benachrichtigungen
 
 AutoSync löst die Events `on_autosync` (neue Folgen werden geladen), `on_sync_error`, `on_sync_hold` und `on_sync_resume` aus — konfigurierbar pro Dienst und Benutzer ([Benachrichtigungen](Benachrichtigungen-DE)).
+
+## Testlauf
+
+**Testlauf** auf einer Job-Karte beantwortet „was würde dieser Job tun, wenn er jetzt liefe?" — und tut nichts davon.
+
+Das Ergebnis zeigt, wie viele Episoden online existieren, wie viele schon auf der Platte liegen, und pro Sprache genau, was eingereiht würde (mit einer Stichprobe der Episoden und einer Anzahl). Was übersprungen wird, weil es schon in der Warteschlange steht, steht separat dabei — mit Grund.
+
+Es geht um die Zahl. Ein Job, der wegen eines Filter-Tippfehlers gleich 200 Episoden einreihen würde, sagt das **vorher** — das ist der eine Moment, in dem es billig zu korrigieren ist.
+
+Geschrieben wird nichts. Weder in die Warteschlange noch — und das ist der leicht zu übersehende Teil — in den Job selbst: `last_check`, `episodes_found`, das „neue Episoden"-Abzeichen und der Wiederholungszähler bleiben unangetastet. Eine Vorschau, die das zurücksetzt, hat genau das verändert, was sie beschreiben sollte, und der nächste echte Lauf fände nichts Neues mehr.
+
+Dasselbe gilt, wenn die Vorschau **scheitert**: Ein nicht erreichbarer Anbieter setzt beim Testlauf kein `last_error`, verbraucht keinen Wiederholungsversuch und löst keine Fehlerbenachrichtigung für einen Lauf aus, den es nie gab.
+
+Der Testlauf läuft synchron und kann daher ein paar Sekunden dauern, solange der Anbieter abgefragt wird. Eine Vorschau, deren Ergebnis man abfragen muss, benutzt niemand.

@@ -63,3 +63,23 @@ Da alle im Raum **dieselbe Datei an derselben Stelle** schauen, teilt SyncPlay *
 - Alle verbinden sich mit **derselben Instanz**, Gäste brauchen also Netzwerkzugang dorthin (gleiches Netz oder eine erreichbare Adresse / Tunnel).
 - Es gibt **eine gemeinsame Qualität** pro Raum (kein zuschauer-individuelles Adaptive Bitrate).
 - Das Streaming nutzt denselben HLS-Transcoder wie der [Bibliothek](Bibliothek-DE)-Player.
+
+## Reaktionen
+
+Die Reaktionsleiste sendet in den Raum und ist bewusst **kein** Chat: Eine Reaktion ist ein Moment, kein Eintrag. Sie wird verteilt und vergessen statt an den Chatverlauf angehängt — so schiebt es das Gespräch nicht aus dem Verlauf, wenn zwanzig Leute an einem Cliffhanger dasselbe Emoji antippen. Genau das würde dazu führen, dass niemand mehr eins von beidem benutzt.
+
+Die Emoji-Auswahl ist fest. Freitext wäre ein zweiter Chat ohne Längenbegrenzung und ohne Moderation — direkt in die Videofläche jedes Teilnehmers gerendert.
+
+Begrenzt wird **pro Mitglied**, nicht pro Raum: Ein gemeinsames Kontingent würde einer begeisterten Person erlauben, alle anderen zu übertönen.
+
+> Die Leiste ist seit dem Bau der Raumseite in der Oberfläche und postete an einen Endpunkt, den es nie gab. Jeder Tipp war ein stiller 404 — und eine Reaktion, die nie ankommt, sieht genauso aus wie eine, die niemand gesendet hat. Beides ist jetzt aufeinander abgestimmt, und ein Test prüft, dass die Knöpfe im Template und die vom Server akzeptierte Menge übereinstimmen.
+
+## Einladungslinks
+
+Den Raumnamen zu teilen funktioniert, ist aber endgültig und nicht zurückzunehmen. Ein **Einladungslink** ist die widerrufbare Form: Er hat eine Laufzeit (bis zu einer Woche), optional ein Nutzungslimit, und lässt sich widerrufen, ohne den Raum unter denen umzubenennen, die schon drin sind.
+
+Erstellen darf nur der **Host**. Dass ein Gast weitere Einladungen verteilt, ist der Weg, auf dem ein privater Raum aufhört, privat zu sein.
+
+`…/syncplay?invite=<code>` füllt die Lobby mit dem Raum vor. Ein toter oder abgelaufener Code landet einfach in der normalen Lobby, statt zu sagen, dass er *einmal* gültig war — damit kann ein Besucher nichts anfangen, und es bestätigt, dass es den Raum gibt.
+
+Das Auflösen eines Links verbraucht keine Nutzung, erst ein erfolgreicher Beitritt. Sonst würde ein Seiten-Neuladen oder die Passwortabfrage des Raums eine Einmal-Einladung aufbrauchen.

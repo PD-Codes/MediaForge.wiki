@@ -150,3 +150,25 @@ steht im Abschnitt "Hosters (register_hoster)" von
 ## Captcha-Integration
 
 Erkennt ein Extraktor eine Captcha-Seite (`is_captcha_page` aus `playwright/captcha.py`), kann er `solve_captcha(...)` aufrufen. Läuft der Aufruf im Queue-Worker, ist über Thread-Local die `queue_id` gesetzt — dadurch wird die Lösung **interaktiv in der WebUI** angeboten (Live-Screenshot + Klick-Weiterleitung). Der Chromium läuft mit Stealth-Patches, Netzwerk-Adblock und Schutz gegen Ad-Overlays.
+
+## Provider-Vertragstests
+
+Ein Anbieter geht auf eine sehr bestimmte Art kaputt: Die Seite ändert still ihr Markup, der Parser findet keine Episoden mehr, und Auto-Sync meldet „konnte die Serienseite nicht lesen". Im Code hat sich nichts geändert, also ist in der CI nichts aufgefallen — das erste Signal ist ein Issue von jemandem, dessen Downloads seit drei Tagen stehen.
+
+Zwei Prüfungen schließen diese Lücke, und sie sind bewusst getrennt.
+
+**Offline** (`tests/test_provider_contracts.py`, Teil der normalen Suite). Parst die aufgezeichneten Fixtures in `tests/contracts/` und prüft, dass der Parser weiterhin dasselbe herausholt — Episoden-URLs passen noch auf das `episode_pattern` des Anbieters, Staffeln und Episoden werden gefunden. Das fängt **unsere** Regressionen: Ein Refactoring, das die Episodenerkennung bricht, lässt den Pull Request scheitern, der es eingeführt hat. Ohne Netz, läuft also überall.
+
+**Live** (`MEDIAFORGE_CONTRACT_LIVE=1`, Workflow `provider-contracts.yaml`, täglich). Holt die echte Seite und prüft die *Form* dessen, was zurückkommt. Das fängt **deren** Änderungen. Bewusst nicht in `ci.yaml`: Eine ausgefallene Seite würde sonst einen unbeteiligten Pull Request rot machen, und eine Prüfung, die aus Gründen scheitert, die der Autor nicht beheben kann, wird erst ignoriert und dann abgeschaltet. Gemeldet wird als Kommentar an einem einzigen offenen `provider-contract`-Issue statt täglich ein neues.
+
+Zahlen werden mit einer Untergrenze verglichen, nicht auf Gleichheit — eine Serie bekommt Episoden dazu, und eine Prüfung, die wegen einer neuen Folge anschlägt, glaubt niemand. Unverändert bleiben muss, dass es *überhaupt* Episoden, Staffeln und einen Titel gibt.
+
+### Fixture aufzeichnen
+
+```bash
+python tests/contracts/record.py aniworld https://aniworld.to/anime/stream/<slug>
+```
+
+Der Rekorder entfernt Skripte und Inline-Handler und **verweigert** eine Seite mit Sitzungsmerkmalen (`logout`, `csrf`, …) sowie eine, in der der Parser keine Episoden gefunden hat — einen kaputten Parse aufzuzeichnen würde den kaputten Zustand als den erwarteten festschreiben. Nichts von einem Erwachsenen-Anbieter kommt dort hinein; die Fixtures liegen in einem öffentlichen Repository.
+
+Scheitert die Live-Prüfung und die Offline-Prüfung nicht, hat sich die Seite geändert: Parser reparieren, neu aufzeichnen — danach schützt der Offline-Test die neue Form.

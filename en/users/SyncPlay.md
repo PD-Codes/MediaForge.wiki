@@ -63,3 +63,23 @@ Because everyone in a room watches the **same file at the same position**, SyncP
 - All participants connect to the **same instance**, so guests need network access to it (same network, or a reachable address / tunnel).
 - There is **one shared quality** for the room (no per-viewer adaptive bitrate).
 - Streaming uses the same HLS transcoder as the [Library](Library) player.
+
+## Reactions
+
+The reaction bar sends into the room and is deliberately **not** chat: a reaction is a moment, not a record. It is broadcast and forgotten rather than appended to the chat history, so twenty people tapping the same emoji at a cliffhanger does not push the conversation off the top of the log — which is the one thing that would make people stop using either feature.
+
+The emoji set is closed. Free text here would be a second chat with no length limit and no moderation, rendered straight into every participant's video stage.
+
+Rate limited **per member**, not per room: a shared budget would let one enthusiastic person drown out everybody else.
+
+> The bar has been in the UI since the room page was written, posting to an endpoint that did not exist. Every tap was a silent 404 — and a reaction that never arrives looks exactly like a reaction nobody else sent. The two are now in step, and a test asserts that the buttons in the template and the set the server accepts match.
+
+## Invite links
+
+Sharing the room name works, but it is forever and cannot be taken back. An **invite link** is the revocable form: it carries an expiry (up to a week), optionally a use limit, and can be revoked without renaming the room out from under the people already in it.
+
+Only the **host** can create one. A guest handing out further invites is how a private room stops being one.
+
+Following `…/syncplay?invite=<code>` prefills the lobby with the room. A dead or expired code simply lands on the normal lobby rather than saying the code *was* valid once — that is information a visitor has no use for and that confirms a room exists.
+
+Resolving a link does not spend a use; only a successful join does. Otherwise a page refresh, or being bounced by the room's password prompt, would burn a single-use invite.

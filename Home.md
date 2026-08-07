@@ -44,6 +44,9 @@ The UI opens at `http://localhost:8080` — on first start a setup token is prin
 | [Encoding](Encoding) | Video re-encoding on download (H.264/H.265, HW acceleration, encoding queue) |
 | [Modules](Modules) | Module Manager & Module Store: install extensions, trust tiers, dependencies |
 | [Backup](Backup) | Full & selective backup/restore (`.mfbackup`), encrypted secrets |
+| [Operations](Operations) | Worker states, schema migrations, database snapshots & rollback, quiet hours, diagnostics |
+| [Audit Log](Audit-Log) | Append-only, hash-chained record of who changed what and when |
+| [Rules & Languages](Rules-and-Languages) | Conditional handling per title/provider, per-title language profiles |
 | [Docker](Docker) | Container deployment with Compose |
 
 ## Developer Documentation
