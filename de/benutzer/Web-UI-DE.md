@@ -292,6 +292,8 @@ Die Suchleiste auf der Startseite durchsucht je nach gewählter Quelle:
 - **serienstream.to** — Seriensuche über serienstream.to
 - **FilmPalast** — Filmsuche über die Autocomplete-API; Treffer-URLs werden automatisch validiert (auch bei Umlauten im Titel)
 - **MegaKino** — Film- & Seriensuche über die megakino.to-JSON-API
+- **filmo.to** — Filmsuche über die serverseitig gerenderte Ergebnisseite (inkl. Poster)
+- **9anime** / **Aniwaves** — Anime-Seriensuche, rein englischsprachige Kataloge; werden nur abgefragt, wenn die Quelle aktiviert ist (standardmäßig aus, keine Altersbestätigung nötig)
 - **hanime** — Erwachsenen-Suche (18+); wird nur abgefragt, wenn die Quelle aktiviert ist
 
 ## Erweiterte Suche (TMDB Discover)

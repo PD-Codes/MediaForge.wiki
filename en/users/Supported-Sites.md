@@ -14,6 +14,9 @@ These are the websites you can pass URLs from:
 | SerienStream | serienstream.to | ✅ Working | Series, German/English dub (the old `s.to` domain was deactivated) |
 | FilmPalast | filmpalast.to | ✅ Working | Movies, German dub |
 | MegaKino | megakino.to | ✅ Working | Movies & series, German dub (one post = one season) |
+| filmo.to | filmo.to | ✅ Working | Movies, multiple languages per movie (unlike FilmPalast/MegaKino) |
+| 9anime | 9anime.or.at | ✅ Working | Anime series, **English only** — disabled by default, enable in Settings → Sources. No age confirmation: this is not an adult source |
+| Aniwaves | aniwaves.ru | ✅ Working | Anime series, **English only** — disabled by default, enable in Settings → Sources. No age confirmation: this is not an adult source |
 | hanime | hanime.tv | ✅ Working | **Adult / 18+**, disabled by default — enable in Settings with an age confirmation. Hentai; Japanese audio + subtitles; a franchise counts as one series |
 
 ## Video extractors
@@ -28,6 +31,9 @@ The video hosters used behind the scenes to deliver the stream:
 | Vidara | ✅ Working | 07/26 |
 | Veev | ✅ Working | 06/26 |
 | Vidavaca | ✅ Working | 07/26 |
+| Megaplay | ✅ Working | 08/26 |
+| EchoVideo | ✅ Working | 08/26 |
+| OneAnime | ✅ Working | 08/26 |
 | Filemoon | ⏳ Not implemented | — |
 | Doodstream | ⏳ Not implemented | — |
 | Vidsonic | ⏳ Not implemented | — |
@@ -43,6 +49,9 @@ The video hosters used behind the scenes to deliver the stream:
 - **SerienStream** — VOE, Vidoza
 - **FilmPalast** — VOE, Veev, Vidara
 - **MegaKino** — VOE, Vidara, Vidavaca
+- **filmo.to** — resolved per language through the site's own one-shot "mint" tokens, then handed to the matching hoster extractor
+- **9anime** — OneAnime (the site's own player on `my.1anime.site`, a plain MP4) and Megaplay; 9anime labels every server "HD", so the hoster is identified by the embed host, not by that label
+- **Aniwaves** — EchoVideo (the site calls it "Vidplay")
 - **hanime** — its own AES-128 HLS stream (no third-party hoster); metadata and the signed stream are resolved through a headless browser
 
 

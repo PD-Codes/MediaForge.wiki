@@ -274,6 +274,8 @@ The search bar on the home page queries, depending on the selected source:
 - **serienstream.to** — series search via serienstream.to
 - **FilmPalast** — movie search via the autocomplete API; result URLs are validated automatically (umlauts in titles are handled)
 - **MegaKino** — movie & series search via the megakino.to JSON API
+- **filmo.to** — movie search via the server-rendered results page (posters included)
+- **9anime** / **Aniwaves** — anime series search, English-only catalogues; only queried when the source is enabled (they ship off, no age confirmation needed)
 - **hanime** — adult (18+) search; only queried when the source is enabled
 
 ## Advanced search (TMDB Discover)

@@ -131,7 +131,7 @@ Native, built-in monitoring of the source sites — no external Uptime Kuma need
 | Timeout | Total time budget per check (5–120 s). Shared across a site's mirror failover walk, so several mirrors can no longer multiply this into *timeout × number of mirrors* |
 | Failure threshold | Consecutive failed checks before a site is reported **Offline** (1–10, default 2). A single timed-out or unreachable probe is held as *Degraded* until it fails this many rounds in a row — this is what stops a brief DNS/CDN hiccup from wrongly reporting an online site as offline. A confirmed block page always reports Offline immediately, regardless of this value |
 | Verify with full GET request | Off by default (a cheap HEAD is used). Enable for more reliable checks against the Cloudflare / DDoS-Guard front ends, which often answer HEAD with a challenge or hold the connection open — at the cost of downloading the page body each check |
-| Tracked sources | Choose which source sites (AniWorld, SerienStream, FilmPalast, MegaKino, hanime) are monitored |
+| Tracked sources | Choose which source sites (AniWorld, SerienStream, FilmPalast, MegaKino, filmo.to, 9anime, Aniwaves, hanime) are monitored |
 
 Each check uses the **same reachability + real-site verification as the [DNS test](Configuration#dns-settings)**, so a site counts as up only when the genuine content answers — an ISP/CUII block page is **not** treated as online. Checks always probe the site's canonical host first and still walk the mirror list on failure, but never pin the app's live traffic to a fallback mirror. States per site:
 

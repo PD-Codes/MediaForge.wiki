@@ -37,7 +37,7 @@ Alle Einstellungen werden in der Datenbank gespeichert; eine `.env`-Datei wird n
 
 ## 3. Erster Download
 
-1. Auf der **Startseite** in die Suchleiste den Titel eingeben. Über die Quellen-Auswahl kann zwischen AniWorld (Anime), SerienStream (Serien), FilmPalast (Filme), MegaKino (Filme & Serien) und hanime (18+, standardmäßig aus) gewechselt werden.
+1. Auf der **Startseite** in die Suchleiste den Titel eingeben. Über die Quellen-Auswahl kann zwischen AniWorld (Anime), SerienStream (Serien), FilmPalast (Filme), MegaKino (Filme & Serien), filmo.to (Filme), 9anime und Aniwaves (Anime, nur Englisch — beide standardmäßig aus) sowie hanime (18+, standardmäßig aus) gewechselt werden.
 2. Treffer anklicken — Staffeln und Episoden werden geladen.
 3. Episoden auswählen, **Sprache** und **Provider** wählen, optional einen eigenen Zielpfad (Custom Path).
 4. **Download** starten — der Auftrag landet in der Queue (Sidebar-Button „Queue“).
