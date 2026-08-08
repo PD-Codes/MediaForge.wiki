@@ -50,7 +50,7 @@ ep = prov.episode_cls(
 ep.download(cancel_event=event)        # blockiert; bricht bei gesetztem Event ab
 ```
 
-- **`provider_data`** (Property): Mapping `(Audio, Subtitles) → {Hoster → Embed-URL}` — Grundlage für Sprachprüfungen (z. B. in AutoSync) und die Hoster-Auswahl.
+- **`provider_data`** (Property): Mapping `(Audio, Subtitles) → {Hoster → Embed-URL}` — Grundlage für Sprachprüfungen (z. B. in AutoSync) und die Hoster-Auswahl. Die Episodenklasse eines Moduls darf stattdessen einen **einfachen String** als Key verwenden (`"German Dub" → {Hoster → Embed-URL}`); `/api/providers` nimmt so einen Key als das Label, das er schon ist.
 - **`download()`**: Extraktor aufrufen → Direktlink → yt-dlp/FFmpeg → Zieldatei gemäß `MEDIAFORGE_NAMING_TEMPLATE`; setzt Sprach-Tags (`deu`/`eng`/`jpn`) auf Audio-/Subtitle-Spuren. Der Pfad der fertigen Datei liegt danach in `_episode_path`.
 - Fortschritt wird global über `models/common/common.get_ffmpeg_progress()` veröffentlicht (Phase `download` = yt-dlp, `ffmpeg` = Muxing) — die Queue-UI und `/api/v1/status` lesen daraus.
 
@@ -92,11 +92,45 @@ Alle drei liegen in `models/aniworld_to/episode.py`. **Kein anderer Provider hat
 
 ## `models/common/`
 
-Die site-unabhängigen Teile, die sich alle Episodenmodelle teilen. `models/common/__init__.py` re-exportiert `ProviderData`, `check_downloaded`, `clean_title` sowie die gemeinsamen Episoden-Aktionen `download()` / `watch()` / `syncplay()` aus `common.py`.
+Die site-unabhängigen Teile, die sich alle Episodenmodelle teilen. `models/common/__init__.py` re-exportiert `ProviderData`, `check_downloaded`, `clean_title`, `loose_title_key`, `titles_match` sowie die gemeinsamen Episoden-Aktionen `download()` / `watch()` / `syncplay()` aus `common.py`.
+
+### `loose_title_key()` / `titles_match()` — gehört dieser Ordner zu diesem Titel?
+
+Zwei Helfer in `common.py` für die eine Frage, die jedes „Schon heruntergeladen"-Abzeichen stellt: Gehört dieser Ordner auf der Platte zu dieser Karte?
+
+- `loose_title_key(title)` reduziert einen Titel auf seine Buchstaben und Ziffern, kleingeschrieben — keine Leerzeichen, keine Satzzeichen, keine Bindestriche.
+- `titles_match(folder_name, title)` vergleicht die beiden losen Keys **in beide Richtungen**: Der Ordner-Key darf mit dem Titel-Key beginnen, oder der Titel-Key mit dem Ordner-Key. Die Gegenrichtung verlangt zusätzlich, dass der Ordner-Key mindestens 10 Zeichen lang ist — so kann ein Ordner `Naruto` nicht `Naruto Shippuden` für sich beanspruchen.
+
+Vier Aufrufstellen machten das vorher per Hand als `folder.name.lower().startswith(provider_title)`. Genau deshalb erschien ein Häkchen beim einen Provider und beim anderen nicht: Ein Serienordner ist nach dem Provider benannt, der ihn **zuerst** heruntergeladen hat, jede andere Schreibweise desselben Titels ging also daneben. `static/app.js` enthält den JS-Zwilling (`_looseTitleKey` + `_looseFolderHolds`), damit die Abzeichen im Browser mit dem Backend übereinstimmen.
+
+Bewusst außerhalb des Anspruchs: Titel ohne gemeinsames Präfix. `Attack on Titan` und `Shingeki no Kyojin` sind dieselbe Serie und werden hier nicht zusammenfinden — dafür braucht es eine Id, keine String-Akrobatik. Genau die liefert `web/library_aliases.py` (siehe unten); `titles_match()` bleibt eine reine String-Funktion, beide werden nebeneinander befragt.
+
+### `web/library_aliases.py` — unter welchen Namen ein Ordner zu finden ist
+
+Wo `titles_match()` endet, wird die Verbindung nachgeschlagen statt geraten. Jeder Bibliotheksordner wird **einmal** im Hintergrund gegen TMDB aufgelöst; der lokalisierte Titel, der Titel in der Originalsprache und die `alternative_titles` von TMDB landen in der Tabelle `library_aliases` (siehe [Datenbank](Datenbank-DE)).
+
+| Funktion | Zweck |
+|---|---|
+| `alias_index()` | `{loose_title_key: folder}` über alles bisher Aufgelöste — ein SQL-Read, gebaut für Aufrufer, die viele Titel auf einmal fragen. |
+| `folder_holds_title(folder_name, title, index=None)` | Das alias-bewusste Gegenstück zu `titles_match()`: Gehört *dieser* Titel zu *diesem* Ordner? |
+| `folder_for_title(title, index=None)` | Welcher Ordner (falls einer) diesen Titel hält. |
+| `resolve_pending(limit=RESOLVE_BATCH)` | Ein Stapel noch nicht aufgelöster Ordner; liefert zurück, wie viele geschrieben wurden. |
+| `start_alias_resolver()` | Startet die Hintergrundschleife. |
+
+Konstanten: `RESOLVE_INTERVAL` 900 s, `RESOLVE_BATCH` 25, `RETRY_MISS_AFTER` 30 Tage.
+
+Vier Entscheidungen, die man behalten sollte:
+
+- **Persistiert, nicht gecacht.** `tmdb_cache` ist nach dem fragenden Titel geschlüsselt und läuft nach 24 h ab — richtig für „welche Bewertung hat diese Karte", nutzlos für eine Tatsache über einen Ordner.
+- **Nie innerhalb eines Requests aufgelöst.** In `GET /api/downloaded-folders` würde das den ersten Startseiten-Aufruf einer großen Mediathek zu einer Wartezeit von Minuten machen. Die Route liefert, was schon aufgelöst ist; für den Rest antwortet der Textvergleich wie bisher.
+- **Nur sichere Treffer.** Ein unscharfer TMDB-Treffer steuert keine Namen bei. Ein falscher Alias erzeugt ein falsches „Vorhanden" und unterdrückt damit stillschweigend einen gewollten Download — schlechter als der Fehltreffer, den er beheben würde.
+- **Kein API-Schlüssel, keine Arbeit.** Ohne CineInfo/TMDB tut das Modul gar nichts und meldet nichts.
 
 ### `ProviderData`
 
 Die Klasse hinter dem oben dokumentierten `provider_data`-Mapping. Sie kapselt `dict[(Audio, Subtitles)][Hoster] -> URL` und verhält sich wie ein Dictionary: `get((audio, subs))` liefert `{}` für einen unbekannten Key, `__getitem__` wirft. `__str__` rendert einen lesbaren Block („German audio + English subtitles / - VOE -> …“) — das, was die CLI ausgibt.
+
+**String-Keys sind erlaubt.** `/api/providers` versteht beide Key-Formen: Ein `(Audio, Subtitles)`-Tupel wird über die Sprach-Maps in ein Label übersetzt, ein einfacher String-Key wird als das Label genommen, das er schon ist. Ein Modul darf die Enums also komplett auslassen und `{"German Dub": {"VOE": url}}` schreiben — genau das, was `.examples/thirdparties/README.md` und `example_content_source/source.py` immer schon dokumentiert haben. Vorher fiel ein String-Key stillschweigend weg und das Serien-Modal des Moduls öffnete mit leeren Sprach- und Hoster-Auswahlen. Eingebaute Tupel-Keys bleiben unverändert.
 
 ### `dupecheck.py` — Duplikat-Behandlung
 

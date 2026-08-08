@@ -16,7 +16,7 @@ function. Everything below is called from there.
 |---|---|---|
 | `register_thirdparty` | `web.thirdparties.registry` | The module itself: menu entry, settings card, dashboard widget, `extra_settings` fields, enable toggle. See "Where a settings card lands" below |
 | `register_provider` | `providers` | A content source (site) with its own series/season/episode classes |
-| `register_search_source` | `search` | An additional source for the global search. Registering it is all that is needed: `GET /api/search/sources` lists it and the WebUI fans every keyword out to that list, so your source gets its own result section, a chip under the search field and an on/off row in Settings → Sources. `adult=True` puts it behind the 18+ confirmation; `enabled_key=` reuses a settings key you already own. The `site_id` must match `[a-z0-9][a-z0-9_-]{1,39}` |
+| `register_search_source` | `search` | An additional source for the global search. Registering it is all that is needed: `GET /api/search/sources` lists it and the WebUI fans every keyword out to that list, so your source gets its own result section, a chip under the search field and an on/off row in Settings → Sources. `adult=True` puts it behind the 18+ confirmation; `enabled_key=` reuses a settings key you already own; `media_types=` declares what your site publishes (see below). The `site_id` must match `[a-z0-9][a-z0-9_-]{1,39}` |
 | `register_home_feed_source` | `home_feed` | Rows and a chip for that source on the new home page |
 | `register_home_panel` | `home_panels` | A button in the home page's panel bar, with its own panel and an optional count badge |
 | `register_hoster` | `extractors` | A hoster/extractor that resolves an embed URL to a stream |
@@ -132,6 +132,32 @@ register_subtitle_source(MODULE_ID, "myservice", "My Subtitle Service", fetch)
 
 Reference module: **`.examples/thirdparties/example_subtitle_source/`**.
 
+## Declaring what your search source has (`media_types`)
+
+```python
+register_search_source(
+    item_id, site_id, search_fn,
+    label=None, adult=False, enabled_key=None,
+    media_types=None,          # e.g. ["movies"] or ["series"]
+)
+```
+
+`media_types` is a list of any of `"movies"`, `"series"` and `"adult"`. It is
+optional; omitting it means **both films and series**, because a source left out
+of a lookup is a source that silently does not work, whereas one asked about a
+media type it does not have simply answers with nothing.
+
+It is used wherever a lookup already knows what it is after and should not spend
+a request on a source that cannot have it. The Seerr requests page's "find
+streams" search is the current case: a movie request only asks movie sources, a
+series request only series sources. Declaring it therefore saves your site one
+request per such search — the general search box still asks every enabled
+source, since a keyword says nothing about what it is.
+
+Server-side the built-in equivalents live in `web/source_policy.py`'s
+`BUILTIN_SOURCE_MEDIA_TYPES`, and `GET /api/search/sources` returns
+`media_types` per source, so a client can make the same decision.
+
 ## Where a settings card lands
 
 `settings_host` picks the page; **the page picks the spot.** `settings_tab` is a
@@ -140,19 +166,29 @@ request the host may override, applied at registration time by
 
 | `settings_host` | Card ends up | `settings_tab` |
 |---|---|---|
-| `"integrations"` (default) | Always the **Third Party** tab | Ignored, silently |
-| `"notifications"` | Always a tab of its own | A built-in channel id or the bare default becomes `module_<item_id>`; a custom id is kept |
-| `"monitoring"` | Always a tab of its own | Same rule |
+| `"integrations"` (default) | **Module Manager → Module Settings** | Normalised to `"thirdparty"` and stored, but nothing renders it |
 | `"settings"` | **Module Manager → Module Settings** | Ignored (that page groups by host) |
+| `"notifications"` | A tab of its own **plus** the Module Settings list | A built-in channel id or the bare default becomes `module_<item_id>`; a custom id is kept |
+| `"monitoring"` | A tab of its own **plus** the Module Settings list | Same rule |
+
+The Integrations page's **Third Party** tab no longer renders module cards at
+all — it is now only for the integrations MediaForge itself ships (Crunchyroll,
+Fernsehserien.de, ComicVine …). A module is installed, updated and removed in
+the Module Manager, so that is where it is configured; two pages editing the
+same values is two places to look and one to forget.
 
 "What have my modules added to this page?" has one answer per page, and it stops
 being an answer as soon as a module can hide on the CineInfo tab or inside
 Telegram's panel. A module that wants its own tab picks a host that gives it
 one, not a tab id.
 
-Independently of that, every module card is also listed on **Module Manager →
-Module Settings**, grouped by host. Not a copy: both places drive the same
-`/api/settings/thirdparty/<id>` API.
+Every module card is listed on **Module Manager → Module Settings**, grouped by
+host — for `notifications`/`monitoring` next to the card on their own page. Not
+a copy: both places drive the same `/api/settings/thirdparty/<id>` API.
+
+The Modulmanager's "Open module" button follows the same split: it links to
+`/module-settings?open=<id>` for the `integrations` and `settings` hosts, and to
+`<page>?open=<id>#<tab>` only for `notifications`/`monitoring`.
 
 ## Secrets
 
@@ -191,6 +227,14 @@ Reuse the existing design vocabulary rather than shipping your own CSS:
   — and `window.mfSafeUrl()` for `href`/`src`. Do not write your own escaper.
 - **Polling** (`mf_poll.js`): `window.mfPoll(fn, ms)` instead of
   `setInterval`, so your timer pauses while the tab is hidden.
+- **The shared series/detail modal** (`templates/shared_modals.html`): a plain
+  `{% include "shared_modals.html" %}` in your own template is enough — the
+  Language and Hoster `<option>`s it needs (`lang_labels`, `sto_lang_labels`,
+  `supported_providers`) now come from a global context processor, so no view
+  kwargs and no route change. It used to be four routes that passed them and
+  everybody else that did not, which rendered two empty dropdowns with no error
+  anywhere. `supported_providers` is read per request, so a hoster your module
+  adds through `register_hoster()` shows up without a restart.
 
 ## Translations
 

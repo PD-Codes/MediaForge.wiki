@@ -44,7 +44,7 @@ The calendar is fully responsive: on narrow screens the month grid condenses and
 
 ## Entry details
 
-Clicking any entry — a pill in the month grid, a row or tile in week/agenda view, or a line in the day popover — opens a **detail modal** with the poster, the air date, the episode number and name, the TMDB synopsis and metadata chips (rating, season count, runtime, genres, status). A **Search streams** button runs the cross-provider search **without leaving the page**: the results appear in the same modal the search page and the [Seerr](Integrations#overseerr--jellyseerr-seerr) page use, and picking a hit opens the usual series view with its seasons and episodes — so "the next episode airs Thursday" and "get me that episode" are one flow.
+Clicking any entry — a pill in the month grid, a row or tile in week/agenda view, or a line in the day popover — opens a **detail modal** with the poster, the air date, the episode number and name, the TMDB synopsis and metadata chips (rating, season count, runtime, genres, status). A **Search streams** button runs the cross-provider search **without leaving the page** — over **every enabled source**, in your own source order and including sources a module registers, rather than the four hardcoded sites it used to query: the results appear in the same modal the search page and the [Seerr](Integrations#overseerr--jellyseerr-seerr) page use, and picking a hit opens the usual series view with its seasons and episodes — so "the next episode airs Thursday" and "get me that episode" are one flow.
 
 The modal is the shared `mf_detail_modal` component, so third-party modules can embed the same view — see the Modules documentation.
 

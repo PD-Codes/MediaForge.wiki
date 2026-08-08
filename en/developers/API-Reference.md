@@ -60,17 +60,17 @@ All internal endpoints require a logged-in session; POST/PUT/DELETE require `Con
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/api/search/sources` | Every content source a keyword search can currently reach: built-ins plus the ones installed modules registered (`search.register_search_source`), each with `{id, label, adult, thirdparty, enabled, css_class}`, plus the user's saved `order` and `hide_disabled_in_search`. This is the list the WebUI fans a search out to, chips under the search field, and lists in Settings → Sources -- so a module source needs no frontend change. 18+ sources are omitted entirely for an age-limited session. |
+| GET | `/api/search/sources` | Every content source a keyword search can currently reach: built-ins plus the ones installed modules registered (`search.register_search_source`), each with `{id, label, adult, thirdparty, enabled, css_class, media_types}`, plus the user's saved `order` and `hide_disabled_in_search`. This is the list the WebUI fans a search out to, chips under the search field, and lists in Settings → Sources -- so a module source needs no frontend change. 18+ sources are omitted entirely for an age-limited session. `media_types` is a list of `"movies"`/`"series"`/`"adult"` -- what a module declared on `register_search_source(..., media_types=…)`, or `web/source_policy.py`'s `BUILTIN_SOURCE_MEDIA_TYPES` for a built-in, defaulting to both films and series. A lookup that already knows what it wants (the Seerr page's "find streams" search) uses it to skip sources that cannot have it. |
 | POST | `/api/search` | `{keyword, site}` -- `site` is any `id` from `/api/search/sources` (built-in: `aniworld`, `sto`, `filmpalast`, `megakino`, `hanime`; or a module's own). An 18+ source answers 403 `age_limited` for a limited session. |
 | GET | `/api/series` / `/api/seasons` / `/api/episodes` | Series/season/episode data for a URL. `/api/episodes` additionally answers with `locations`: where this season's already-downloaded files sit, as `{root_label, folder, episodes}` per folder, biggest first. `root_label` is the custom path's name (empty = the global download folder); the absolute `path` is only included for admins. |
-| GET | `/api/providers` | Available hosts/languages of an episode |
+| GET | `/api/providers` | Available hosts/languages of an episode, as `{language_label: [hoster, ...]}`. Built from the episode's `provider_data`: an `(Audio, Subtitles)` tuple key is translated into a label through the language maps, a plain **string** key is taken as the label it already is — so a module may write `{"German Dub": {"VOE": url}}` without touching the enums. |
 | GET | `/api/new-animes`, `/api/popular-animes`, `/api/new-series`, `/api/popular-series`, `/api/new-movies`, `/api/random` | Browse lists |
-| GET | `/api/home-feed?adult=0\|1&limit=30` | The whole new home page in one answer: rows (`new`/`popular`/`movies`, deduplicated across all three), the source list with its enabled/error state, and which sources failed upstream. Includes sources registered by modules. |
+| GET | `/api/home-feed?adult=0\|1&limit=30&pool=0\|1` | The whole new home page in one answer: rows (`new`/`popular`/`movies`, deduplicated across all three), the source list with its enabled/error state, and which sources failed upstream. Includes sources registered by modules. With `pool=1` the server builds a reserve pool of up to `limit*4` cards (hard ceiling 150) instead of exactly `limit`, and the answer carries a top-level `limit` field saying how many of them the client should *show*. Without it the behaviour is unchanged — the Start Page settings preview relies on that. |
 | GET | `/api/home-feed/personal` | The personal home rows for the current user: `continue`, `watchlist`, `library`, `upcoming`. Every one degrades to an empty list instead of an error. |
 | GET | `/api/home-panels` | The home page's button bar: one entry per panel the current account may see, each with a count badge. Admin-only panels are omitted for non-admins. Includes panels registered by modules. |
 | GET | `/api/home-panel/<id>` | The body of one panel (stats, list, link). 403 for an admin-only panel, 404 for an unknown one; a panel that fails answers 200 with `error: true`. |
 | GET | `/api/home-feed/sources` | Every source the feed knows (built-in + module-registered) and the effective row layout, without fetching anything. Feeds the Start Page settings. |
-| GET | `/api/home-feed/row/<row>?adult=0\|1&limit=30` | One discovery row (`new`, `popular`, `movies`) on its own. What the home page actually uses: one slow source can no longer hold up the whole page, and rows below the fold are only fetched once they are scrolled to. Cross-row deduplication moves to the client. |
+| GET | `/api/home-feed/row/<row>?adult=0\|1&limit=30&pool=0\|1` | One discovery row (`new`, `popular`, `movies`) on its own. What the home page actually uses: one slow source can no longer hold up the whole page, and rows below the fold are only fetched once they are scrolled to. Cross-row deduplication moves to the client. Takes the same `pool=1` as `/api/home-feed`, and the home page passes it: deselecting a source in the Sources dropdown then no longer shortens the row — the cards behind the cut move up. The home page also resolves the CineInfo/TMDB metadata for the held-back cards in background batches, so a filter change promotes finished cards rather than blank ones. |
 | GET | `/api/mediaplayer/users` | The configured Jellyfin/Plex server's user list, for the profile picker. Names only. `{configured, server, users, linked}`. |
 | GET | `/api/mediaplayer/image?path=…` | Artwork proxy for the media server, so the browser never needs its address or token. Server-relative paths only. |
 | GET | `/api/home/wrapped?period=YYYY-MM` | The monthly recap card: `watched` (from the linked Jellyfin/Plex user, absent when none is linked) and `downloaded` (always MediaForge's own history). |
@@ -118,7 +118,7 @@ All internal endpoints require a logged-in session; POST/PUT/DELETE require `Con
 
 | Method | Path | Description |
 |---|---|---|
-| GET/PUT | `/api/settings` | General settings |
+| GET/PUT | `/api/settings` | General settings. Includes `default_ui_toggles`: the instance default for the eight design toggles, a comma-separated list of the `ui_*` preference keys that should start on (`ui_glow_effect`, `ui_header_color`, `ui_header_color_help`, `ui_skeleton_loader`, `ui_choose_border`, `ui_active_download_glow`, `ui_click_effect`, `ui_icon_move`). Edited under Settings → Design → "Default appearance for new accounts" → Advanced Settings and surfaced to templates as `appearance_defaults.ui`. **Absent (null) is not the same as empty**: null means no admin ever configured this and keeps the old per-browser `localStorage` fallback, an empty string means "explicitly all off". |
 | GET/PUT | `/api/settings/sso`, `/api/settings/cineinfo`, `/api/settings/mediaplayer`, `/api/settings/mediascan`, `/api/settings/seerr`, `/api/settings/crunchyroll`, `/api/settings/dns` | Sub-areas |
 | GET/POST | `/api/settings/api-key`, `/api/settings/api-key/regenerate` | External API key |
 | GET/POST | `/api/encoding/settings`, `/api/encoding/detect-hw` | Encoding |
@@ -147,6 +147,7 @@ Backed by `web/crunchyroll_service.py` — a thread-safe client cache (6 h re-lo
 | POST | `/api/stream/start-proxy` / `/api/stream/close-proxy` | Start/stop a **passthrough proxy** session for the provider's native HLS (no FFmpeg); returns `{token, playlist_url, hls}` |
 | GET | `/api/proxy/<token>/r/<b64url>` | Proxy a provider playlist (rewritten) or segment/key (streamed); forwards `Range`. SSRF-guarded (http/https only, private/loopback hosts blocked) |
 | POST/GET | `/api/progress/save`, `/api/progress/get`, `/api/progress/bulk` | Watch progress (**per user**) |
+| GET | `/api/downloaded-folders` | The folder names the library holds, for the "already downloaded" badges. Additionally carries `aliases`: a `{loose_title_key: folder}` map built from `web/library_aliases.py`, so the browser recognises a folder whose name shares nothing with the card's title. Empty until the background resolver has caught up (and always empty without a TMDB key) — the client then falls back to the plain string comparison. |
 
 ### Syncplay & Web Console
 
@@ -167,7 +168,7 @@ Backed by `web/crunchyroll_service.py` — a thread-safe client cache (6 h re-lo
 | GET | `/api/seerr/requests`; POST `…/approve`, `…/decline`, `…/hide` | Seerr requests |
 | GET/POST | `/api/update-check` | Update check |
 | GET/POST/DELETE | `/api/favourites` | Favourites |
-| GET/POST | `/api/user/preferences` | Per-account appearance (`theme_pack`, `theme_mode`, `accent`) — keys whitelisted server-side, extendable by modules via `db.register_ui_pref_key()` |
+| GET/POST | `/api/user/preferences` | Per-account appearance (`theme_pack`, `theme_mode`, `accent`, plus the eight `ui_*` design toggles) — keys whitelisted server-side, extendable by modules via `db.register_ui_pref_key()`. The toggles now cascade over three levels like theme and accent do: account (`user_ui_prefs` `ui_*`) → instance default (`default_ui_toggles`) → `localStorage` mirror |
 | GET | `/api/themes`; PUT `/api/themes/active` *(admin)* | Installed theme packs / instance default |
 | GET | `/api/stats` | Statistics — accepts `?days=` (1–365, default 30) for the trend series |
 | GET | `/api/stats/trends` | Chart series only for a given `?days=` window (no library scan) |

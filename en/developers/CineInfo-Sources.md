@@ -91,9 +91,9 @@ A registered source is not invisible plumbing:
   order `enrich()` applies it in: **the first source that knows a field fills
   it**, and the built-in TMDB base still beats every source. With nothing
   configured the old alphabetical-by-`id` order applies, unchanged.
-- **Module Settings** (under the Module Manager) and **Integrations → Third
-  Party** both list the module's settings card even though its home is the
-  CineInfo tab — same card, same API, same edit.
+- **Module Settings** (under the Module Manager) lists the module's settings
+  card even though its home is the CineInfo tab — same card, same API, same
+  edit.
 
 ## How the data lands
 

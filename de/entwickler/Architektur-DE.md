@@ -44,6 +44,7 @@ src/mediaforge/
     ├── notifications.py       # Web Push, Telegram, Discord, Pushover, ntfy, WhatsApp
     ├── transcoder.py          # HLS-Live-Transcoding für den Browser-Player
     ├── library_watcher.py     # watchdog-basierte Bibliotheksüberwachung
+    ├── library_aliases.py     # über TMDB aufgelöste Alternativnamen je Bibliotheksordner
     ├── templates/             # Jinja2-Templates (eine Datei pro Seite)
     ├── static/                # CSS/JS (eine CSS/JS-Datei pro Seite) + PWA-Assets
     └── translations/          # Flask-Babel (de)
@@ -140,9 +141,9 @@ aufräumt:
 
 | Registry-Funktion | Wo | Fügt hinzu |
 |---|---|---|
-| `register_thirdparty` | `web/thirdparties/registry.py` | Das Modul selbst: Menüeintrag, Einstellungskarte, Dashboard-Widget, `extra_settings`-Felder, Aktivierungsschalter |
+| `register_thirdparty` | `web/thirdparties/registry.py` | Das Modul selbst: Menüeintrag, Einstellungskarte, Dashboard-Widget, `extra_settings`-Felder, Aktivierungsschalter. Die Karte landet unter **Modulmanager → Modul-Einstellungen**; nur `settings_host="notifications"`/`"monitoring"` bekommen zusätzlich einen eigenen Tab auf der jeweiligen Seite. Integrationen → Third Party ist nur noch für den Kern und rendert keine Modul-Karten |
 | `register_provider` | `providers.py` | Die URL-Muster + Scraper-Klassen einer neuen Content-Quelle, geprüft von `resolve_provider()` nach jeder eingebauten Seite |
-| `register_search_source` | `search.py` | Den Suchleisten-/`/api/search`-Handler für die `site`-Id einer neuen Content-Quelle |
+| `register_search_source` | `search.py` | Den Suchleisten-/`/api/search`-Handler für die `site`-Id einer neuen Content-Quelle. Optionales `media_types=` deklariert Filme/Serien/18+, damit eine Abfrage, die schon weiß, was sie sucht (die „Streams finden"-Suche bei Seerr), die Quelle überspringen kann; die Entsprechungen der eingebauten Quellen stehen in `web/source_policy.py` |
 | `register_home_feed_source` | `home_feed.py` | Entdecken-Zeilen + Filter-Chip für eine neue Content-Quelle auf der neuen Startseite (`/api/home-feed`) |
 | `register_home_panel` | `home_panels.py` | Einen Knopf in der Panel-Leiste der Startseite, mit eigenem Panel und optionalem Zähler-Badge |
 | `register_hoster` | `extractors/__init__.py` | Einen neuen Video-Hoster, das externe Gegenstück zu einer Datei in `extractors/provider/` |

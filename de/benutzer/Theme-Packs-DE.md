@@ -27,6 +27,8 @@ Die Auswahl ist zweistufig, unter **Einstellungen → Design → Theme-Pakete**:
 
 Dein Theme, der Dark/Light-Modus und die Akzentfarbe werden im Konto gespeichert (`/api/user/preferences`) und serverseitig in jede Seite gerendert. Dadurch stimmt der Look schon beim ersten Rendern — kein Aufblitzen des falschen Themes, und nichts geht verloren, wenn der Browser-Cache geleert wird. Der Browser hält zusätzlich eine Kopie, auf die die Login-Seite und ein Offline-PWA-Start zurückfallen.
 
+Dieselben zwei Stufen gelten für das übrige Aussehen: **Einstellungen → Design → Standard für neue Konten** legt Dark/Light-Modus, Akzentfarbe und — unter **Erweiterte Einstellungen** — die acht zusätzlichen Design-Optionen (Leuchteffekt, Kopfzeilenfarbe, abgeschwächte Kopfzeile, Skeleton-Loader, Auswahl-Hervorhebung, Download-Hervorhebung, Knopfdruck-Animation, Icon-Animationen) fest, mit denen ein *neu angelegtes* Konto startet. Ändern kann sie danach jeder auf seiner Profilseite, und ein Konto, das schon gewählt hat, wird nie überschrieben. Die Schlüssel stehen unter [Konfiguration → Design](Konfiguration-DE#design-einstellungen--design).
+
 Die Wahl des Benutzers gewinnt gegen den Instanz-Standard. Wird ein gewähltes Theme später deinstalliert, fällt die Wahl still auf den Instanz-Standard zurück. Der **Dark/Light-Schalter funktioniert innerhalb eines Themes weiter** — Themes liefern Overrides für beide Modi, und alles, was ein Theme nicht überschreibt, fällt auf den eingebauten MediaForge-Look zurück.
 
 ## Vertrauen & Sicherheit

@@ -44,6 +44,7 @@ src/mediaforge/
     ├── notifications.py       # Web Push, Telegram, Discord, Pushover, ntfy, WhatsApp
     ├── transcoder.py          # HLS live transcoding for the browser player
     ├── library_watcher.py     # watchdog-based library monitoring
+    ├── library_aliases.py     # TMDB-resolved alternative names per library folder
     ├── templates/             # Jinja2 templates (one file per page)
     ├── static/                # CSS/JS (one CSS/JS file per page) + PWA assets
     └── translations/          # Flask-Babel (de)
@@ -137,9 +138,9 @@ on disable/uninstall:
 
 | Registry function | Where | Adds |
 |---|---|---|
-| `register_thirdparty` | `web/thirdparties/registry.py` | The module itself: menu entry, settings card, dashboard widget, `extra_settings` fields, enable toggle |
+| `register_thirdparty` | `web/thirdparties/registry.py` | The module itself: menu entry, settings card, dashboard widget, `extra_settings` fields, enable toggle. The card lands on **Module Manager → Module Settings**; only `settings_host="notifications"`/`"monitoring"` additionally get a tab of their own on those pages. Integrations → Third Party is core-only and renders no module cards |
 | `register_provider` | `providers.py` | A new content source's URL patterns + scraper classes, checked by `resolve_provider()` after every built-in site |
-| `register_search_source` | `search.py` | The search-bar/`/api/search` handler for a new content source's `site` id |
+| `register_search_source` | `search.py` | The search-bar/`/api/search` handler for a new content source's `site` id. Optional `media_types=` declares films/series/adult so a lookup that already knows what it wants (the Seerr "find streams" search) can skip the source; built-in equivalents live in `web/source_policy.py` |
 | `register_home_feed_source` | `home_feed.py` | Discovery rows + a filter chip for a new content source on the new home page (`/api/home-feed`) |
 | `register_home_panel` | `home_panels.py` | A button in the home page's panel bar, with its own panel and an optional count badge |
 | `register_hoster` | `extractors/__init__.py` | A new video hoster, the external-module equivalent of a file in `extractors/provider/` |

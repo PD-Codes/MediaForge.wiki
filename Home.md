@@ -42,7 +42,7 @@ The UI opens at `http://localhost:8080` — on first start a setup token is prin
 | [SyncPlay](SyncPlay) | Watch films & series together, perfectly in sync; rooms, chat, moderation, auto-next |
 | [Anime4K Upscaling](Anime4K-Upscaling) | AI upscaling with Anime4K shaders |
 | [Encoding](Encoding) | Video re-encoding on download (H.264/H.265, HW acceleration, encoding queue) |
-| [Modules](Modules) | Module Manager & Module Store: install extensions, trust tiers, dependencies |
+| [Modules](Modules) | Module Manager & Module Store: install extensions, trust tiers, dependencies, Module Settings |
 | [Backup](Backup) | Full & selective backup/restore (`.mfbackup`), encrypted secrets |
 | [Operations](Operations) | Worker states, schema migrations, database snapshots & rollback, quiet hours, diagnostics |
 | [Audit Log](Audit-Log) | Append-only, hash-chained record of who changed what and when |

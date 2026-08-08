@@ -60,6 +60,28 @@ Details:
 * Affects **new downloads only**. Files already on disk are not renamed, so switching the option on mid-library leaves two numbering schemes side by side — but **nothing is downloaded twice because of it**: an episode counts as present under *either* name. The "already downloaded" badge in the download dialog, auto-sync's skip check and the language-upgrade file cleanup all check both, so a complete show stays complete the moment the setting is flipped. New downloads use the new name from then on.
 * Auto-sync **episode filters** keep using the numbers AniWorld shows in its list (`Staffel 2 / Folge 1`), not the absolute ones.
 
+### Recognising what is already there, whichever source you came from
+
+A folder on disk is named after whichever provider downloaded the title **first**. Arriving from a second provider — one that spells the same show `<Title>: <romaji subtitle>` — therefore used to find nothing and report the title as missing, because the check was a plain "does the folder name start with the title".
+
+The comparison now ignores **punctuation, spacing and case** and works in **both directions**, so the same title is recognised whichever source you came from. That covers the **"✓ Downloaded"** badge on a card, the per-episode ticks and the *"Already stored in &lt;folder&gt;"* line in the download dialog, and Auto-Sync's skip check.
+
+One limit remains in the string comparison itself: a **very short** folder name only matches forwards, so a `Naruto` folder cannot claim *Naruto Shippuden*.
+
+#### Titles that share no letters at all
+
+String cleverness runs out where two providers simply use different names. *Kyoukaisen-jou no Horizon* and *Horizon in the Middle of Nowhere* are the same show and have nothing in common to compare, so a folder named after the first provider could never be matched from the second one.
+
+MediaForge therefore stops guessing and looks it up. Every library folder is resolved against **TMDB** once, in the background, and every name that show is known by is recorded next to the folder: its localized title, its original-language title and TMDB's list of alternative titles. From then on the **"✓ Downloaded"** badge, the per-episode ticks, the *"Already stored in &lt;folder&gt;"* line and Auto-Sync's skip check all consult that list as well as comparing strings.
+
+What this means in practice:
+
+* **It needs a TMDB API key** (**Settings → Integrations → CineInfo**). Without one nothing is looked up and only the string comparison applies — exactly as before, nothing is worse.
+* **It fills in gradually.** A batch of **25 folders every 15 minutes**, starting a minute after startup, so a large library takes a while on its first run. Until a folder has been resolved it behaves as it always did.
+* **Only a confident match contributes names.** A fuzzy TMDB hit is discarded on purpose: a wrong "already downloaded" would silently stop a download you actually wanted, which is a worse failure than the one this fixes.
+* A folder **TMDB does not know** is retried after **30 days** rather than on every pass.
+* Rows for folders that **no longer exist** are removed automatically, so a renamed or deleted folder does not keep claiming titles.
+
 ### Presets: Set Jellyfin Defaults / Set Defaults
 
 Two buttons under **Settings → Downloads → Presets**. Both write the same five settings in one request, so whichever was pressed last fully describes the state — a preset can never leave a half-applied mix behind. Neither renames anything already on disk.
@@ -119,6 +141,28 @@ Two opt-in checks that only apply when the episode **already exists on disk**. B
 |---|---|---|---|---|
 | Replace with better quality | `dl_quality_upgrade` | `MEDIAFORGE_DL_QUALITY_UPGRADE` | `0` | Probes the hoster stream with `ffprobe` and re-downloads only when it is better than the file on disk (height higher by more than 32 px, or same height with a bitrate at least 20 % higher). Unknown resolution/bitrate counts as *not* better. The old file is replaced outright — extra audio tracks it may have had are not preserved |
 | Merge additional languages into the existing file | `dl_audio_track_merge` | `MEDIAFORGE_DL_AUDIO_TRACK_MERGE` | `0` | Finds the same episode in the sibling language folders and muxes the new audio track into that file (`ffmpeg -c copy`) instead of writing a second, near-duplicate file. Useful with language separation or `{language}` in the naming template |
+
+## Design (Settings → Design)
+
+Appearance is a **two-layer** setting: an admin sets what a *newly created*
+account starts with under **Default appearance for new accounts**, and every
+account can change all of it afterwards on its own profile page. Changing the
+default never touches an account that already picked for itself. Theme packs
+work the same way and are documented in [Theme Packs](Theme-Packs#choosing-a-theme).
+
+The **Advanced Settings** block of that card holds the same eight extra design
+options that sit on each user's profile page. Before it existed, those eight had
+no instance default at all: theme and accent cascaded account → instance →
+built-in, while the toggles went straight from the account to a per-browser
+value — so every new account started with all eight off no matter how the
+instance was set up.
+
+| Setting | DB key | Default | Description |
+|---|---|---|---|
+| Default theme mode | `default_theme_mode` | `dark` | `dark` or `light` for a new account |
+| Default accent colour | `default_accent` | empty | `#rrggbb`; empty means MediaForge's built-in accent |
+| Default design toggles | `default_ui_toggles` | unset | Comma-separated list of the eight extra design options a new account starts with — `ui_glow_effect` (glow effect), `ui_header_color` (header colour), `ui_header_color_help` (faded header), `ui_skeleton_loader` (skeleton loader), `ui_choose_border` (selection highlight), `ui_active_download_glow` (download highlight), `ui_click_effect` (button-press animation), `ui_icon_move` (icon animations). Unknown keys are dropped on save. An **empty** value is a real setting — "the admin turned all eight off" — and is not the same as the key never having been written, which is what keeps an existing install's look unchanged on upgrade |
+| Default UI language | `default_ui_language` | `en` | Language a new account starts in ([Web UI](Web-UI)) |
 
 ## Start Page (Settings → Start Page)
 

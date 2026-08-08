@@ -2,7 +2,7 @@
 
 > 🌐 **English** · [Deutsch](Web-UI-DE)
 
-The interface is built as a **Progressive Web App (PWA)** — it can be "installed" from the browser and is available in **German and English** (language switcher at the bottom of the sidebar, stored per user — the same choice, with flags, sits under **Your profile → Language**). Which language a *newly created* account starts in is an instance default an admin sets under **Settings → Design → Default appearance for new accounts → Language**; it never changes accounts that already exist.
+The interface is built as a **Progressive Web App (PWA)** — it can be "installed" from the browser and is available in **German and English** (language switcher at the bottom of the sidebar, stored per user — the same choice, with flags, sits under **Your profile → Language**). Which language a *newly created* account starts in is an instance default an admin sets under **Settings → Design → Default appearance for new accounts → Language**; it never changes accounts that already exist. The same block sets the theme, the accent colour and — under **Advanced Settings** — the eight extra design options a new account starts with (glow effect, header colour, faded header, skeleton loader, selection highlight, download highlight, button-press animation, icon animations). Everyone can still change all of them afterwards on their own profile page, and accounts that already picked their own are left alone.
 
 ![Screenshot: WebUI overview](assets/webui-uebersicht.png)
 
@@ -53,7 +53,7 @@ Three ways in, all the same setting:
   you switch over or click *Don't show again*;
 - **"Your home page" → Layout** on the home page itself (the button under the
   source chips on the classic layout, the sliders icon next to the filter
-  chips on the new one). *Follow the instance default* is the third option
+  dropdowns on the new one). *Follow the instance default* is the third option
   there, and the one you start on;
 - **Settings → Start Page** for an admin, which additionally sets the default
   for accounts that never picked one.
@@ -86,21 +86,62 @@ topmost row it qualifies for wins.
   longer does. A title offered by two sources becomes **one** card whose label
   reads e.g. *FilmPalast +1* — **click that label** to pick which source to
   open.
-- **One chip row** above them says what is on and filters at the same time: a
-  source switched off in Settings is shown greyed out as a fact, an
-  unreachable one is marked *offline*, and the rest toggle. The type chips
-  (series, movies, 18+ when hanime is enabled) work the same way. Your choice
-  is stored **on your account**, so the filters you set on the desktop are the
-  ones your phone gets.
+- **Three dropdowns** above them — **Sources**, **Type** and **Status**, side
+  by side, with the page-settings button next to them — say what is on and
+  filter at the same time. They are the same controls the phone layout already used, now at every
+  width: the row of clickable pills is gone. On an instance with nine sources
+  that row was a twelve-pill ribbon that wrapped onto a second line before a
+  single poster was visible, which is a lot of screen spent on a filter most
+  visits never touch. Both are multi-select. A source switched off in
+  **Settings → Sources** is **not listed at all** — not greyed out, not as a
+  disabled entry: a list of things you cannot have is not a filter, and the
+  place that explains the absence is the switch itself. An unreachable source
+  *is* still listed, marked *offline*. **Type** (series, movies, 18+ when
+  hanime is enabled) works the same way. Your choice is stored **on your
+  account**, so the filters you set on the desktop are the ones your phone
+  gets.
+- **Status** answers a different question from Type: not *what is this* but
+  *have I already got it*. Two entries, **Already downloaded** and **On
+  Auto-Sync**, both **on** by default. Switch one off and every card carrying
+  that badge disappears from the discovery rows, and — because those rows hold
+  a reserve — the next cards move up to fill the gap, so the row keeps its
+  length instead of going short. The two answers are the same ones behind the
+  badges on the card, so what the filter removes is exactly what was marked.
+  Unlike Sources and Type this one may be switched **fully** off: "show me
+  only what is new to me" is the point of it, and it cannot empty the page on
+  its own.
+- The Status filter applies to the **discovery** rows (New this week, Popular
+  right now, Movies) and deliberately not to the personal ones. *New in your
+  library* is a list of things you have and *Continue watching* a list of
+  things you started — filtering "already downloaded" out of those would not
+  narrow them, it would empty them.
 - A source that is not answering is **named**, with a *Try again* button —
   an empty row and a dead site no longer look the same.
 - Each row is **its own request** (`/api/home-feed/row/<row>`), and rows below
   the fold are only fetched once you scroll to them. One unresponsive site
   therefore delays one row instead of the whole page, and a home page you
   never scroll does not scrape five sites. The 18+ source is only ever fetched
-  when its chip is on.
+  when it is selected. Each row also fetches a **reserve** of cards beyond the
+  number it shows, so deselecting a source or a type no longer shortens
+  it: the next-best cards move up and the row keeps its configured
+  cards-per-row length (**Settings → Start Page**) for as long as there is
+  anything left to show.
+- **The reserve is not blank.** The CineInfo/TMDB details behind the cards a
+  row is holding back — genres, rating, age rating, streaming pills — are
+  resolved in the background, in batches, while you are looking at the row.
+  Changing the **Sources** or **Type** filter therefore promotes finished
+  cards instead of empty ones that fill in a moment later. An answer already
+  fetched for a title is also kept for the rest of your visit, so the same
+  title appearing in two rows costs one lookup, not two.
 - Posters, the "already downloaded" and Auto-Sync badges, TMDB enrichment and
-  the click-through are the same components as on the classic page.
+  the click-through are the same components as on the classic page. The
+  **"✓ Downloaded"** badge no longer depends on which source you arrived from:
+  the title is matched against the folder on disk ignoring punctuation, spacing
+  and case, and in both directions, so a show one site spells
+  *&lt;Title&gt;: &lt;romaji subtitle&gt;* is still recognised in a folder named
+  after the site that downloaded it first. With a TMDB key configured it also
+  recognises a folder whose name shares nothing at all with the card's title —
+  see [Recognising what is already there](Configuration#recognising-what-is-already-there-whichever-source-you-came-from).
 
 **Fill the gaps** sits right behind *Popular right now* by default. It lists
 series with holes in them — *3 missing*, *S2E4, S2E7* — and clicking one hands
@@ -108,7 +149,15 @@ that title to the ordinary search, so a season that is one episode short is
 one click from being finished rather than a number on the statistics page.
 Slots you marked "never mind" on **Statistics → Media** stay hidden here too.
 
-**Density and modes** live next to the filter chips:
+Not every gap is one you intend to close. Each card carries a **×** in its
+top-right corner that removes that series from the row for good. It writes the
+same ignore entry the statistics page writes — for the **whole series**, not
+the single episode — so a series dismissed here also disappears from the
+**incomplete series** list under **Statistics → Media**. That modal is also
+where you take it back: open *Incomplete* and switch to its **Ignored** tab —
+restoring the series there brings it back to both places.
+
+**Density and modes** live next to the filter dropdowns:
 
 - **Comfortable / Compact / List.** Compact fits about twice the cards on a
   wide screen; *List* stops the rows scrolling sideways and lays them out as a
@@ -118,7 +167,7 @@ Slots you marked "never mind" on **Statistics → Media** stay hidden here too.
   Page → Kids mode** — both, because a mode nobody can leave would lock the
   account out of its own home page. The age limit is enforced by the **server**
   while the rows are built, so it cannot be undone by editing a URL, and the
-  18+ chip becomes a stated fact rather than a switch. Entering the mode never
+  18+ entry becomes a stated fact rather than a switch. Entering the mode never
   asks for anything; leaving it opens a PIN dialog. A note above the rows says
   the page is limited, because a limit with nothing to remove otherwise looks
   like the button did nothing.
@@ -213,8 +262,9 @@ row on the home page itself, which is how a non-admin account reaches it
   admin configured.
 
 An **admin** sees a second half: *Default for new accounts*, with the same
-row list, the cards-per-row setting, the **default chip filters** (which
-sources and types are off the first time someone opens the page) and the
+row list, the cards-per-row setting, the **default chip filters** (which of
+the enabled sources and types are off the first time someone opens the page —
+a source switched off under *Sources* has no chip to begin with) and the
 default layout switch. Changing the default never overwrites what a user
 already chose — each part of a user's layout, the layout itself included,
 only stops following the default once they change that part themselves.
@@ -278,16 +328,21 @@ The search bar on the home page queries, depending on the selected source:
 - **9anime** / **Aniwaves** — anime series search, English-only catalogues; only queried when the source is enabled (they ship off, no age confirmation needed)
 - **hanime** — adult (18+) search; only queried when the source is enabled
 
+A source a [module](Modules) registers with `register_search_source()` joins this list on its own — nothing has to be configured for it, and it is queried under the same rules as a built-in source.
+
+The **stream-lookup modal** — the *Search* / *Search streams* button on Advanced Search, in the Calendar's entry details and in the shared detail modal a module can embed — fans out over **every enabled source** in your own source order, module sources included. It used to query four hardcoded sites (AniWorld, serienstream.to, FilmPalast, MegaKino), so filmo.to, 9anime and Aniwaves were missing from it. The *"Also hide disabled sources from search results"* preference is honoured, and adult sources stay opt-in.
+
 ## Catalogue
 
 `/catalogue` shows the **complete A–Z list** a source site publishes — AniWorld's ~2,400 anime and SerienStream's ~10,800 series — so you can mark any number of titles and hand them all over at once. It sits in the sidebar under **Home**, next to Advanced Search and Favorites.
 
 | Control | What it does |
 | --- | --- |
-| Source tabs | Switch between AniWorld and SerienStream. A source switched off in Settings is shown but not selectable. |
+| Source chips | The list is one merged A–Z list; the chips narrow it to a source. A title both sites carry is a single row with one pill per site, and pressing a pill picks where it is downloaded from. A source switched off in Settings is shown but not selectable. |
+| Status chips | Narrow the list to what is in your library, already queued or already on Auto-Sync. Each one carries a live count. |
 | Filter | Instant search over the visible title **and** the site's own alternate titles — "Shingeki no Kyojin" finds "Attack on Titan". |
 | Select all shown | Marks everything the current filter left, not the whole catalogue. |
-| Details | Cover, description, genres, year and the full episode list for one title. Opening it never changes your selection. |
+| Details | Cover, description, genres, year and the episode list for one title, with a check on every episode already on disk. Season 1 opens straight away; the others load when you open them, because each one is a live request to the source site. Opening the dialog never changes your selection. |
 | Only missing episodes | On by default: episodes already on disk are left out instead of queued and skipped later. |
 
 Marked titles are remembered across filtering, switching source, opening details and reloading the page.
@@ -295,13 +350,13 @@ Marked titles are remembered across filtering, switching source, opening details
 ### Queue or Auto-Sync
 
 - **Add to queue** — one queue entry per series, holding every episode that exists today.
-- **Create Auto-Sync jobs** — one Auto-Sync job per series. Nothing is downloaded by that click; the Auto-Sync worker picks the series up and keeps picking up new episodes later. For a running series this is usually what you actually want.
+- **Create Auto-Sync jobs** — one Auto-Sync job per series. **Admin only**, the same as creating one on the Auto-Sync page: a recurring job keeps downloading long after the click. Nothing is downloaded by that click; the Auto-Sync worker picks the series up and keeps picking up new episodes later. For a running series this is usually what you actually want.
 
 Because `/api/download` needs a list of episodes, the selection has to be expanded first: each series page and each of its seasons is fetched. That happens **on the server**, one series at a time with a short pause, as a background job you can watch and stop — closing the tab or navigating away does not stop it, and coming back to the page picks the progress display back up. The job also appears in **Settings → Operations** like every other worker.
 
 The language you pick applies to the whole selection, so a **language group** (Settings → Downloads) is usually the better choice: every series has different languages, and a single fixed one fails on a good share of a large selection.
 
-A selection larger than 500 series is rejected — past that point a single request stops being a request.
+There is deliberately **no ceiling** on how many series one action may carry: marking the whole catalogue is a legitimate thing to want, and the cost of a large selection is handled where it belongs — one series at a time, in a background job you can stop — rather than by refusing the request.
 
 ## Advanced search (TMDB Discover)
 
@@ -326,7 +381,7 @@ Notes:
 - Active filters are shown as chips above the results; the ✕ on a chip removes that one filter and searches again.
 - Results are paginated with page numbers and a jump box. TMDB serves at most 10,000 results per query, so the page count stops there — narrow the filters if you hit that limit.
 - Filters are remembered for 24 hours and the last result page for 5 minutes, so leaving the page and coming back does not throw your selection away.
-- Hovering a result card (or, on a phone, just looking at it) shows two buttons: **Search** runs the stream search for that title across the configured sources, exactly like on the home page. **Details** opens the full TMDB description together with rating, vote count, year, season count, genres and original language — the old page only showed a truncated version of that text in a hover overlay, which a touch device could never reach. The Details dialog has its own **Search streams** button, so you can read first and search after.
+- Hovering a result card (or, on a phone, just looking at it) shows two buttons: **Search** runs the stream search for that title across **every enabled source** in your own source order — module sources included, disabled ones skipped, adult sources only when opted in ([Search](#search)). **Details** opens the full TMDB description together with rating, vote count, year, season count, genres and original language — the old page only showed a truncated version of that text in a hover overlay, which a touch device could never reach. The Details dialog has its own **Search streams** button, so you can read first and search after.
 - Cards for titles you already downloaded or that are in AutoSync are marked accordingly.
 
 ## Languages & providers in the picker

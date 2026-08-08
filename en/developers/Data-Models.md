@@ -50,7 +50,7 @@ ep = prov.episode_cls(
 ep.download(cancel_event=event)        # blocking; aborts when the event is set
 ```
 
-- **`provider_data`** (property): mapping `(Audio, Subtitles) → {host → embed URL}` — the basis for language checks (e.g. in AutoSync) and host selection.
+- **`provider_data`** (property): mapping `(Audio, Subtitles) → {host → embed URL}` — the basis for language checks (e.g. in AutoSync) and host selection. A module's episode class may use a **plain string** as the key instead (`"German Dub" → {host → embed URL}`); `/api/providers` takes such a key as the label it already is.
 - **`download()`**: invoke extractor → direct link → yt-dlp/FFmpeg → target file according to `MEDIAFORGE_NAMING_TEMPLATE`; sets language tags (`deu`/`eng`/`jpn`) on audio/subtitle tracks. The finished file path is available in `_episode_path` afterwards.
 - Progress is published globally via `models/common/common.get_ffmpeg_progress()` (phase `download` = yt-dlp, `ffmpeg` = muxing) — the queue UI and `/api/v1/status` read from it.
 
@@ -92,11 +92,45 @@ All three are defined in `models/aniworld_to/episode.py`. **No other provider ha
 
 ## `models/common/`
 
-Site-agnostic pieces every episode model shares. `models/common/__init__.py` re-exports `ProviderData`, `check_downloaded`, `clean_title`, and the shared `download()` / `watch()` / `syncplay()` episode actions from `common.py`.
+Site-agnostic pieces every episode model shares. `models/common/__init__.py` re-exports `ProviderData`, `check_downloaded`, `clean_title`, `loose_title_key`, `titles_match`, and the shared `download()` / `watch()` / `syncplay()` episode actions from `common.py`.
+
+### `loose_title_key()` / `titles_match()` — is this folder this title?
+
+Two helpers in `common.py` for the one question every "already downloaded" badge asks: does this folder on disk belong to this card?
+
+- `loose_title_key(title)` reduces a title to its letters and digits, lower-cased — no spaces, no punctuation, no dashes.
+- `titles_match(folder_name, title)` compares the two loose keys **in both directions**: the folder key may start with the title key, or the title key may start with the folder key. The reverse direction additionally requires the folder key to be at least 10 characters, so a `Naruto` folder cannot claim `Naruto Shippuden`.
+
+Four call sites used to do `folder.name.lower().startswith(provider_title)` by hand, which is why a tick showed up for one provider and not for another: a series folder is named after whichever provider downloaded it **first**, so every other provider's spelling of the same title missed. `static/app.js` carries the JS twin (`_looseTitleKey` + `_looseFolderHolds`) so the badges in the browser agree with the backend.
+
+Out of scope on purpose: titles that share no prefix at all. `Attack on Titan` and `Shingeki no Kyojin` are the same show and will not match here — that needs an id, not string surgery. Which is exactly what `web/library_aliases.py` supplies (below); `titles_match()` stays a pure string function and the two are consulted side by side.
+
+### `web/library_aliases.py` — the names a folder answers to
+
+Where `titles_match()` runs out, the connection is looked up instead of guessed. Every library folder is resolved against TMDB **once**, in the background, and the show's localized title, original-language title and TMDB `alternative_titles` are stored in the `library_aliases` table (see [Database](Database)).
+
+| Function | Purpose |
+|---|---|
+| `alias_index()` | `{loose_title_key: folder}` over everything resolved so far — one SQL read, built for the callers that ask about many titles at once. |
+| `folder_holds_title(folder_name, title, index=None)` | The alias-aware counterpart to `titles_match()`: does *this* folder answer to *this* title? |
+| `folder_for_title(title, index=None)` | Which folder (if any) holds this title. |
+| `resolve_pending(limit=RESOLVE_BATCH)` | One batch of unresolved folders; returns how many it wrote. |
+| `start_alias_resolver()` | Starts the background loop. |
+
+Constants: `RESOLVE_INTERVAL` 900 s, `RESOLVE_BATCH` 25, `RETRY_MISS_AFTER` 30 days.
+
+Four decisions worth keeping:
+
+- **Persisted, not cached.** `tmdb_cache` is keyed by the asking title and expires after 24 h — right for "what is this card's rating", useless for a fact about a folder.
+- **Never resolved inside a request.** Doing this in `GET /api/downloaded-folders` would turn a first home-page load on a large library into a multi-minute wait. The route serves what is already resolved; the string match answers for the rest, exactly as before.
+- **Confident matches only.** A fuzzy TMDB hit contributes no names. A wrong alias produces a false "already downloaded", which silently suppresses a wanted download — strictly worse than the miss it would fix.
+- **No API key, no work.** Without CineInfo/TMDB the module does nothing at all and reports nothing.
 
 ### `ProviderData`
 
 The class behind the `provider_data` mapping documented above. It wraps `dict[(Audio, Subtitles)][provider_name] -> url` and behaves like a dictionary: `get((audio, subs))` returns `{}` for an unknown key, `__getitem__` raises. `__str__` renders a readable "German audio + English subtitles / - VOE -> …" block, which is what the CLI prints.
+
+**String keys are allowed.** `/api/providers` understands both key shapes: an `(Audio, Subtitles)` tuple is translated into a label through the language maps, a plain string key is taken as the label it already is. A module is free to skip the enums entirely and write `{"German Dub": {"VOE": url}}` — which is what `.examples/thirdparties/README.md` and `example_content_source/source.py` always documented. Before that, a string key was silently dropped and the module's series modal opened with empty Language and Hoster dropdowns. Built-in tuple keys are unchanged.
 
 ### `dupecheck.py` — duplicate handling
 

@@ -14,7 +14,8 @@ Mit SyncPlay schauen mehrere Personen dieselbe Serie oder denselben Film **perfe
 
 - **Erstellen oder beitreten:** **Raumname** und **Anzeigename** eingeben (für Gäste ist der Name Pflicht), dann *Raum betreten*.
 - **Aktive Räume:** die Lobby listet alle offenen Räume mit **was gerade läuft** und **wie viele Leute aktiv** sind. Beitreten mit einem Klick. Eingeloggte Owner können einen Raum hier auch **schließen**.
-- Räume **bleiben bestehen** — sie bleiben offen, auch wenn leer, und überstehen einen Neustart, damit du immer wieder reinkommst. Sie verschwinden nur, wenn sie jemand **schließt**.
+- Räume **bleiben bestehen** — sie überstehen ein Neuladen der Seite und einen Neustart der App, damit du immer wieder reinkommst.
+- **Ein leerer Raum schließt sich nach fünf Minuten** von selbst und verschwindet aus der Lobby. Ein Mitglied, dessen Browser abstürzt, gilt erst nach 30 Sekunden als weg — in der Praxis lebt ein Raum also rund fünfeinhalb Minuten über das letzte Lebenszeichen hinaus. Die Frist beginnt, wenn der Raum *bekanntermaßen* leer ist, nicht wenn jemand still wird. Ein Neuladen der Seite, ein kurzer Verbindungsabbruch oder ein Telefonat kosten den Host seinen Raum also nie. Ein nach einem Server-Neustart wiederhergestellter Raum, den niemand wieder betritt, wird genauso geschlossen. **Raum schließen** beendet einen Raum weiterhin sofort, genau wie bisher.
 
 **Host** ist, wer den Raum startet/zuerst betritt. Verlässt der Host den Raum, geht die Host-Rolle automatisch an das am längsten anwesende verbleibende Mitglied.
 

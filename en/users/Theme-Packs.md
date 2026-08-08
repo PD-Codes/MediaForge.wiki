@@ -27,6 +27,8 @@ Selection is two-layered, under **Settings → Design → Theme Packs**:
 
 Your theme, the dark/light mode and the accent colour are saved to your account (`/api/user/preferences`) and rendered server-side into every page, so the correct look is there on the very first paint — no flash of the wrong theme, and nothing lost when a browser cache is cleared. The browser keeps a mirror copy, which is what the login page and an offline PWA start fall back to.
 
+The same two layers apply to the rest of the appearance: **Settings → Design → Default appearance for new accounts** sets the dark/light mode, the accent colour and — under **Advanced Settings** — the eight extra design options (glow effect, header colour, faded header, skeleton loader, selection highlight, download highlight, button-press animation, icon animations) a *newly created* account starts with. Everyone changes their own afterwards on their profile page, and an account that already picked is never overwritten. The keys are listed under [Configuration → Design](Configuration#design-settings--design).
+
 A user's choice wins over the instance default. If a chosen theme is uninstalled later, that choice silently falls back to the instance default. The **dark/light switch keeps working inside a theme** — themes provide overrides for both modes, and anything a theme does not override falls back to MediaForge's built-in look.
 
 ## Trust & safety

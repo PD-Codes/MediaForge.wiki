@@ -60,6 +60,28 @@ Details:
 * Gilt **nur für neue Downloads**. Bereits vorhandene Dateien werden nicht umbenannt; wird die Option mitten in einer Mediathek aktiviert, liegen beide Schemata nebeneinander — **doppelt geladen wird deswegen nichts**: Eine Episode gilt unter *beiden* Namen als vorhanden. Das „Bereits heruntergeladen“-Kennzeichen im Download-Dialog, die Skip-Prüfung im Auto-Sync und das Aufräumen alter Dateien beim Sprach-Upgrade prüfen beide Namen, eine vollständige Serie bleibt also im Moment des Umschaltens vollständig. Neue Downloads bekommen ab dann den neuen Namen.
 * **Episoden-Filter** im Auto-Sync verwenden weiterhin die Nummern, die AniWorld in seiner Liste anzeigt (`Staffel 2 / Folge 1`), nicht die absoluten.
 
+### Vorhandenes erkennen, egal über welche Quelle du kommst
+
+Ein Ordner auf der Platte ist nach dem Anbieter benannt, der den Titel **zuerst** heruntergeladen hat. Kam man über einen zweiten Anbieter, der dieselbe Serie als `<Titel>: <Romaji-Untertitel>` schreibt, fand die Prüfung deshalb nichts und meldete den Titel als fehlend — denn geprüft wurde schlicht, ob der Ordnername mit dem Titel beginnt.
+
+Der Abgleich ignoriert jetzt **Satzzeichen, Leerzeichen und Groß-/Kleinschreibung** und läuft in **beide Richtungen**, derselbe Titel wird also erkannt, egal über welche Quelle du gekommen bist. Das gilt für das Badge **„Vorhanden"** auf einer Karte, die Häkchen an den einzelnen Episoden und die Zeile *„Bereits gespeichert in &lt;Ordner&gt;"* im Download-Dialog sowie für die Skip-Prüfung im Auto-Sync.
+
+Eine Grenze bleibt beim Textvergleich selbst: Ein **sehr kurzer** Ordnername passt nur in Vorwärtsrichtung — ein Ordner `Naruto` kann *Naruto Shippuden* also nicht für sich beanspruchen.
+
+#### Titel, die keinen Buchstaben teilen
+
+String-Akrobatik endet dort, wo zwei Anbieter schlicht verschiedene Namen verwenden. *Kyoukaisen-jou no Horizon* und *Horizon in the Middle of Nowhere* sind dieselbe Serie und haben nichts Vergleichbares gemeinsam — ein Ordner, der nach dem ersten Anbieter benannt ist, war vom zweiten aus nie zu finden.
+
+MediaForge rät deshalb nicht mehr, sondern schlägt nach. Jeder Bibliotheksordner wird einmal im Hintergrund gegen **TMDB** aufgelöst, und jeder Name, unter dem die Serie bekannt ist, wird neben dem Ordner vermerkt: der lokalisierte Titel, der Titel in der Originalsprache und die Liste der Alternativtitel von TMDB. Ab dann fragen das Badge **„Vorhanden"**, die Häkchen an den einzelnen Episoden, die Zeile *„Bereits gespeichert in &lt;Ordner&gt;"* und die Skip-Prüfung im Auto-Sync diese Liste zusätzlich zum Textvergleich ab.
+
+Was das praktisch bedeutet:
+
+* **Es braucht einen TMDB-API-Schlüssel** (**Einstellungen → Integrationen → CineInfo**). Ohne einen wird nichts nachgeschlagen und es gilt allein der Textvergleich — genau wie vorher, nichts wird schlechter.
+* **Es füllt sich nach und nach.** Ein Stapel von **25 Ordnern alle 15 Minuten**, beginnend eine Minute nach dem Start — eine große Mediathek braucht beim ersten Durchlauf also eine Weile. Bis ein Ordner aufgelöst ist, verhält er sich wie eh und je.
+* **Nur ein sicherer Treffer liefert Namen.** Ein unscharfer TMDB-Treffer wird bewusst verworfen: Ein falsches „Vorhanden" würde stillschweigend einen Download verhindern, den man eigentlich wollte — schlimmer als das Problem, das hier gelöst wird.
+* Ein Ordner, den **TMDB nicht kennt**, wird erst nach **30 Tagen** erneut geprüft, nicht bei jedem Durchlauf.
+* Einträge für Ordner, die es **nicht mehr gibt**, werden automatisch entfernt — ein umbenannter oder gelöschter Ordner beansprucht also keine Titel mehr.
+
 ### Voreinstellungen: Jellyfin-Standards setzen / Standardwerte setzen
 
 Zwei Buttons unter **Einstellungen → Downloads → Voreinstellungen**. Beide schreiben dieselben fünf Einstellungen in einem Request — welcher zuletzt gedrückt wurde, beschreibt den Zustand also vollständig; eine halb angewendete Mischung kann nicht entstehen. Keiner von beiden benennt etwas Vorhandenes um.
@@ -119,6 +141,29 @@ Zwei optionale Prüfungen, die nur greifen, wenn die Episode **bereits auf der P
 |---|---|---|---|---|
 | Bei besserer Qualität ersetzen | `dl_quality_upgrade` | `MEDIAFORGE_DL_QUALITY_UPGRADE` | `0` | Prüft den Hoster-Stream per `ffprobe` und lädt nur neu, wenn er besser ist als die Datei auf der Platte (Höhe um mehr als 32 px größer oder gleiche Höhe bei mindestens 20 % höherer Bitrate). Unbekannte Auflösung/Bitrate gilt als *nicht* besser. Die alte Datei wird vollständig ersetzt — zusätzliche Audiospuren bleiben nicht erhalten |
 | Weitere Sprachen in die vorhandene Datei mischen | `dl_audio_track_merge` | `MEDIAFORGE_DL_AUDIO_TRACK_MERGE` | `0` | Sucht dieselbe Episode in den benachbarten Sprachordnern und mischt die neue Audiospur in diese Datei (`ffmpeg -c copy`), statt eine zweite, nahezu doppelte Datei anzulegen. Sinnvoll mit Sprachen-Trennung oder `{language}` in der Namensvorlage |
+
+## Design (Einstellungen → Design)
+
+Das Aussehen ist **zweistufig**: Ein Admin legt unter **Standard für neue
+Konten** fest, womit ein *neu angelegtes* Konto startet, und jedes Konto kann
+danach alles davon auf seiner eigenen Profilseite ändern. Eine Änderung der
+Vorgabe berührt nie ein Konto, das schon selbst gewählt hat. Theme-Pakete
+funktionieren genauso und stehen unter
+[Theme-Pakete](Theme-Packs-DE#theme-auswählen).
+
+Der Block **Erweiterte Einstellungen** dieser Karte enthält dieselben acht
+zusätzlichen Design-Optionen, die auf der Profilseite jedes Benutzers sitzen.
+Vorher hatten diese acht überhaupt keinen Instanz-Standard: Theme und
+Akzentfarbe fielen von Konto → Instanz → eingebaut zurück, die Schalter gingen
+dagegen direkt vom Konto auf einen browserlokalen Wert — jedes neue Konto
+startete also mit allen acht aus, egal wie die Instanz eingerichtet war.
+
+| Einstellung | DB-Key | Standard | Beschreibung |
+|---|---|---|---|
+| Standard-Thememodus | `default_theme_mode` | `dark` | `dark` oder `light` für ein neues Konto |
+| Standard-Akzentfarbe | `default_accent` | leer | `#rrggbb`; leer bedeutet die eingebaute Akzentfarbe von MediaForge |
+| Standard-Design-Schalter | `default_ui_toggles` | nicht gesetzt | Kommagetrennte Liste der acht zusätzlichen Design-Optionen, mit denen ein neues Konto startet — `ui_glow_effect` (Leuchteffekt), `ui_header_color` (Kopfzeilenfarbe), `ui_header_color_help` (abgeschwächte Kopfzeile), `ui_skeleton_loader` (Skeleton-Loader), `ui_choose_border` (Auswahl-Hervorhebung), `ui_active_download_glow` (Download-Hervorhebung), `ui_click_effect` (Knopfdruck-Animation), `ui_icon_move` (Icon-Animationen). Unbekannte Schlüssel werden beim Speichern verworfen. Ein **leerer** Wert ist eine echte Einstellung — „der Admin hat alle acht ausgeschaltet" — und nicht dasselbe wie ein nie geschriebener Schlüssel; genau diese Unterscheidung lässt das Aussehen einer bestehenden Installation beim Upgrade unverändert |
+| Standard-UI-Sprache | `default_ui_language` | `en` | Sprache, mit der ein neues Konto startet ([Web-UI](Web-UI-DE)) |
 
 ## Startseite (Einstellungen → Startseite)
 

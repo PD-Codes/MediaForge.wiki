@@ -42,7 +42,7 @@ Danach öffnet sich `http://localhost:8080` — beim ersten Start wird ein Setup
 | [SyncPlay](SyncPlay-DE) | Filme & Serien gemeinsam perfekt synchron schauen; Räume, Chat, Moderation, Auto-Next |
 | [Anime4K-Upscaling](Anime4K-Upscaling-DE) | KI-Upscaling mit Anime4K-Shadern |
 | [Encoding](Encoding-DE) | Video-Reencoding beim Download (H.264/H.265, HW-Beschleunigung, Encoding-Queue) |
-| [Module](Module-DE) | Modul-Manager & Module Store: Erweiterungen installieren, Vertrauensstufen, Abhängigkeiten |
+| [Module](Module-DE) | Modul-Manager & Module Store: Erweiterungen installieren, Vertrauensstufen, Abhängigkeiten, Modul-Einstellungen |
 | [Backup](Backup-DE) | Vollständiges & selektives Backup/Restore (`.mfbackup`), verschlüsselte Secrets |
 | [Betrieb](Betrieb-DE) | Worker-Zustände, Schema-Migrationen, Datenbank-Snapshots & Rollback, Ruhezeiten, Diagnose |
 | [Audit-Log](Audit-Log-DE) | Nur anhängbares, hash-verkettetes Protokoll: wer wann was geändert hat |

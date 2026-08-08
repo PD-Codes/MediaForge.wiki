@@ -2,7 +2,7 @@
 
 > 🌐 [English](Web-UI) · **Deutsch**
 
-Die Oberfläche ist als **Progressive Web App (PWA)** gebaut — sie kann über den Browser „installiert“ werden und ist in **Deutsch und Englisch** verfügbar (Sprachumschalter unten in der Sidebar, pro Benutzer gespeichert — dieselbe Auswahl mit Flaggen steht unter **Dein Profil → Sprache**). Mit welcher Sprache ein *neu angelegtes* Konto startet, legt ein Admin unter **Einstellungen → Design → Standard für neue Konten → Sprache** fest; bestehende Konten bleiben davon unberührt.
+Die Oberfläche ist als **Progressive Web App (PWA)** gebaut — sie kann über den Browser „installiert“ werden und ist in **Deutsch und Englisch** verfügbar (Sprachumschalter unten in der Sidebar, pro Benutzer gespeichert — dieselbe Auswahl mit Flaggen steht unter **Dein Profil → Sprache**). Mit welcher Sprache ein *neu angelegtes* Konto startet, legt ein Admin unter **Einstellungen → Design → Standard für neue Konten → Sprache** fest; bestehende Konten bleiben davon unberührt. Derselbe Block setzt auch Theme, Akzentfarbe und — unter **Erweiterte Einstellungen** — die acht zusätzlichen Design-Optionen, mit denen ein neues Konto startet (Leuchteffekt, Kopfzeilenfarbe, abgeschwächte Kopfzeile, Skeleton-Loader, Auswahl-Hervorhebung, Download-Hervorhebung, Knopfdruck-Animation, Icon-Animationen). Ändern kann sie danach jeder auf seiner eigenen Profilseite, und Konten, die schon selbst gewählt haben, bleiben unberührt.
 
 ![Screenshot: Übersicht der WebUI](assets/webui-uebersicht.png)
 
@@ -54,7 +54,7 @@ Drei Wege dorthin, alle dieselbe Einstellung:
   hast — egal ob du umschaltest oder auf *Nicht mehr anzeigen* klickst;
 - **„Deine Startseite" → Layout** auf der Startseite selbst (der Knopf unter
   den Quellen-Chips im klassischen Layout, das Regler-Symbol neben den
-  Filter-Chips im neuen). *Dem Instanz-Standard folgen* ist dort die dritte
+  Filter-Auswahllisten im neuen). *Dem Instanz-Standard folgen* ist dort die dritte
   Option und der Zustand, in dem du startest;
 - **Einstellungen → Startseite** für Admins, dort zusätzlich der Standard für
   Konten, die nie selbst gewählt haben.
@@ -88,12 +88,36 @@ die oberste Zeile, in die er passt, gewinnt.
   nicht mehr tut. Ein Titel, den zwei Quellen haben, wird **eine** Karte mit
   einem Etikett wie *FilmPalast +1* — **klick das Etikett an**, um die Quelle
   zu wählen.
-- **Eine Chip-Reihe** darüber sagt, was an ist, und filtert zugleich: eine in
-  den Einstellungen abgeschaltete Quelle steht ausgegraut da, eine nicht
-  erreichbare ist als *offline* markiert, der Rest lässt sich umschalten. Die
-  Art-Chips (Serien, Filme, 18+ wenn hanime aktiv ist) funktionieren genauso.
-  Die Auswahl liegt **am Konto**, die Filter vom Desktop gelten also auch auf
-  dem Handy.
+- **Drei Auswahllisten** darüber — **Quellen**, **Art** und **Status**,
+  nebeneinander, mit dem Knopf für die Seiteneinstellungen daneben — sagen, was
+  an ist, und filtern zugleich. Es sind dieselben Bedienelemente, die das Handy-Layout
+  schon hatte, jetzt in jeder Breite: Die Reihe anklickbarer Chips ist weg. Auf
+  einer Instanz mit neun Quellen war sie ein Band aus zwölf Chips, das auf eine
+  zweite Zeile umbrach, bevor überhaupt ein Poster zu sehen war — viel
+  Bildschirm für einen Filter, den die meisten Besuche nie anfassen. Beide
+  Listen erlauben Mehrfachauswahl. Eine unter **Einstellungen → Quellen**
+  abgeschaltete Quelle steht **gar nicht** mehr darin — weder ausgegraut noch
+  als gesperrter Eintrag: Eine Liste dessen, was man nicht haben kann, ist kein
+  Filter, und erklärt wird die Abwesenheit dort, wo der Schalter sitzt. Eine
+  nicht erreichbare Quelle steht weiterhin da, markiert als *offline*. **Art**
+  (Serien, Filme, 18+ wenn hanime aktiv ist) funktioniert genauso. Die Auswahl
+  liegt **am Konto**, die Filter vom Desktop gelten also auch auf dem Handy.
+- **Status** beantwortet eine andere Frage als Art: nicht *was ist das*,
+  sondern *habe ich das schon*. Zwei Einträge, **Vorhanden** und **Im
+  Auto-Sync**, beide standardmäßig **an**. Wählst du einen ab, verschwindet
+  jede Karte mit dem entsprechenden Abzeichen aus den Entdecken-Zeilen — und
+  weil diese Zeilen einen Reservepool halten, rücken die nächsten Karten nach,
+  die Zeile bleibt also so lang wie eingestellt statt kürzer zu werden. Die
+  Antworten sind dieselben, die hinter den Abzeichen auf der Karte stecken:
+  Was der Filter entfernt, ist genau das, was markiert war. Anders als bei
+  Quellen und Art dürfen hier **beide** aus sein — „zeig mir nur, was neu für
+  mich ist" ist der Sinn der Sache, und leer machen kann diese Liste die Seite
+  von sich aus nicht.
+- Der Status-Filter gilt für die **Entdecken**-Zeilen (Neu diese Woche,
+  Gerade beliebt, Filme) und bewusst nicht für die persönlichen. *Neu in
+  deiner Mediathek* ist eine Liste dessen, was du hast, und *Weiterschauen*
+  eine Liste dessen, was du angefangen hast — „Vorhanden" dort herauszufiltern
+  würde sie nicht einschränken, sondern leeren.
 - Eine Quelle, die nicht antwortet, wird **benannt**, mit einem
   *Erneut versuchen*-Knopf — eine leere Zeile und eine tote Seite sehen nicht
   mehr gleich aus.
@@ -101,9 +125,31 @@ die oberste Zeile, in die er passt, gewinnt.
   Zeilen unterhalb des Falzes werden erst geladen, wenn du hinscrollst. Eine
   nicht antwortende Seite verzögert damit eine Zeile statt der ganzen Seite,
   und eine Startseite, die niemand scrollt, ruft auch keine fünf Seiten ab.
-  Die 18+-Quelle wird weiterhin nur abgerufen, wenn ihr Chip an ist.
+  Die 18+-Quelle wird weiterhin nur abgerufen, wenn sie ausgewählt ist. Jede
+  Zeile holt außerdem einen **Vorrat** an Karten über die angezeigte Anzahl
+  hinaus — eine abgewählte Quelle oder Art kürzt die Zeile dadurch nicht mehr:
+  die nächstbesten Karten rücken nach, und die Zeile behält die eingestellte
+  Länge (**Einstellungen → Startseite**, Karten pro Zeile), solange überhaupt
+  noch etwas zu zeigen ist.
+- **Der Vorrat ist nicht leer.** Die CineInfo-/TMDB-Angaben hinter den
+  zurückgehaltenen Karten — Genres, Bewertung, Altersfreigabe,
+  Streaming-Plaketten — werden im Hintergrund in Stapeln aufgelöst, während du
+  auf die Zeile schaust. Ein geänderter **Quellen**- oder **Art**-Filter lässt
+  damit fertige Karten nachrücken statt leerer, die sich einen Moment später
+  füllen. Eine einmal geholte Antwort zu einem Titel bleibt außerdem für den
+  Rest des Besuchs gemerkt — derselbe Titel in zwei Zeilen kostet also eine
+  Abfrage, nicht zwei.
 - Poster, die Badges „Vorhanden" und Auto-Sync, die TMDB-Anreicherung und der
   Klick auf eine Karte sind dieselben Bausteine wie auf der klassischen Seite.
+  Das Badge **„Vorhanden"** hängt nicht mehr davon ab, über welche Quelle du
+  gekommen bist: Der Titel wird gegen den Ordner auf der Platte abgeglichen —
+  ohne Rücksicht auf Satzzeichen, Leerzeichen und Groß-/Kleinschreibung, und in
+  beide Richtungen. Eine Serie, die eine Seite als *&lt;Titel&gt;:
+  &lt;Romaji-Untertitel&gt;* schreibt, wird damit auch in einem Ordner erkannt,
+  der nach der zuerst herunterladenden Seite benannt ist. Mit hinterlegtem
+  TMDB-Schlüssel wird zusätzlich ein Ordner erkannt, dessen Name mit dem Titel
+  der Karte gar nichts gemeinsam hat — siehe
+  [Vorhandenes erkennen](Konfiguration-DE#vorhandenes-erkennen-egal-über-welche-quelle-du-kommst).
 
 **Lücken schließen** steht standardmäßig direkt hinter *Gerade beliebt*. Die
 Zeile listet Serien mit Löchern — *3 fehlen*, *S2E4, S2E7* — und ein Klick
@@ -112,7 +158,16 @@ ist damit einen Klick vom Fertigsein entfernt statt eine Zahl auf der
 Statistikseite. Slots, die du unter **Statistik → Medien** auf „ignorieren"
 gesetzt hast, bleiben auch hier verborgen.
 
-**Dichte und Modi** sitzen neben den Filter-Chips:
+Nicht jede Lücke ist eine, die man schließen will. Jede Karte trägt oben rechts
+ein **×**, das die Serie dauerhaft aus der Zeile nimmt. Geschrieben wird
+derselbe Ignorier-Eintrag wie auf der Statistikseite — für die **ganze Serie**,
+nicht für die einzelne Episode. Eine hier weggeklickte Serie verschwindet damit
+auch aus der Liste **unvollständiger Serien** unter **Statistik → Medien**. Dort
+lässt es sich auch zurücknehmen: das Modal *Unvollständig* öffnen, auf den Tab
+**Ignoriert** wechseln und die Serie wiederherstellen — sie steht dann an beiden
+Stellen wieder.
+
+**Dichte und Modi** sitzen neben den Filter-Auswahllisten:
 
 - **Komfortabel / Kompakt / Liste.** Kompakt passt auf einem breiten Bildschirm
   etwa doppelt so viele Karten; *Liste* lässt die Zeilen nicht mehr seitlich
@@ -124,7 +179,7 @@ gesetzt hast, bleiben auch hier verborgen.
   ein Modus, den niemand verlassen kann, sperrt das Konto aus seiner eigenen
   Startseite aus. Die Altersgrenze setzt der **Server** beim Bauen der Zeilen
   durch, sie ist also nicht durch Ändern einer URL zu umgehen, und der
-  18+-Chip wird zur genannten Tatsache statt zum Schalter. Das Betreten fragt
+  18+-Eintrag wird zur genannten Tatsache statt zum Schalter. Das Betreten fragt
   nie nach etwas, das Verlassen öffnet einen PIN-Dialog. Über den Zeilen steht
   dann, dass die Seite begrenzt ist — sonst sieht eine Grenze, die nichts zu
   entfernen hatte, wie ein wirkungsloser Knopf aus.
@@ -226,8 +281,9 @@ vorbehalten).
   das zurück, was der Admin eingestellt hat.
 
 Ein **Admin** sieht eine zweite Hälfte: *Vorgabe für neue Konten*, mit
-derselben Zeilenliste, den Karten pro Zeile, den **Standard-Chips** (welche
-Quellen und Arten beim ersten Besuch aus sind) und dem Schalter „Neue
+derselben Zeilenliste, den Karten pro Zeile, den **Standard-Chips** (welche der
+aktiven Quellen und Arten beim ersten Besuch aus sind — eine unter *Quellen*
+abgeschaltete Quelle hat von vornherein keinen Chip) und dem Schalter „Neue
 Startseite verwenden". Eine Änderung der Vorgabe überschreibt nie, was ein
 Benutzer schon gewählt hat — jeder Teil einer Benutzer-Einstellung löst sich
 erst dann von der Vorgabe, wenn der Benutzer genau diesen Teil ändert.
@@ -296,6 +352,10 @@ Die Suchleiste auf der Startseite durchsucht je nach gewählter Quelle:
 - **9anime** / **Aniwaves** — Anime-Seriensuche, rein englischsprachige Kataloge; werden nur abgefragt, wenn die Quelle aktiviert ist (standardmäßig aus, keine Altersbestätigung nötig)
 - **hanime** — Erwachsenen-Suche (18+); wird nur abgefragt, wenn die Quelle aktiviert ist
 
+Eine Quelle, die ein [Modul](Module-DE) über `register_search_source()` registriert, reiht sich von selbst in diese Liste ein — dafür ist nichts zu konfigurieren, und sie wird nach denselben Regeln abgefragt wie eine eingebaute Quelle.
+
+Das **Stream-Suchfenster** — der Knopf *Suchen* / *Streams suchen* in der Erweiterten Suche, in den Eintrags-Details des Kalenders und im geteilten Detail-Modal, das ein Modul einbinden kann — fragt **jede aktive Quelle** in deiner eigenen Reihenfolge ab, Modul-Quellen eingeschlossen. Vorher waren dort vier Seiten fest verdrahtet (AniWorld, serienstream.to, FilmPalast, MegaKino), filmo.to, 9anime und Aniwaves fehlten also. Die Option *„Deaktivierte Quellen auch aus den Suchergebnissen ausblenden"* wird beachtet, und Erwachsenen-Quellen bleiben opt-in.
+
 ## Erweiterte Suche (TMDB Discover)
 
 `/advanced-search` ist eine Filter-Suche auf Basis der TMDB-Discover-API — praktisch, wenn man noch keinen konkreten Titel im Kopf hat. Die Seite erscheint nur in der Sidebar, wenn unter Integrationen → CineInfo die **Erweiterte Suche** aktiviert ist.
@@ -319,7 +379,7 @@ Hinweise:
 - Aktive Filter erscheinen als Chips über den Ergebnissen; das ✕ am Chip entfernt genau diesen Filter und sucht erneut.
 - Die Ergebnisse sind mit Seitenzahlen und Sprungfeld paginiert. TMDB liefert pro Abfrage maximal 10.000 Treffer, dort endet die Seitenzahl — dann lieber die Filter enger setzen.
 - Die Filter bleiben 24 Stunden gespeichert, die zuletzt geladene Ergebnisseite 5 Minuten. Ein Seitenwechsel wirft die Auswahl also nicht weg.
-- Beim Überfahren einer Ergebniskarte (auf dem Handy dauerhaft sichtbar) erscheinen zwei Buttons: **Suchen** startet die Stream-Suche für diesen Titel über die konfigurierten Quellen, genau wie auf der Startseite. **Details** öffnet die vollständige TMDB-Beschreibung samt Bewertung, Stimmenanzahl, Jahr, Staffelzahl, Genres und Originalsprache — vorher stand dieser Text nur gekürzt in einem Hover-Overlay, das auf dem Touchscreen gar nicht erreichbar war. Im Details-Dialog gibt es einen eigenen **Streams suchen**-Button, man kann also erst lesen und dann suchen.
+- Beim Überfahren einer Ergebniskarte (auf dem Handy dauerhaft sichtbar) erscheinen zwei Buttons: **Suchen** startet die Stream-Suche für diesen Titel über **jede aktive Quelle** in deiner eigenen Reihenfolge — Modul-Quellen eingeschlossen, deaktivierte übersprungen, Erwachsenen-Quellen nur nach Opt-in ([Suche](#suche)). **Details** öffnet die vollständige TMDB-Beschreibung samt Bewertung, Stimmenanzahl, Jahr, Staffelzahl, Genres und Originalsprache — vorher stand dieser Text nur gekürzt in einem Hover-Overlay, das auf dem Touchscreen gar nicht erreichbar war. Im Details-Dialog gibt es einen eigenen **Streams suchen**-Button, man kann also erst lesen und dann suchen.
 - Karten für bereits heruntergeladene oder in AutoSync eingetragene Titel sind entsprechend markiert.
 
 ## Sprachen & Provider bei der Auswahl
@@ -546,10 +606,11 @@ Die Offline-Seite zeigt deshalb **gar keine Daten** und sagt das auch. Range-Anf
 
 | Bedienelement | Wirkung |
 | --- | --- |
-| Quellen-Tabs | Zwischen AniWorld und SerienStream wechseln. Eine in den Einstellungen ausgeschaltete Quelle wird angezeigt, ist aber nicht auswählbar. |
+| Quellen-Chips | Die Liste ist eine gemeinsame A–Z-Liste; die Chips schränken sie auf eine Quelle ein. Ein Titel, den beide Seiten führen, ist EINE Zeile mit einer Pille je Seite — ein Klick auf die Pille legt fest, woher geladen wird. Eine in den Einstellungen ausgeschaltete Quelle wird angezeigt, ist aber nicht auswählbar. |
+| Status-Chips | Schränken auf das ein, was schon in der Mediathek liegt, bereits in der Warteschlange steht oder auf Auto-Sync läuft. Jeder Chip trägt eine mitlaufende Anzahl. |
 | Filter | Sofortsuche über den sichtbaren Titel **und** die Alternativtitel der Seite — „Shingeki no Kyojin" findet „Attack on Titan". |
 | Alle angezeigten auswählen | Markiert, was der aktuelle Filter übrig lässt, nicht den ganzen Katalog. |
-| Details | Cover, Beschreibung, Genres, Jahr und die komplette Episodenliste eines Titels. Das Öffnen ändert die Markierung nie. |
+| Details | Cover, Beschreibung, Genres, Jahr und die Episodenliste eines Titels, mit einem Haken an jeder Episode, die schon auf der Platte liegt. Staffel 1 klappt sofort auf, die übrigen laden beim Aufklappen — jede ist eine Live-Abfrage bei der Quellen-Seite. Das Öffnen ändert die Markierung nie. |
 | Nur fehlende Episoden | Standardmäßig an: bereits vorhandene Episoden werden gar nicht erst eingereiht. |
 
 Markierte Titel bleiben über Filtern, Quellenwechsel, Details-Modal und Neuladen der Seite erhalten.
@@ -557,10 +618,10 @@ Markierte Titel bleiben über Filtern, Quellenwechsel, Details-Modal und Neulade
 ### Warteschlange oder Auto-Sync
 
 - **In die Warteschlange** — ein Eintrag je Serie mit allen Episoden, die es heute gibt.
-- **Auto-Sync-Aufträge anlegen** — ein Auto-Sync-Auftrag je Serie. Dieser Klick lädt nichts herunter; der Auto-Sync-Worker übernimmt die Serie und holt auch künftige Episoden. Bei laufenden Serien ist das meist das, was man eigentlich will.
+- **Auto-Sync-Aufträge anlegen** — ein Auto-Sync-Auftrag je Serie. **Nur für Admins**, genau wie das Anlegen auf der Auto-Sync-Seite: ein wiederkehrender Auftrag lädt noch lange nach dem Klick weiter. Dieser Klick lädt nichts herunter; der Auto-Sync-Worker übernimmt die Serie und holt auch künftige Episoden. Bei laufenden Serien ist das meist das, was man eigentlich will.
 
 Da `/api/download` eine Episodenliste braucht, muss die Auswahl erst aufgelöst werden: jede Serienseite und jede ihrer Staffeln wird abgerufen. Das passiert **auf dem Server**, eine Serie nach der anderen mit kurzer Pause, als Hintergrund-Auftrag, den du beobachten und stoppen kannst — Tab schließen oder wegnavigieren stoppt ihn nicht, und beim Zurückkommen wird die Fortschrittsanzeige wieder aufgenommen. Der Auftrag taucht außerdem unter **Einstellungen → Betrieb** auf wie jeder andere Worker.
 
 Die gewählte Sprache gilt für die gesamte Auswahl — deshalb ist eine **Sprachgruppe** (Einstellungen → Downloads) hier meist die bessere Wahl: jede Serie hat andere Sprachen, und eine einzelne feste Sprache scheitert bei einer großen Auswahl an einem guten Teil davon.
 
-Mehr als 500 Serien auf einmal werden abgelehnt — ab da ist eine Anfrage keine Anfrage mehr.
+Es gibt bewusst **keine Obergrenze** dafür, wie viele Serien eine Aktion tragen darf: den ganzen Katalog zu markieren ist ein legitimer Wunsch, und die Kosten einer großen Auswahl werden dort aufgefangen, wo sie hingehören — eine Serie nach der anderen, in einem Hintergrund-Auftrag, den du stoppen kannst — und nicht dadurch, dass die Anfrage abgelehnt wird.

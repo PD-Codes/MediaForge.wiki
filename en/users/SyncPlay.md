@@ -14,7 +14,8 @@ Open **SyncPlay** from the sidebar (`/syncplay`).
 
 - **Create or join:** enter a **room name** and **your display name** (the name is required for guests), then *Enter room*.
 - **Active rooms:** the lobby lists all open rooms with **what's currently playing** and **how many people are active**. Join any of them with one click. Logged-in owners can also **close** a room from here.
-- Rooms **persist** — they stay open even when empty and survive an app restart, so you can always rejoin. They are only removed when someone **closes** them.
+- Rooms **persist** — they survive a page reload and an app restart, so you can always rejoin.
+- **An empty room closes itself after five minutes** and disappears from the lobby. A member whose browser dies is only noticed as gone after 30 seconds, so in practice a room lives roughly five and a half minutes past the last sign of life — the grace period starts when the room is *known* to be empty, not when someone went quiet. Reloading the page, a short reconnect or a phone call therefore never costs the host their room. A room restored after a server restart that nobody rejoins is closed the same way. **Close room** still ends a room immediately, exactly as before.
 
 The **host** is whoever starts/enters the room first. If the host leaves, host automatically passes to the longest-present remaining member.
 

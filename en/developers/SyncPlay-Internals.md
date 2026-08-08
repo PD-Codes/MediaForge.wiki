@@ -34,7 +34,8 @@ SyncPlay is a **native, server-authoritative** watch-together feature built enti
 | Constant | Value | Meaning |
 |---|---|---|
 | `MEMBER_TIMEOUT` | 30 s | Drop a member with no heartbeat/poll. |
-| `ROOM_GRACE` | 60 s | (legacy) empty-room grace; rooms now **persist** and are only removed on explicit close. |
+| `ROOM_GRACE` | 300 s | How long a room may stay empty before the reaper closes it. Was 60 s and unused (nothing called `is_expired()`); five minutes because a room is a place people arrange to meet. |
+| `REAPER_INTERVAL` | 30 s | How often `reap_empty_rooms()` runs in its own daemon thread. |
 | `CHAT_HISTORY` | 100 | Bounded chat backlog for late joiners. |
 | `EVENT_BACKLOG` | 500 | Per-member SSE queue cap → emits a `resync` instead of leaking. |
 | `SHARE_EPSILON` | 3 s | Position window within which viewers reuse one transcode session. |
@@ -84,6 +85,16 @@ All under `/api/syncplay/`. Guest-reachable endpoints are exempt from `login_req
 
 - Open room **names** are saved to the `syncplay_rooms` setting and restored on startup via `ensure_room()`, so rooms survive a restart.
 - The client stores its `{token, room}` in `localStorage`; on load it calls `snapshot` to silently rejoin (within `MEMBER_TIMEOUT`). The leave-on-reload beacon was removed so a refresh doesn't drop membership.
+
+### The empty-room reaper
+
+`start_room_reaper(on_change)` runs `reap_empty_rooms()` every `REAPER_INTERVAL` in a named daemon thread (modelled on `web/worker_watchdog.py`'s `start()`: stop `Event`, idempotence flag under a lock, per-iteration exception isolation). It is not driven by the lobby poll, because `list_rooms()` self-gates on not being in a room — on an instance where everybody sits inside a room, nothing would ever run.
+
+Each pass, per room: reap idle members first (so a room whose last member's browser died is seen as empty at all), then judge `is_expired()` (`now - _empty_since > ROOM_GRACE`), then broadcast `{"type": "closed"}` before dropping it — a member the reap just removed may still hold an open SSE stream, and `closed` is what sends its client back to the lobby instead of retrying a room that no longer exists. `_report_sessions_ended()` runs outside both locks because it touches SQLite, same as `close_by_name()`.
+
+`on_change(closed)` fires only when something was actually closed, and is where the caller persists the shortened `syncplay_rooms` list — a reaped room still listed in `app_settings` would come straight back on the next restart via `ensure_room()`.
+
+Effective lifetime is therefore `MEMBER_TIMEOUT + ROOM_GRACE` (~5.5 min) past the last heartbeat: the grace period deliberately starts when the room is *known* empty, not when a member went quiet.
 
 ## Settings keys
 

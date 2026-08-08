@@ -96,9 +96,9 @@ Eine registrierte Quelle ist keine unsichtbare Verkabelung:
   **die erste Quelle, die ein Feld kennt, füllt es**, und die eingebaute
   TMDB-Basis gewinnt weiterhin gegen jede Quelle. Ohne Konfiguration gilt
   unverändert die alte alphabetische Reihenfolge nach `id`.
-- **Modul-Einstellungen** (unter dem Modulmanager) *und* **Integrationen → Third
-  Party** listen die Einstellungskarte des Moduls, obwohl ihr Zuhause der
-  CineInfo-Tab ist — dieselbe Karte, dieselbe API, derselbe Bearbeitungsvorgang.
+- **Modul-Einstellungen** (unter dem Modulmanager) listen die
+  Einstellungskarte des Moduls, obwohl ihr Zuhause der CineInfo-Tab ist —
+  dieselbe Karte, dieselbe API, derselbe Bearbeitungsvorgang.
 
 ## Wie die Daten ankommen
 

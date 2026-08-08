@@ -17,7 +17,7 @@ Ein Modul ist ein Ordner unter `web/thirdparties/<name>/` mit einer Funktion
 |---|---|---|
 | `register_thirdparty` | `web.thirdparties.registry` | Das Modul selbst: Menüeintrag, Einstellungskarte, Dashboard-Widget, `extra_settings`-Felder, Ein/Aus-Schalter. Siehe „Wo eine Einstellungskarte landet" unten |
 | `register_provider` | `providers` | Eine Inhaltsquelle (Seite) mit eigenen Serien-/Staffel-/Episoden-Klassen |
-| `register_search_source` | `search` | Eine zusätzliche Quelle für die globale Suche. Die Registrierung genügt: `GET /api/search/sources` listet sie, und die WebUI fächert jedes Stichwort auf genau diese Liste auf — die Quelle bekommt also ihren eigenen Ergebnisabschnitt, einen Chip unter dem Suchfeld und eine An/Aus-Zeile in Einstellungen → Quellen. `adult=True` stellt sie hinter die 18+-Bestätigung; `enabled_key=` nutzt einen Einstellungsschlüssel, den das Modul schon besitzt. Die `site_id` muss zu `[a-z0-9][a-z0-9_-]{1,39}` passen |
+| `register_search_source` | `search` | Eine zusätzliche Quelle für die globale Suche. Die Registrierung genügt: `GET /api/search/sources` listet sie, und die WebUI fächert jedes Stichwort auf genau diese Liste auf — die Quelle bekommt also ihren eigenen Ergebnisabschnitt, einen Chip unter dem Suchfeld und eine An/Aus-Zeile in Einstellungen → Quellen. `adult=True` stellt sie hinter die 18+-Bestätigung; `enabled_key=` nutzt einen Einstellungsschlüssel, den das Modul schon besitzt; `media_types=` deklariert, was die Seite überhaupt führt (siehe unten). Die `site_id` muss zu `[a-z0-9][a-z0-9_-]{1,39}` passen |
 | `register_home_feed_source` | `home_feed` | Zeilen und einen Chip für diese Quelle auf der neuen Startseite |
 | `register_home_panel` | `home_panels` | Einen Knopf in der Leiste der Startseite, mit eigenem Feld und optionalem Zähler-Badge |
 | `register_hoster` | `extractors` | Einen Hoster/Extractor, der eine Embed-URL zu einem Stream auflöst |
@@ -143,6 +143,35 @@ register_subtitle_source(MODULE_ID, "myservice", "My Subtitle Service", fetch)
 
 Referenzmodul: **`.examples/thirdparties/example_subtitle_source/`**.
 
+## Deklarieren, was die Suchquelle führt (`media_types`)
+
+```python
+register_search_source(
+    item_id, site_id, search_fn,
+    label=None, adult=False, enabled_key=None,
+    media_types=None,          # z. B. ["movies"] oder ["series"]
+)
+```
+
+`media_types` ist eine Liste aus beliebigen der Werte `"movies"`, `"series"` und
+`"adult"`. Die Angabe ist optional; ohne sie gelten **Filme und Serien** — denn
+eine Quelle, die aus einer Abfrage herausfällt, ist eine Quelle, die
+stillschweigend nicht funktioniert, während eine Quelle, die nach einem
+Medientyp gefragt wird, den sie nicht hat, einfach nichts zurückgibt.
+
+Genutzt wird es überall dort, wo eine Abfrage schon weiß, was sie sucht, und
+keine Anfrage an eine Quelle verschwenden soll, die es gar nicht haben kann.
+Aktueller Fall ist die „Streams finden"-Suche auf der Seerr-Anfragenseite: Eine
+Filmanfrage fragt nur Filmquellen, eine Serienanfrage nur Serienquellen. Die
+Deklaration spart der eigenen Seite also eine Anfrage pro solcher Suche — das
+normale Suchfeld fragt weiterhin jede aktive Quelle, denn ein Stichwort sagt
+nichts darüber, was es ist.
+
+Serverseitig stehen die Entsprechungen der eingebauten Quellen in
+`BUILTIN_SOURCE_MEDIA_TYPES` in `web/source_policy.py`, und
+`GET /api/search/sources` liefert `media_types` pro Quelle mit, damit ein Client
+dieselbe Entscheidung treffen kann.
+
 ## Wo eine Einstellungskarte landet
 
 `settings_host` wählt die Seite; **die Seite wählt den Platz.** `settings_tab`
@@ -152,19 +181,31 @@ tatsächliche Platzierung sieht:
 
 | `settings_host` | Karte landet | `settings_tab` |
 |---|---|---|
-| `"integrations"` (Standard) | Immer auf dem **Third-Party**-Tab | Wird ignoriert, stillschweigend |
-| `"notifications"` | Immer ein eigener Tab | Eine eingebaute Kanal-Id oder der blanke Standard wird zu `module_<item_id>`; eine eigene Id bleibt |
-| `"monitoring"` | Immer ein eigener Tab | Dieselbe Regel |
+| `"integrations"` (Standard) | **Modulmanager → Modul-Einstellungen** | Wird auf `"thirdparty"` normalisiert und gespeichert, rendert aber nichts mehr |
 | `"settings"` | **Modulmanager → Modul-Einstellungen** | Wird ignoriert (die Seite gruppiert nach Host) |
+| `"notifications"` | Ein eigener Tab **plus** die Liste der Modul-Einstellungen | Eine eingebaute Kanal-Id oder der blanke Standard wird zu `module_<item_id>`; eine eigene Id bleibt |
+| `"monitoring"` | Ein eigener Tab **plus** die Liste der Modul-Einstellungen | Dieselbe Regel |
+
+Der **Third-Party**-Tab der Integrationsseite rendert überhaupt keine
+Modul-Karten mehr — er ist jetzt nur noch für die Integrationen, die MediaForge
+selbst mitbringt (Crunchyroll, Fernsehserien.de, ComicVine …). Ein Modul wird im
+Modulmanager installiert, aktualisiert und entfernt, also wird es dort auch
+konfiguriert; zwei Seiten, die dieselben Werte bearbeiten, sind zwei Stellen zum
+Nachsehen und eine zum Vergessen.
 
 „Was haben meine Module dieser Seite hinzugefügt?" hat pro Seite genau eine
 Antwort — und hört auf, eine zu sein, sobald sich ein Modul auf dem
 CineInfo-Tab oder in Telegrams Panel verstecken kann. Ein Modul, das einen
 eigenen Tab will, wählt einen Host, der ihm einen gibt, keine Tab-Id.
 
-Unabhängig davon steht jede Modul-Karte zusätzlich unter **Modulmanager →
-Modul-Einstellungen**, nach Host gruppiert. Keine Kopie: beide Stellen fahren
-über dieselbe `/api/settings/thirdparty/<id>`-API.
+Jede Modul-Karte steht unter **Modulmanager → Modul-Einstellungen**, nach Host
+gruppiert — bei `notifications`/`monitoring` zusätzlich zur Karte auf der
+eigenen Seite. Keine Kopie: beide Stellen fahren über dieselbe
+`/api/settings/thirdparty/<id>`-API.
+
+Der Knopf „Modul öffnen" im Modulmanager folgt derselben Teilung: Er verlinkt
+für die Hosts `integrations` und `settings` auf `/module-settings?open=<id>` und
+nur für `notifications`/`monitoring` auf `<Seite>?open=<id>#<Tab>`.
 
 ## Secrets
 
@@ -207,6 +248,15 @@ Statt eigenem CSS besser das vorhandene Vokabular nutzen:
   und `window.mfSafeUrl()` für `href`/`src`. Keinen eigenen Escaper schreiben.
 - **Polling** (`mf_poll.js`): `window.mfPoll(fn, ms)` statt `setInterval`,
   damit der Timer pausiert, solange der Tab versteckt ist.
+- **Das geteilte Serien-/Detail-Modal** (`templates/shared_modals.html`): Ein
+  schlichtes `{% include "shared_modals.html" %}` im eigenen Template genügt —
+  die `<option>`-Werte für Sprache und Hoster (`lang_labels`,
+  `sto_lang_labels`, `supported_providers`), die es braucht, kommen jetzt aus
+  einem globalen Context-Processor, also ohne View-Argumente und ohne Änderung
+  an der Route. Vorher übergaben vier Routen sie und alle anderen nicht — das
+  ergab zwei leere Auswahlfelder, ohne irgendeinen Fehler.
+  `supported_providers` wird pro Request gelesen, ein über `register_hoster()`
+  ergänzter Hoster erscheint also ohne Neustart.
 
 ## Übersetzungen
 

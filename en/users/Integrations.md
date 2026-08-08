@@ -4,6 +4,8 @@
 
 All integrations are configured on the **Integrations** page (`/integrations`).
 
+> The page covers the integrations MediaForge itself ships. The settings of an installed **module** are not here — they live on **Module Manager → Module Settings** (`/module-settings`), see [Modules](Modules#module-settings).
+
 ![Screenshot: integrations page](assets/integrationen-uebersicht.png)
 
 ## Media player: Jellyfin & Plex
@@ -62,6 +64,12 @@ The checkbox button in the toolbar turns on **multi-select**. Tick individual re
 A batch is capped at 50 requests per call; the bar says so when your selection is larger. Declining always asks for confirmation, and the result reports how many entries failed if the upstream Seerr instance rejected any.
 
 > **Note:** *approve* and *decline* act on the upstream Seerr instance and are **admin-only on the server**, not just hidden in the UI. A non-admin can still download a pending request — the request simply stays pending for an admin to act on.
+
+### Finding streams for a request
+
+The **find streams for this request** search used to ask three hardcoded sites for a film and six for a series, which meant a source you switched on — or installed as a module — was never asked.
+
+It now asks **every enabled search source whose media type matches the request**: movie sources for a movie request, series sources for a series request. It follows **your own source order** and honours **"hide disabled sources in search"**; 18+ sources stay opt-in behind the age confirmation. Sources registered by a [module](Modules) are included with no extra configuration, and a source that declares itself movies-only is simply not asked about a series request.
 
 ## CineInfo (TMDB)
 

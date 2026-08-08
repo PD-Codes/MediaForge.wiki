@@ -4,6 +4,8 @@
 
 Der **Modul-Manager** (`/extensions`, nur Admin) installiert und verwaltet **Module**, die MediaForge erweitern — mit eigenen Seiten, Einstellungs-Karten, Sidebar-Links oder Providern. Sidebar-Einträge, die von einem Modul stammen, tragen ein kleines **„M“-Badge** (Tooltip: „Module: &lt;Name&gt;“), sodass eingebaute Funktionen immer von Modul-Funktionen unterscheidbar bleiben. Die Seite ist vollständig für Mobilgeräte optimiert.
 
+Die Einstellungen jedes installierten Moduls liegen unter **Modulmanager → Modul-Einstellungen** (`/module-settings`) — siehe [unten](#modul-einstellungen). Auf **Integrationen → Third Party** stehen sie nicht mehr; dieser Reiter zeigt jetzt nur noch die Integrationen, die MediaForge selbst mitbringt (Crunchyroll, Fernsehserien.de, ComicVine, …).
+
 ## Modul-Store
 
 Der Store ist direkt in die `/extensions`-Seite integriert: Der Katalog lädt automatisch im Browser, der Button **Aktualisieren** umgeht den ~15-Minuten-Cache. Die Store-URL und die vertrauenswürdigen Signaturschlüssel sind **fest in den Build kompiliert** und lassen sich nicht über die Oberfläche ändern (nur lesend angezeigt). Admins können jedoch **zusätzliche Repository-URLs** hinterlegen — eine http(s)-URL pro Zeile.
@@ -60,6 +62,14 @@ Module können eigene **Backup-Kategorien** registrieren, die dann im Export/Imp
 ## Theme-Pakete
 
 Derselbe Store verteilt auch **Theme-Pakete** — reine CSS-Skins für die gesamte UI (Index-Einträge mit `"type": "template"`, markiert mit einem **Theme**-Badge und im Katalog filterbar). Sie werden **live installiert und deinstalliert, ganz ohne Neustart**. Siehe [Theme-Pakete](Theme-Packs-DE).
+
+## Modul-Einstellungen
+
+**Modulmanager → Modul-Einstellungen** (`/module-settings`) ist der **einzige Ort**, an dem die Einstellungs-Karten installierter Module liegen — eine Karte je Modul, in einem schwebenden Seitenmenü wie bei Einstellungen, Integrationen und Benachrichtigungen. Es ist keine zweite Kopie: Modul-Einstellungen standen früher zusätzlich auf **Integrationen → Third Party** und stehen dort nicht mehr. Es gibt also eine Seite zum Nachsehen und eine Stelle, an der geändert wird.
+
+Der Knopf **Modul öffnen** auf einer Modulkarte im Modulmanager springt direkt zur Karte dieses Moduls auf dieser Seite.
+
+Zwei bewusste Ausnahmen: Ein Modul, das sich bei den Seiten **Benachrichtigungen** oder **Monitoring** registriert, behält dort ebenfalls eine Karte — ein Benachrichtigungskanal gehört neben die anderen Kanäle, ein Monitor neben die anderen Monitore.
 
 ## Eigene Module oder Themes schreiben
 

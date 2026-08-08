@@ -4,6 +4,8 @@
 
 The **Module Manager** (`/extensions`, admin only) lets you install and manage **modules** that extend MediaForge — with their own pages, settings cards, sidebar links or providers. Sidebar entries contributed by a module carry a small **"M" pill** (tooltip: "Module: &lt;name&gt;") so you can always tell built-in features from module features. The page is fully mobile-responsive.
 
+Every installed module's settings live on **Module Manager → Module Settings** (`/module-settings`) — see [below](#module-settings). They are no longer also shown on **Integrations → Third Party**, which is now only about the integrations MediaForge itself ships (Crunchyroll, Fernsehserien.de, ComicVine, …).
+
 ## Module Store
 
 The store is built into the `/extensions` page: the catalog loads automatically in the browser, and the **Refresh** button bypasses the ~15 minute cache. The store URL and the trusted signing keys are **compiled into the build** and cannot be changed via the UI (shown read-only). Admins can, however, add **extra repository URLs** — one http(s) URL per line.
@@ -60,6 +62,14 @@ Modules can register their own **backup categories**, which then show up in the 
 ## Theme packs
 
 The same store also distributes **theme packs** — CSS-only skins for the whole UI (index entries with `"type": "template"`, marked with a **Theme** badge and filterable in the catalog). They install and uninstall **live, never needing a restart**. See [Theme Packs](Theme-Packs).
+
+## Module settings
+
+**Module Manager → Module Settings** (`/module-settings`) is the **single place** where the settings cards of installed modules live — one card per module, in a floating side menu like Settings, Integrations and Notifications. It is not a second copy of anything: module settings used to also appear on **Integrations → Third Party** and no longer do, so there is one page to look at and one place a change is made.
+
+The **Open module** button on a module card in the Modulmanager jumps straight to that module's card on this page.
+
+Two exceptions, deliberately: a module that registers with the **Notifications** or the **Monitoring** page keeps its card there as well — a notification channel belongs next to the other notification channels, and a monitor next to the other monitors.
 
 ## Write your own module or theme
 

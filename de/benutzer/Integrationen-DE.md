@@ -4,6 +4,8 @@
 
 Alle Integrationen werden auf der Seite **Integrationen** (`/integrations`) konfiguriert.
 
+> Die Seite deckt die Integrationen ab, die MediaForge selbst mitbringt. Die Einstellungen eines installierten **Moduls** stehen nicht hier — sie liegen unter **Modulmanager → Modul-Einstellungen** (`/module-settings`), siehe [Module](Module-DE#modul-einstellungen).
+
 ![Screenshot: Integrationen-Seite](assets/integrationen-uebersicht.png)
 
 ## MediaPlayer: Jellyfin & Plex
@@ -62,6 +64,12 @@ Der Checkbox-Button in der Toolbar aktiviert die **Mehrfachauswahl**. Einzelne A
 Ein Stapel ist auf 50 Anfragen pro Aufruf begrenzt; die Leiste weist darauf hin, wenn die Auswahl größer ist. Ablehnen fragt immer nach, und das Ergebnis meldet, wie viele Einträge fehlgeschlagen sind, falls die Seerr-Instanz welche abgelehnt hat.
 
 > **Hinweis:** *Annehmen* und *Ablehnen* wirken auf die Seerr-Instanz und sind **serverseitig admin-only**, nicht nur in der Oberfläche versteckt. Nicht-Admins können eine ausstehende Anfrage weiterhin herunterladen — die Anfrage bleibt dann schlicht ausstehend, bis ein Admin sie bearbeitet.
+
+### Streams zu einer Anfrage finden
+
+Die Suche **Streams zu dieser Anfrage finden** fragte früher drei fest verdrahtete Seiten für einen Film und sechs für eine Serie ab — eine selbst eingeschaltete oder als Modul installierte Quelle wurde also nie gefragt.
+
+Jetzt wird **jede aktive Suchquelle gefragt, deren Medientyp zur Anfrage passt**: Filmquellen bei einer Filmanfrage, Serienquellen bei einer Serienanfrage. Dabei gilt **deine eigene Quellen-Reihenfolge**, und „Deaktivierte Quellen in der Suche ausblenden" wird beachtet; 18+-Quellen bleiben opt-in hinter der Altersbestätigung. Von einem [Modul](Module-DE) registrierte Quellen sind ohne weitere Konfiguration dabei, und eine Quelle, die sich als reine Filmquelle deklariert, wird zu einer Serienanfrage schlicht nicht befragt.
 
 ## CineInfo (TMDB)
 
