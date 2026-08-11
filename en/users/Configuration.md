@@ -329,6 +329,16 @@ The install ID is a **random UUID** with no link to you or your system; it can b
 
 Since **1.4.2** each installation registers once with the server and receives its own device secret, and every telemetry request is signed with it (HMAC-SHA256 over the request, with a timestamp and a one-time nonce). The secret is stored encrypted and is never shown in the interface. Before this, the install ID alone was enough to request an export or a deletion, so anyone who happened to see it — in a screenshot or a support log — could act on your data. Nothing changes about *what* is transmitted; only who is allowed to ask for it.
 
+### Your network address
+
+None of the stages above sends your IP address — the app transmits no address at all. But your connection has one, and the server it connects to sees it. When a telemetry batch is accepted, that server records the address it came from: as the last known address on your installation's record, and on each arrival entry, giving a short list of "this installation connected from these addresses, between these dates".
+
+Nothing is derived from it automatically. No location or provider lookup happens when your data arrives; an administrator can press a button to ask a third-party service about an address, which is an explicit action and never automatic — and if the operator has configured no such service, no address ever leaves the server.
+
+It sits at the same access level as watch history: only the role that can already see per-installation data can see it, not the staff who triage crash reports, and it does not appear on the operational screens showing incoming traffic. It is **erased after 30 days by default**, is **included in your data export**, and is **removed by a deletion request** along with everything else. An operator can switch the whole thing off with `TELEMETRY_STORE_CLIENT_IP=false`.
+
+Addresses of *refused* requests — wrong project key, invalid signature, floods — are a separate matter: kept up to 90 days as an abuse-defence measure, tied to no installation, and part of nobody's export.
+
 ### What is fetched regardless of telemetry
 
 MediaForge polls the **Dev Infos feed** from the same server every five minutes, and on startup, whether or not telemetry is switched on. This is the changelog and status notice you see in the sidebar and as a banner on the home page. It is a plain `GET`: it carries **no install ID and no other identifier**, and nothing about your library, your settings or your downloads. It is deliberately not switchable — the feed is how a breaking change or an outage reaches you.
