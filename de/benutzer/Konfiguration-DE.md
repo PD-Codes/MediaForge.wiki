@@ -343,6 +343,16 @@ Die Installations-ID ist eine **zufällige UUID** ohne Bezug zu dir oder deinem 
 
 Seit **1.4.2** meldet sich jede Installation einmalig beim Server an und bekommt ein eigenes Geräte-Geheimnis; jede Telemetrie-Anfrage wird damit signiert (HMAC-SHA256 über die Anfrage, mit Zeitstempel und Einmal-Nonce). Das Geheimnis liegt verschlüsselt und wird nie in der Oberfläche angezeigt. Vorher genügte die Installations-ID allein, um einen Export oder eine Löschung zu beantragen — wer sie zufällig sah, etwa auf einem Screenshot oder in einem Support-Log, konnte über deine Daten verfügen. Am Umfang der Übertragung ändert sich nichts, nur daran, wer danach fragen darf.
 
+### Deine Netzwerkadresse
+
+Keine der Stufen oben überträgt deine IP-Adresse — die App sendet überhaupt keine Adresse. Deine Verbindung hat aber eine, und der Server, zu dem sie aufgebaut wird, sieht sie. Wird ein Telemetrie-Paket angenommen, speichert der Server die Adresse, von der es kam: als zuletzt bekannte Adresse am Datensatz deiner Installation und an jedem Eingangs-Eintrag. Zusammen ergibt das eine kurze Liste „diese Installation hat sich von diesen Adressen aus verbunden, zwischen diesen Daten".
+
+Automatisch wird daraus nichts abgeleitet. Beim Eintreffen deiner Daten findet keine Standort- oder Anbieter-Abfrage statt; eine Administratorin kann per Knopfdruck einen Dienst nach einer Adresse fragen — eine ausdrückliche Handlung, nie automatisch. Ist kein solcher Dienst konfiguriert, verlässt keine Adresse jemals den Server.
+
+Die Adresse liegt auf derselben Zugriffsstufe wie die Wiedergabe-Historie: Nur die Rolle, die ohnehin Daten je Installation einsehen darf, sieht sie — nicht die Personen, die Absturzberichte sichten — und auf den Betriebsansichten des eingehenden Verkehrs taucht sie nicht auf. Sie wird **standardmäßig nach 30 Tagen gelöscht**, ist **Teil deines Datenexports** und wird bei einer **Löschanfrage** mit allem anderen entfernt. Betreiber können die Speicherung mit `TELEMETRY_STORE_CLIENT_IP=false` ganz abschalten.
+
+Adressen *abgelehnter* Anfragen — falscher Projektschlüssel, ungültige Signatur, Fluten — sind eine andere Sache: bis zu 90 Tage als Missbrauchsschutz gespeichert, keiner Installation zugeordnet und in niemandes Export enthalten.
+
 ### Was unabhängig von der Telemetrie abgerufen wird
 
 MediaForge ruft beim Start und danach alle fünf Minuten den **Dev-Infos-Feed** vom selben Server ab — unabhängig davon, ob Telemetrie eingeschaltet ist. Das ist der Changelog samt Statusmeldungen, den du in der Seitenleiste und als Banner auf der Startseite siehst. Es ist ein einfaches `GET`: **keine Installations-ID, keine andere Kennung**, nichts über deine Bibliothek, deine Einstellungen oder deine Downloads. Bewusst nicht abschaltbar — über den Feed erreicht dich eine Breaking Change oder eine Störungsmeldung.
