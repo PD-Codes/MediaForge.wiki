@@ -49,6 +49,10 @@ sich jederzeit ändern; wer so etwas importieren möchte, fragt besser nach eine
 | `is_tmdb_configured` | `web.tmdb_cache` | Ob überhaupt ein TMDB-API-Key hinterlegt ist |
 | `get_setting` / `set_setting` | `web.db` | Eine einzelne Einstellung lesen/schreiben |
 | `get_json_setting` / `set_json_setting` | `web.db` | Eine Listen- oder Dict-Einstellung lesen/schreiben |
+| `tr` | `web.notifications` | DE/EN-Textauswahl (`tr(lang, de, en)`) für Texte, die ein Modul im Hintergrund-Thread baut, wo die Request-Sprache von Flask-Babel fehlt |
+| `notif_lang` | `web.notifications` | Die UI-Sprache (`"de"` / `"en"`) eines Benutzernamens aus der DB — als `lang` an `tr` geben |
+| `media_count_text` | `web.notifications` | Lokalisierter, korrekt gebeugter Name für den Job-Inhalt: `Film` / `1 Episode` / `12 Episoden` |
+| `error_count_text` | `web.notifications` | Lokalisierte, korrekt gebeugte Fehleranzahl: `1 Fehler` / `3 Fehler` |
 
 ### TMDB-Metadaten (`lookup_media`)
 

@@ -19,6 +19,10 @@ The app can notify through six services. Global service configuration (tokens, w
 | `on_sync_hold` / `on_sync_resume` | AutoSync paused/resumed (custom path unreachable / back again) |
 | `on_disk_space_low` | Free disk space below threshold (default 5 GB, max. 1 message/hour) |
 
+## Language and wording
+
+Message texts follow the **UI language of the account** the notification belongs to (English or German) — the account that started the download or created the AutoSync job, not the server. The wording also matches the job: a movie is announced as a movie (never as an episode or a series), and a single episode reads "1 episode", not "1 episode(s)".
+
 ## Services
 
 ### Web Push (browser)
@@ -33,7 +37,7 @@ Push notifications straight to the browser (even with the tab closed, PWA-friend
 
 ### Discord
 
-Store a channel's webhook URL (`notif_discord_webhook_url`). Discord messages arrive as colored embeds (green = success, orange = partial, red = error, grey = cancelled) incl. episode count and error list. Discord is a global channel (not per user).
+Store a channel's webhook URL (`notif_discord_webhook_url`). Discord messages arrive as colored embeds (green = success, orange = partial, red = error, grey = cancelled) incl. an episode count (or "Movie" for a movie job) and the error list. Discord is a global channel (not per user).
 
 ### Pushover
 

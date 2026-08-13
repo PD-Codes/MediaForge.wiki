@@ -47,6 +47,10 @@ notice; if you find yourself importing one, ask for a public wrapper instead.
 | `is_tmdb_configured` | `web.tmdb_cache` | Whether a TMDB API key is configured at all |
 | `get_setting` / `set_setting` | `web.db` | Read/write a single setting |
 | `get_json_setting` / `set_json_setting` | `web.db` | Read/write a list- or dict-valued setting |
+| `tr` | `web.notifications` | DE/EN string picker (`tr(lang, de, en)`) for text a module builds in a background thread, where Flask-Babel's request locale is unavailable |
+| `notif_lang` | `web.notifications` | The UI language (`"de"` / `"en"`) of a username, read from the DB — pass it to `tr` |
+| `media_count_text` | `web.notifications` | Localized, correctly pluralized name for a job's contents: `Movie` / `1 episode` / `12 episodes` |
+| `error_count_text` | `web.notifications` | Localized, correctly pluralized error count: `1 error` / `3 errors` |
 
 ### TMDB metadata (`lookup_media`)
 

@@ -19,6 +19,10 @@ Die App kann über sechs Dienste benachrichtigen. Globale Dienst-Konfiguration (
 | `on_sync_hold` / `on_sync_resume` | AutoSync pausiert/fortgesetzt (Custom Path nicht erreichbar / wieder da) |
 | `on_disk_space_low` | Freier Speicherplatz unter Schwellwert (Standard 5 GB, max. 1 Meldung/Stunde) |
 
+## Sprache und Formulierung
+
+Die Nachrichtentexte folgen der **UI-Sprache des Kontos**, zu dem die Benachrichtigung gehört (Deutsch oder Englisch) — also des Kontos, das den Download gestartet bzw. den AutoSync-Job angelegt hat, nicht der des Servers. Auch die Formulierung passt zum Job: Ein Film wird als Film gemeldet (nie als Episode oder Serie), und eine einzelne Episode heißt „1 Episode“ statt „1 Episode(n)“.
+
 ## Dienste
 
 ### Web Push (Browser)
@@ -33,7 +37,7 @@ Push-Benachrichtigungen direkt im Browser (auch bei geschlossenem Tab, PWA-taugl
 
 ### Discord
 
-Webhook-URL eines Channels hinterlegen (`notif_discord_webhook_url`). Discord-Meldungen kommen als farbige Embeds (grün = Erfolg, orange = teilweise, rot = Fehler, grau = abgebrochen) inkl. Episodenzahl und Fehlerliste. Discord ist ein globaler Kanal (nicht benutzerbezogen).
+Webhook-URL eines Channels hinterlegen (`notif_discord_webhook_url`). Discord-Meldungen kommen als farbige Embeds (grün = Erfolg, orange = teilweise, rot = Fehler, grau = abgebrochen) inkl. Episodenzahl (bzw. „Film“ bei einem Film-Job) und Fehlerliste. Discord ist ein globaler Kanal (nicht benutzerbezogen).
 
 ### Pushover
 
