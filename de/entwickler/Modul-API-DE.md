@@ -143,6 +143,48 @@ register_subtitle_source(MODULE_ID, "myservice", "My Subtitle Service", fetch)
 
 Referenzmodul: **`.examples/thirdparties/example_subtitle_source/`**.
 
+## Reine Film-Inhaltsquellen (`register_provider` ohne `series_cls`)
+
+Eine Seite mit Einzelfilmen und ohne Serien-/Staffel-Konzept — die Form, die
+FilmPalast und filmo.to haben — registriert **nur** ein Episoden-Muster und
+eine Episoden-Klasse:
+
+```python
+register_provider("my_movies", Provider(
+    name="MyMovies",
+    episode_pattern=MY_MOVIE_PATTERN,   # die Filmseite selbst
+    episode_cls=MyMovie,                # series_cls / season_cls bleiben None
+))
+```
+
+MediaForge erkennt diese Form selbst (`providers.is_movie_only()`) und stellt
+jeden Film als eine synthetische Staffel mit einer Episode dar:
+
+| Route | Antwort für einen reinen Film-Provider |
+|---|---|
+| `GET /api/series` | Metadaten aus der `episode_cls`, mit `is_movie: true` |
+| `GET /api/seasons` | Eine einzelne Staffel: `season_number: 1`, `episode_count: 1`, `is_single_movie: true` |
+| `GET /api/episodes` | Der Film selbst als Episode 1 der Staffel 1 |
+
+Auch die Download-Benachrichtigung nutzt für solche Einträge die Film-Formulierung.
+
+Bis August 2026 kannten die drei Routen nur die fest verdrahteten eingebauten
+Filmseiten, ein reiner Film-Provider aus einem Modul bekam von allen dreien
+einen **500er** (`TypeError: 'NoneType' object is not callable`, Issue #29):
+URL-Auflösung, Suche und Download-Queue liefen, aber kein Poster lud und das
+Detail-Fenster ging nie auf. Am Modul muss dafür nichts geändert werden — das
+Filmmodell braucht aber die Attribute, die diese Routen lesen:
+
+| Attribut | Pflicht | Wofür |
+|---|---|---|
+| `title` *oder* `title_de` | ja | Titel im Suchergebnis und im Detail-Fenster |
+| `image_url` (oder `poster_url`) | ja | Poster; ein mit `/` beginnender Pfad wird gegen die eigene Domain aufgelöst |
+| `description`, `genres`, `release_year` | nein | Detail-Fenster, bleibt sonst leer |
+| `imdb` | nein | IMDb-ID als TMDB-Suchschlüssel (zuverlässiger als ein Titelabgleich) |
+| `available_languages` | nein | Sprachauswahl; ohne das gilt der Film als einsprachig deutsch, wie FilmPalast |
+| `available_providers` | nein | Hosterliste, bevor `GET /api/providers` läuft |
+| `provider_data` | ja | Die eigentliche Hoster-Auflösung — String-Sprachschlüssel sind erlaubt |
+
 ## Deklarieren, was die Suchquelle führt (`media_types`)
 
 ```python

@@ -49,7 +49,7 @@ Zusätzlich markiert ein **Unreviewed**-Badge Einreichungen, die noch niemand ge
 
 ## Abhängigkeiten
 
-Module können eigene Python-Abhängigkeiten deklarieren. Der Button **Abhängigkeit installieren** (Admin) installiert **ausschließlich die deklarierten Anforderungen** von PyPI nach `~/.mediaforge/module_deps/` — MediaForges eigene Abhängigkeiten haben beim Import stets Vorrang. Derselbe Button funktioniert auch für Store-Module **vor** deren Installation.
+Module können eigene Python-Abhängigkeiten deklarieren. Der Button **Abhängigkeit installieren** (Admin) installiert **ausschließlich die deklarierten Anforderungen** von PyPI nach `~/.mediaforge/thirdparty-deps/` — MediaForges eigene Abhängigkeiten haben beim Import stets Vorrang. Installiert wird mit `uv`, sofern vorhanden (im Docker-Image ist das der Fall), sonst mit `pip`; ein noch unter dem alten Namen `module_deps/` liegendes Verzeichnis wird beim ersten Start automatisch übernommen. Derselbe Button funktioniert auch für Store-Module **vor** deren Installation.
 
 ## Sensible Einstellungen
 

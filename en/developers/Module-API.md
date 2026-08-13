@@ -132,6 +132,48 @@ register_subtitle_source(MODULE_ID, "myservice", "My Subtitle Service", fetch)
 
 Reference module: **`.examples/thirdparties/example_subtitle_source/`**.
 
+## Movie-only content sources (`register_provider` without `series_cls`)
+
+A site with single films and no series or season concept — the shape
+FilmPalast and filmo.to have — registers **only** an episode pattern and an
+episode class:
+
+```python
+register_provider("my_movies", Provider(
+    name="MyMovies",
+    episode_pattern=MY_MOVIE_PATTERN,   # the film page itself
+    episode_cls=MyMovie,                # series_cls / season_cls stay None
+))
+```
+
+MediaForge recognizes that shape by itself (`providers.is_movie_only()`) and
+presents each film as one synthetic season holding one episode:
+
+| Route | Answer for a movie-only provider |
+|---|---|
+| `GET /api/series` | Metadata from your `episode_cls`, with `is_movie: true` |
+| `GET /api/seasons` | A single season: `season_number: 1`, `episode_count: 1`, `is_single_movie: true` |
+| `GET /api/episodes` | The film itself as episode 1 of season 1 |
+
+The download notification uses the "film" wording for these items too.
+
+Until August 2026 the three routes knew only the hardcoded built-in movie
+sites, so a module's movie-only provider got a **500** from all of them
+(`TypeError: 'NoneType' object is not callable`, issue #29): URL resolution,
+search and the download queue worked, but no poster loaded and the detail
+modal never opened. Nothing has to change in a module for the fix — but the
+movie model needs the attributes those routes read:
+
+| Attribute | Required | Used for |
+|---|---|---|
+| `title` *or* `title_de` | yes | Title in search results and detail modal |
+| `image_url` (or `poster_url`) | yes | Poster; a path starting with `/` is resolved against your own host |
+| `description`, `genres`, `release_year` | no | Detail modal; left empty when absent |
+| `imdb` | no | IMDb id as the TMDB lookup key (more reliable than a title match) |
+| `available_languages` | no | Language dropdown; without it the film counts as single-language German, like FilmPalast |
+| `available_providers` | no | Hoster list shown before `GET /api/providers` runs |
+| `provider_data` | yes | Actual hoster resolution — string language keys are fine |
+
 ## Declaring what your search source has (`media_types`)
 
 ```python

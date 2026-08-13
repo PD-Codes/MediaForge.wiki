@@ -49,7 +49,7 @@ Additionally, an **Unreviewed** badge marks submissions nobody has read yet. Unv
 
 ## Dependencies
 
-Modules may declare their own Python requirements. The **Install dependency** button (admin) installs **only the declared requirements** from PyPI into `~/.mediaforge/module_deps/` — MediaForge's own dependencies always take import precedence. The same button works for store modules **before** installing them.
+Modules may declare their own Python requirements. The **Install dependency** button (admin) installs **only the declared requirements** from PyPI into `~/.mediaforge/thirdparty-deps/` — MediaForge's own dependencies always take import precedence. The install runs with `uv` where it is available (which is the case in the Docker image) and falls back to `pip` otherwise; a directory left over under the old name `module_deps/` is moved across automatically on first start. The same button works for store modules **before** installing them.
 
 ## Sensitive settings
 
