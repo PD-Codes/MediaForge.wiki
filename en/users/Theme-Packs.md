@@ -29,6 +29,15 @@ Your theme, the dark/light mode and the accent colour are saved to your account 
 
 The same two layers apply to the rest of the appearance: **Settings → Design → Default appearance for new accounts** sets the dark/light mode, the accent colour and — under **Advanced Settings** — the eight extra design options (glow effect, header colour, faded header, skeleton loader, selection highlight, download highlight, button-press animation, icon animations) a *newly created* account starts with. Everyone changes their own afterwards on their profile page, and an account that already picked is never overwritten. The keys are listed under [Configuration → Design](Configuration#design-settings--design).
 
+### Sidebar icon colours
+
+The sidebar icons are coloured per entry, from the `--nav-ic-*` tokens in
+`variables.css` (one pair per page, dark and light). A theme pack recolours the
+whole navigation by redefining those tokens — and setting them all to
+`currentColor` gives back the plain monochrome sidebar, which is the sane
+choice for a strongly tinted theme. Icons that come from an installed module
+deliberately keep `currentColor`, since a theme cannot know what they depict.
+
 A user's choice wins over the instance default. If a chosen theme is uninstalled later, that choice silently falls back to the instance default. The **dark/light switch keeps working inside a theme** — themes provide overrides for both modes, and anything a theme does not override falls back to MediaForge's built-in look.
 
 ## Trust & safety

@@ -58,16 +58,40 @@ Three ways in, all the same setting:
 - **Settings → Start Page** for an admin, which additionally sets the default
   for accounts that never picked one.
 
-**Your rows come first.** Each one appears only when it has something to say,
-so a fresh install shows none of them:
+### Two tabs, not one long scroll
+
+The page is split in two, because it was answering two different questions in
+one column: *what is going on with my stuff* and *what should I watch*. The
+first is a five-second glance, the second is browsing — and scrolling past the
+one to reach the other made both worse.
+
+- **Dashboard** is the tab you land on: the panel bar, any source that is not
+  answering, the setup checklist, and your personal rows (*Continue watching*,
+  *Your watchlist*, *New in your library*, *Airing next*, *Fill the gaps*).
+- **Discover** is the browsing half: *Could be for you*, then the filter
+  toolbar and the source rows (*Because you watched X*, *New this week*,
+  *Popular right now*, *Movies*).
+
+The **big search hero is gone** on this layout. The search field moved into a
+sticky strip at the top of the page, next to the tab switch, so it stays
+reachable while you scroll instead of taking a screenful before the first
+poster. (<kbd>/</kbd> still jumps into it.)
+
+Which tab you had open is remembered **on your account**, so the page comes
+back the way you left it, on every device. If the Dashboard has genuinely
+nothing to report — no queue, no personal rows, checklist done — it says so
+in one line and points at *Discover* rather than showing an empty column.
+
+The **classic layout is unchanged**: one long page, no tabs, search hero
+where it always was.
+
+**Your rows** (Dashboard) each appear only when they have something to say, so
+a fresh install shows none of them:
 
 - **Continue watching** — every file you stopped in the middle of, with the
   remaining runtime and a progress bar. Clicking a tile resumes it in the
   player, at the second you left off.
 - **New in your library** — what the library scan picked up most recently.
-
-Below the discovery rows, two more that are really other pages in miniature:
-
 - **Your watchlist** — your favourites.
 - **Airing next** — the next two weeks from the calendar (needs the CineInfo
   calendar enabled and a TMDB key).
@@ -76,7 +100,7 @@ Every row's heading names where its content comes from — *from your
 favourites*, *from the calendar*, *from your playback progress* — and that
 label links to the page that owns the data.
 
-**Then the discovery rows.** **New this week** and **Popular right now** each
+**The discovery rows** (Discover). **New this week** and **Popular right now** each
 mix every enabled source into one row, interleaved so a row never opens with
 twenty cards from the same provider; **Movies** collects whatever did not
 already appear above. A title is only ever shown **once** on the page — the
@@ -143,7 +167,34 @@ topmost row it qualifies for wins.
   recognises a folder whose name shares nothing at all with the card's title —
   see [Recognising what is already there](Configuration#recognising-what-is-already-there-whichever-source-you-came-from).
 
-**Fill the gaps** sits right behind *Popular right now* by default. It lists
+### Could be for you
+
+The one row on the page made of titles you do **not** own. It opens the
+**Discover** tab with a hero — a big backdrop, the plot, the year and the
+genres — and a rail of further suggestions behind it.
+
+Where they come from: every title you *do* have carries TMDB's own
+*recommendations* list in MediaForge's cache. Counting how many of your titles
+point at the same stranger is a perfectly good "you would probably like this",
+and it costs **no network calls** — the whole tally comes out of caches that
+were filled for other reasons. Anything already in the library is dropped (a
+discovery row suggesting what you own is a bug wearing a feature's hat), and
+each card names up to two of *your* titles that produced it, so a bad
+suggestion reads as a wrong guess rather than a mystery. Ties are broken by
+TMDB rating.
+
+- **Shuffle** re-rolls the row. Otherwise the result is kept for six hours per
+  account, so a reload never recomputes it, but a title imported this morning
+  shows up this afternoon.
+- Only the **five hero entries** get a full TMDB detail lookup (backdrop,
+  plot, genres), cached for 24 hours. The rest stay poster-only. The home page
+  has to render immediately, and that budget buys at most five lookups a day.
+- **It needs a TMDB key.** Without one configured under
+  [CineInfo](Configuration), the row is replaced by a short prompt naming what
+  is missing. Nothing is fetched in that state — no key means no cached
+  recommendations to count either.
+
+**Fill the gaps** sits on the **Dashboard**, behind your personal rows. It lists
 series with holes in them — *3 missing*, *S2E4, S2E7* — and clicking one hands
 that title to the ordinary search, so a season that is one episode short is
 one click from being finished rather than a number on the statistics page.
@@ -218,7 +269,7 @@ what you typed. Press <kbd>/</kbd> anywhere on the page to jump into it.
 
 ### The panel bar
 
-Under the search field sits a row of buttons, and below it **one** panel whose
+At the top of the **Dashboard** tab sits a row of buttons, and below it **one** panel whose
 content depends on the button you pressed. It answers the question the poster
 rows cannot: what is this instance doing right now.
 
@@ -253,11 +304,33 @@ has it — and the same panel opens from the **sliders button** next to the chip
 row on the home page itself, which is how a non-admin account reaches it
 (`/settings` is admin-only).
 
-- **Rows** — switch any row off and drag (or arrow) the rest into the order
-  you want. A row you switched off is not collected at all, so hiding
-  *Airing next* on an install without a TMDB key also stops the work behind
-  it.
+- **Rows** — two groups. *Discover rows* (*New this week*, *Popular right
+  now*, *Movies*, *Because you watched X*) drag (or arrow) into the order you
+  want, same as before. *Dashboard widgets* (*Continue watching*, *Your
+  watchlist*, *New in your library*, *Airing next*, *Fill the gaps*) only get
+  the on/off switch here — where they sit is set by dragging the card itself
+  on the Dashboard tab, or through **Dashboard columns** / **Card order**
+  below. Either way, switching a row off is
+  still what stops it being collected at all, so hiding *Airing next* on an
+  install without a TMDB key also stops the work behind it.
 - **Cards per row** — 10, 20, 30, 40 or 60.
+- **Dashboard columns** — 2 or 3. A narrow window falls back to fewer on its
+  own; on a phone the cards stack into a single column, first column first,
+  so what reads left-to-right on a desktop reads top-to-bottom on a phone.
+- **Card order** — which column each card sits in and in which order.
+  Dragging a card on the Dashboard itself writes the same setting, so the
+  list and the board are two views onto one arrangement. (Two earlier
+  layouts were removed: the free-position card grid, which fought every
+  refresh, and the four named sections.)
+- **Home tabs** — how the Dashboard and Discover sections are arranged, three
+  ways: *Dashboard and Discover as tabs* (the default — switch between them
+  with the tab pill), *Discover only* (drops the Dashboard, its lock and
+  add-widget buttons entirely, always opens on Discover), or *All in one
+  page* (both sections stacked on a single page — Dashboard above Discover —
+  with no tab pill and nothing to switch). With tabs on, **Start on** picks
+  which one opens first — Dashboard (the default) or Discover; it drops away
+  for the other two modes, since neither has a first tab to pick. Per
+  account, same as everything else on this card.
 - **Reset to the instance default** — hands the page back to whatever the
   admin configured.
 
@@ -328,7 +401,7 @@ The search bar on the home page queries, depending on the selected source:
 - **9anime** / **Aniwaves** — anime series search, English-only catalogues; only queried when the source is enabled (they ship off, no age confirmation needed)
 - **hanime** — adult (18+) search; only queried when the source is enabled
 
-A source a [module](Modules) registers with `register_search_source()` joins this list on its own — nothing has to be configured for it, and it is queried under the same rules as a built-in source.
+A source a [module](Modules) registers with `register_search_source()` joins this list on its own — nothing has to be configured for it, and it is queried under the same rules as a built-in source. A module that only calls `register_provider()` (URL resolution, no keyword search) also gets a toggle here now, enabled by default like any other source — it used to be invisible on this list even though pasting one of its URLs already worked.
 
 The **stream-lookup modal** — the *Search* / *Search streams* button on Advanced Search, in the Calendar's entry details and in the shared detail modal a module can embed — fans out over **every enabled source** in your own source order, module sources included. It used to query four hardcoded sites (AniWorld, serienstream.to, FilmPalast, MegaKino), so filmo.to, 9anime and Aniwaves were missing from it. The *"Also hide disabled sources from search results"* preference is honoured, and adult sources stay opt-in.
 

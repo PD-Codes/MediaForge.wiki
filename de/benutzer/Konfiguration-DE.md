@@ -183,6 +183,7 @@ zusätzlich fest, womit ein Konto startet. Die Wahl eines Benutzers
 | Arten standardmäßig aus | `home_default_types_off` | Instanz | `adult` | Dasselbe für die Art-Chips |
 | Persönliches Layout | `home_feed_layout` | Konto (`user_ui_prefs`) | leer | `o:<Reihenfolge>;h:<versteckt>;n:<Karten>` — nur die geänderten Teile |
 | Persönliche Filter | `home_feed_filters` | Konto (`user_ui_prefs`) | leer | `s:<Quellen aus>;t:<Arten aus>` |
+| Offener Startseiten-Tab | `home_tab` | Konto (`user_ui_prefs`) | leer | Welcher der beiden Tabs der neuen Startseite zuletzt offen war — leer (Standard folgen), `dash` oder `disc`. Wird vom Tab-Umschalter gesetzt, nie von einem Admin |
 
 ## Quellen (Startseite & Suche)
 

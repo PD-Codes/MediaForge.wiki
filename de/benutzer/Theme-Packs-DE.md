@@ -25,6 +25,16 @@ Die Auswahl ist zweistufig, unter **Einstellungen → Design → Theme-Pakete**:
 | **Instanz-Standard** | Admin | Jeder Benutzer, jedes Gerät — inklusive Login-Seite |
 | **Dein Theme** | Jeder Benutzer | Im **Konto** gespeichert — gilt in jedem Browser und auf jedem Gerät, in dem du dich anmeldest |
 
+### Farben der Sidebar-Symbole
+
+Die Symbole in der Seitenleiste sind pro Eintrag eingefärbt, über die
+`--nav-ic-*`-Tokens in `variables.css` (je ein Paar für Dark und Light). Ein
+Theme-Paket färbt die gesamte Navigation um, indem es diese Tokens neu
+definiert — und setzt man sie alle auf `currentColor`, ist die schlichte
+einfarbige Seitenleiste zurück, was für ein stark eingefärbtes Theme meist die
+vernünftige Wahl ist. Symbole aus installierten Modulen behalten bewusst
+`currentColor`: ein Theme kann nicht wissen, was sie darstellen.
+
 Dein Theme, der Dark/Light-Modus und die Akzentfarbe werden im Konto gespeichert (`/api/user/preferences`) und serverseitig in jede Seite gerendert. Dadurch stimmt der Look schon beim ersten Rendern — kein Aufblitzen des falschen Themes, und nichts geht verloren, wenn der Browser-Cache geleert wird. Der Browser hält zusätzlich eine Kopie, auf die die Login-Seite und ein Offline-PWA-Start zurückfallen.
 
 Dieselben zwei Stufen gelten für das übrige Aussehen: **Einstellungen → Design → Standard für neue Konten** legt Dark/Light-Modus, Akzentfarbe und — unter **Erweiterte Einstellungen** — die acht zusätzlichen Design-Optionen (Leuchteffekt, Kopfzeilenfarbe, abgeschwächte Kopfzeile, Skeleton-Loader, Auswahl-Hervorhebung, Download-Hervorhebung, Knopfdruck-Animation, Icon-Animationen) fest, mit denen ein *neu angelegtes* Konto startet. Ändern kann sie danach jeder auf seiner Profilseite, und ein Konto, das schon gewählt hat, wird nie überschrieben. Die Schlüssel stehen unter [Konfiguration → Design](Konfiguration-DE#design-einstellungen--design).
