@@ -6,6 +6,28 @@ Der **Modul-Manager** (`/extensions`, nur Admin) installiert und verwaltet **Mod
 
 Die Einstellungen jedes installierten Moduls liegen unter **Modulmanager → Modul-Einstellungen** (`/module-settings`) — siehe [unten](#modul-einstellungen). Auf **Integrationen → Third Party** stehen sie nicht mehr; dieser Reiter zeigt jetzt nur noch die Integrationen, die MediaForge selbst mitbringt (Crunchyroll, Fernsehserien.de, ComicVine, …).
 
+## Die Seite: drei Ansichten
+
+Der Modulmanager ist eine Seite mit drei Ansichten, umgeschaltet über die Segmentleiste unter dem Titel. Die Auswahl steht in der URL (`#store`, `#settings`) — ein Link und auch der Reload nach einer Installation landen also dort, wo du warst.
+
+| Ansicht | Wofür |
+|---------|-------|
+| **Installiert** | Alles, was auf der Platte gefunden wurde: eine Karte pro `web/thirdparties/`-Ordner, dazu die installierten Theme-Pakete auf einem eigenen Reiter. Die linke Leiste schaltet zwischen **Module** und **Theme-Pakete**, filtert nach Status (Alle / Läuft / Aus / Probleme) und zeigt einen kleinen Zustandsblock. |
+| **Store** | Der Katalog als geteilter Browser: Facetten links (Typ, Status, Vertrauen), eine Zeile pro Eintrag in der Mitte, der ausgewählte Eintrag vollständig rechts. Unter 1180px wird die Detailspalte zu einem Sheet über der Liste, unter 640px rutscht der Aktionsknopf jeder Zeile unter ihren Text. |
+| **Einstellungen** | Woher die Module kommen und was diese Installation auszuführen bereit ist: offizieller Store, zusätzliche Repositories, der Schalter für Unverifizierte, Modul- und Theme-Ordner, die vertrauenswürdigen Signierschlüssel — plus die „Bau dein eigenes"-Links. Das stand früher *über* dem Katalog, man musste also an allem vorbeiscrollen, um zu den Modulen zu kommen. |
+
+### Die drei Pills
+
+Jeder Eintrag — im Katalog wie auf einer installierten Karte — beantwortet drei Fragen mit je einer Pill, in beiden Ansichten mit denselben Worten und Farben:
+
+| Pill | Bedeutung |
+|------|-----------|
+| **Modul** / **Theme** | Python, das in MediaForge läuft, oder reines CSS. |
+| **Installiert vX.Y.Z** | Diese Installation hat es bereits, in dieser Version. |
+| **Update vX.Y.Z** | Das Repository hat eine neuere Version als die installierte. |
+
+Ein farbiger Streifen an der linken Kante der Zeile wiederholt denselben Zustand (grün = installiert, gelb = Update, rot = blockiert) — die Liste ist damit lesbar, ohne eine einzige Pill zu lesen.
+
 ## Modul-Store
 
 Der Store ist direkt in die `/extensions`-Seite integriert: Der Katalog lädt automatisch im Browser, der Button **Aktualisieren** umgeht den ~15-Minuten-Cache. Die Store-URL und die vertrauenswürdigen Signaturschlüssel sind **fest in den Build kompiliert** und lassen sich nicht über die Oberfläche ändern (nur lesend angezeigt). Admins können jedoch **zusätzliche Repository-URLs** hinterlegen — eine http(s)-URL pro Zeile.

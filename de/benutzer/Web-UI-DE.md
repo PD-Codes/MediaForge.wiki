@@ -59,17 +59,43 @@ Drei Wege dorthin, alle dieselbe Einstellung:
 - **Einstellungen → Startseite** für Admins, dort zusätzlich der Standard für
   Konten, die nie selbst gewählt haben.
 
-**Zuerst deine eigenen Zeilen.** Jede erscheint nur, wenn sie etwas zu sagen
-hat — eine frische Installation zeigt keine davon:
+### Zwei Tabs statt einer langen Bahn
+
+Die Seite ist zweigeteilt, weil sie in einer einzigen Spalte zwei verschiedene
+Fragen beantwortet hat: *Was ist mit meinen Sachen los* und *Was soll ich
+schauen*. Das erste ist ein Fünf-Sekunden-Blick, das zweite ist Stöbern — und
+am einen vorbeizuscrollen, um ans andere zu kommen, hat beides schlechter
+gemacht.
+
+- **Übersicht** ist der Tab, auf dem du landest: die Knopfleiste, Quellen, die
+  gerade nicht antworten, die Einrichtungs-Checkliste und deine persönlichen
+  Zeilen (*Weiterschauen*, *Deine Merkliste*, *Neu in deiner Bibliothek*,
+  *Demnächst*, *Lücken schließen*).
+- **Entdecken** ist die Stöber-Hälfte: *Könnte dir gefallen*, danach die
+  Filterleiste und die Quellen-Zeilen (*Weil du X gesehen hast*, *Neu diese
+  Woche*, *Gerade beliebt*, *Filme*).
+
+Der **große Such-Hero ist weg** in diesem Layout. Das Suchfeld sitzt jetzt in
+einem klebenden Streifen ganz oben, neben dem Tab-Umschalter, und bleibt so
+beim Scrollen erreichbar, statt einen ganzen Bildschirm vor dem ersten Poster
+zu belegen. (<kbd>/</kbd> springt weiterhin hinein.)
+
+Welcher Tab offen war, wird **im Konto** gemerkt — die Seite kommt auf jedem
+Gerät so zurück, wie du sie verlassen hast. Hat die Übersicht wirklich nichts
+zu melden — keine Warteschlange, keine persönlichen Zeilen, Checkliste
+erledigt — sagt sie das in einer Zeile und verweist auf *Entdecken*, statt
+eine leere Spalte zu zeigen.
+
+Das **klassische Layout bleibt unverändert**: eine lange Seite, keine Tabs,
+Such-Hero wo er immer war.
+
+**Deine eigenen Zeilen** (Übersicht) erscheinen jede nur, wenn sie etwas zu
+sagen haben — eine frische Installation zeigt keine davon:
 
 - **Weiterschauen** — jede Datei, die du mitten drin gestoppt hast, mit
   Restlaufzeit und Fortschrittsbalken. Ein Klick startet den Player an der
   Sekunde, an der du aufgehört hast.
 - **Neu in deiner Bibliothek** — was der Bibliotheks-Scan zuletzt gefunden hat.
-
-Unter den Entdecken-Zeilen stehen zwei weitere, die eigentlich andere Seiten
-im Kleinen sind:
-
 - **Deine Merkliste** — deine Favoriten.
 - **Demnächst** — die nächsten zwei Wochen aus dem Kalender (braucht den
   CineInfo-Kalender und einen TMDB-Schlüssel).
@@ -78,7 +104,7 @@ Jede Überschrift nennt, woher ihr Inhalt kommt — *aus deinen Favoriten*, *aus
 dem Kalender*, *aus deinem Wiedergabe-Fortschritt* — und dieser Hinweis
 verlinkt auf die Seite, der die Daten gehören.
 
-**Danach die Entdecken-Zeilen.** **Neu diese Woche** und **Gerade beliebt**
+**Die Entdecken-Zeilen.** **Neu diese Woche** und **Gerade beliebt**
 mischen jede aktive Quelle in eine Zeile, abwechselnd sortiert, damit eine
 Zeile nie mit zwanzig Karten derselben Quelle beginnt; **Filme** sammelt ein,
 was oben noch nicht vorkam. Ein Titel steht **genau einmal** auf der Seite —
@@ -151,8 +177,37 @@ die oberste Zeile, in die er passt, gewinnt.
   der Karte gar nichts gemeinsam hat — siehe
   [Vorhandenes erkennen](Konfiguration-DE#vorhandenes-erkennen-egal-über-welche-quelle-du-kommst).
 
-**Lücken schließen** steht standardmäßig direkt hinter *Gerade beliebt*. Die
-Zeile listet Serien mit Löchern — *3 fehlen*, *S2E4, S2E7* — und ein Klick
+### Könnte dir gefallen
+
+Die einzige Zeile der Seite, die aus Titeln besteht, die du **nicht** hast.
+Sie eröffnet den Tab **Entdecken** mit einem Hero — großes Hintergrundbild,
+Handlung, Jahr und Genres — und einer Leiste weiterer Vorschläge dahinter.
+
+Woher sie kommen: Jeder Titel, den du *hast*, trägt in MediaForges Cache
+TMDBs eigene *recommendations*-Liste. Zu zählen, wie viele deiner Titel auf
+denselben Fremden zeigen, ist ein völlig brauchbares „das würde dir vermutlich
+gefallen" — und kostet **keinen einzigen Netzwerkaufruf**, denn die ganze
+Auszählung kommt aus Caches, die aus anderen Gründen schon gefüllt sind. Was
+schon in der Bibliothek liegt, fliegt raus (eine Entdecken-Zeile, die
+vorschlägt, was man besitzt, ist ein Fehler im Kostüm einer Funktion), und
+jede Karte nennt bis zu zwei *deiner* Titel, die sie erzeugt haben — ein
+schlechter Vorschlag liest sich so als Fehlgriff statt als Rätsel. Bei
+Gleichstand entscheidet die TMDB-Bewertung.
+
+- **Neu mischen** würfelt die Zeile neu. Ansonsten hält das Ergebnis sechs
+  Stunden pro Konto: ein Neuladen rechnet nie neu, ein heute Morgen
+  importierter Titel taucht aber am Nachmittag auf.
+- Nur die **fünf Hero-Einträge** bekommen eine vollständige TMDB-Detailabfrage
+  (Hintergrundbild, Handlung, Genres), 24 Stunden gecacht. Der Rest bleibt
+  Poster-only. Die Startseite muss sofort erscheinen, und dieses Budget kauft
+  höchstens fünf Abfragen am Tag.
+- **Sie braucht einen TMDB-Schlüssel.** Ohne einen unter
+  [CineInfo](Konfiguration-DE) eingerichteten Schlüssel steht statt der Zeile
+  ein kurzer Hinweis, der benennt, was fehlt. In diesem Zustand wird nichts
+  geholt — ohne Schlüssel gibt es auch keine gecachten Empfehlungen zum Zählen.
+
+**Lücken schließen** steht auf der **Übersicht**, hinter deinen persönlichen
+Zeilen. Die Zeile listet Serien mit Löchern — *3 fehlen*, *S2E4, S2E7* — und ein Klick
 übergibt den Titel an die normale Suche. Eine Staffel, der eine Folge fehlt,
 ist damit einen Klick vom Fertigsein entfernt statt eine Zahl auf der
 Statistikseite. Slots, die du unter **Statistik → Medien** auf „ignorieren"
@@ -235,7 +290,7 @@ der Seite hinein.
 
 ### Die Knopfleiste
 
-Unter dem Suchfeld sitzt eine Reihe Knöpfe und darunter **ein** Feld, dessen
+Ganz oben im Tab **Übersicht** sitzt eine Reihe Knöpfe und darunter **ein** Feld, dessen
 Inhalt vom gedrückten Knopf abhängt. Es beantwortet die Frage, die die
 Poster-Zeilen nicht beantworten: Was macht diese Instanz gerade?
 
@@ -272,11 +327,38 @@ getroffen hat. **Einstellungen → Startseite** hat sie — und dasselbe Fenster
 Das ist der Weg für Konten ohne Admin-Rechte (`/settings` ist Admins
 vorbehalten).
 
-- **Zeilen** — jede Zeile einzeln abschaltbar, der Rest per Ziehen oder Pfeil
-  in die gewünschte Reihenfolge. Eine abgeschaltete Zeile wird gar nicht
-  erst geholt: „Demnächst" auf einer Installation ohne TMDB-Schlüssel
-  auszublenden spart also auch die Arbeit dahinter.
+- **Zeilen** — zwei Gruppen. Die **Entdecken-Zeilen** („Neu diese Woche",
+  „Gerade beliebt", „Filme", „Weil du … gesehen hast") lassen sich wie
+  gewohnt per Ziehen oder Pfeil in die gewünschte Reihenfolge bringen. Die
+  **Dashboard-Widgets** („Weiterschauen", „Deine Merkliste", „Neu in deiner
+  Bibliothek", „Demnächst", „Lücken schließen") haben hier nur noch den
+  An/Aus-Schalter — wo sie sitzen, stellst du ein, indem du die Karte selbst
+  auf der **Übersicht** ziehst, oder über **Spalten** /
+  **Kartenreihenfolge** weiter unten. In beiden Fällen gilt: eine
+  abgeschaltete Zeile wird gar nicht erst geholt, „Demnächst" auf einer
+  Installation ohne TMDB-Schlüssel auszublenden spart also auch die Arbeit
+  dahinter.
 - **Karten pro Zeile** — 10, 20, 30, 40 oder 60.
+- **Spalten** — 2 oder 3. Ein schmales Fenster fällt von selbst auf weniger
+  zurück; auf dem Handy stapeln sich die Karten zu einer Spalte, erste Spalte
+  zuerst — was am Desktop von links nach rechts gelesen wird, liest sich am
+  Handy von oben nach unten.
+- **Kartenreihenfolge** — in welcher Spalte jede Karte sitzt und in welcher
+  Reihenfolge. Ziehen einer Karte auf der Übersicht schreibt dieselbe
+  Einstellung, Liste und Brett sind also zwei Sichten auf eine Anordnung.
+  (Zwei frühere Layouts wurden entfernt: das frei positionierbare
+  Kartenraster, das sich mit jeder Aktualisierung biss, und die vier
+  benannten Sektionen.)
+- **Startseiten-Tabs** — wie Dashboard und Entdecken angeordnet sind, drei
+  Varianten: *Dashboard und Entdecken als Tabs* (Standard — Wechsel per
+  Tab-Leiste), *Nur Entdecken* (Dashboard samt Sperr- und
+  Widget-hinzufügen-Knopf komplett weg, Seite startet immer bei Entdecken)
+  oder *Alles auf einer Seite* (beide Bereiche gestapelt auf einer Seite —
+  Dashboard über Entdecken — ganz ohne Tab-Leiste und ohne Umschalten). Bei
+  Tabs legt **Starten mit** fest, welcher zuerst aufgeht — Dashboard
+  (Standard) oder Entdecken; bei den anderen beiden Varianten fällt die
+  Option weg, da es dort keinen ersten Tab zu wählen gibt. Gilt nur für dich,
+  wie alles andere auf dieser Karte.
 - **Auf die Vorgabe dieser Installation zurücksetzen** — gibt die Seite an
   das zurück, was der Admin eingestellt hat.
 
@@ -352,7 +434,7 @@ Die Suchleiste auf der Startseite durchsucht je nach gewählter Quelle:
 - **9anime** / **Aniwaves** — Anime-Seriensuche, rein englischsprachige Kataloge; werden nur abgefragt, wenn die Quelle aktiviert ist (standardmäßig aus, keine Altersbestätigung nötig)
 - **hanime** — Erwachsenen-Suche (18+); wird nur abgefragt, wenn die Quelle aktiviert ist
 
-Eine Quelle, die ein [Modul](Module-DE) über `register_search_source()` registriert, reiht sich von selbst in diese Liste ein — dafür ist nichts zu konfigurieren, und sie wird nach denselben Regeln abgefragt wie eine eingebaute Quelle.
+Eine Quelle, die ein [Modul](Module-DE) über `register_search_source()` registriert, reiht sich von selbst in diese Liste ein — dafür ist nichts zu konfigurieren, und sie wird nach denselben Regeln abgefragt wie eine eingebaute Quelle. Ein Modul, das nur `register_provider()` aufruft (URL-Auflösung, keine Stichwortsuche), bekommt jetzt ebenfalls einen Schalter hier, standardmäßig aktiv wie jede andere Quelle — vorher tauchte es in dieser Liste gar nicht auf, obwohl das Einfügen einer seiner URLs bereits funktionierte.
 
 Das **Stream-Suchfenster** — der Knopf *Suchen* / *Streams suchen* in der Erweiterten Suche, in den Eintrags-Details des Kalenders und im geteilten Detail-Modal, das ein Modul einbinden kann — fragt **jede aktive Quelle** in deiner eigenen Reihenfolge ab, Modul-Quellen eingeschlossen. Vorher waren dort vier Seiten fest verdrahtet (AniWorld, serienstream.to, FilmPalast, MegaKino), filmo.to, 9anime und Aniwaves fehlten also. Die Option *„Deaktivierte Quellen auch aus den Suchergebnissen ausblenden"* wird beachtet, und Erwachsenen-Quellen bleiben opt-in.
 

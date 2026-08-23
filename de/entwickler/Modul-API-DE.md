@@ -17,9 +17,9 @@ Ein Modul ist ein Ordner unter `web/thirdparties/<name>/` mit einer Funktion
 |---|---|---|
 | `register_thirdparty` | `web.thirdparties.registry` | Das Modul selbst: Menüeintrag, Einstellungskarte, Dashboard-Widget, `extra_settings`-Felder, Ein/Aus-Schalter. Siehe „Wo eine Einstellungskarte landet" unten |
 | `register_provider` | `providers` | Eine Inhaltsquelle (Seite) mit eigenen Serien-/Staffel-/Episoden-Klassen |
-| `register_search_source` | `search` | Eine zusätzliche Quelle für die globale Suche. Die Registrierung genügt: `GET /api/search/sources` listet sie, und die WebUI fächert jedes Stichwort auf genau diese Liste auf — die Quelle bekommt also ihren eigenen Ergebnisabschnitt, einen Chip unter dem Suchfeld und eine An/Aus-Zeile in Einstellungen → Quellen. `adult=True` stellt sie hinter die 18+-Bestätigung; `enabled_key=` nutzt einen Einstellungsschlüssel, den das Modul schon besitzt; `media_types=` deklariert, was die Seite überhaupt führt (siehe unten). Die `site_id` muss zu `[a-z0-9][a-z0-9_-]{1,39}` passen |
-| `register_home_feed_source` | `home_feed` | Zeilen und einen Chip für diese Quelle auf der neuen Startseite |
-| `register_home_panel` | `home_panels` | Einen Knopf in der Leiste der Startseite, mit eigenem Feld und optionalem Zähler-Badge |
+| `register_search_source` | `search` | Eine zusätzliche Quelle für die globale Suche. Die Registrierung genügt: `GET /api/search/sources` listet sie, und die WebUI fächert jedes Stichwort auf genau diese Liste auf — die Quelle bekommt also ihren eigenen Ergebnisabschnitt, einen Chip unter dem Suchfeld und eine An/Aus-Zeile in Einstellungen → Quellen. `adult=True` stellt sie hinter die 18+-Bestätigung; `enabled_key=` nutzt einen Einstellungsschlüssel, den das Modul schon besitzt; `media_types=` deklariert, was die Seite überhaupt führt (siehe unten). Die `site_id` muss zu `[a-z0-9][a-z0-9_-]{1,39}` passen. Die `url` jedes Treffers muss von dem über `register_provider` registrierten `Provider` auflösbar sein — Treffer, die das nicht sind, werden verworfen (mit einer Warnung, die die Quelle nennt), statt als Karte zu erscheinen, die beim Klick fehlschlägt |
+| `register_home_feed_source` | `home_feed` | Zeilen und einen Quellen-Eintrag im Tab **Entdecken** der neuen Startseite |
+| `register_home_panel` | `home_panels` | Eine Karte auf dem Dashboard-Tab (oder einen Leisten-Knopf bei „Alles auf einer Seite"), mit optionalem Zähler-Badge |
 | `register_hoster` | `extractors` | Einen Hoster/Extractor, der eine Embed-URL zu einem Stream auflöst |
 | `register_site_mirrors` | `mirrors` | Mirror-Domains einer Seite, mit automatischem Failover. URLs gegen `mirrors.canonical_host(site_id)` bauen statt gegen eine Konstante — der Wert kommt aus einem 30-Sekunden-Cache und bleibt richtig, falls sich die primäre Domain der Seite je ändert; `mirrors.shipped_canonical_host(site_id)` ist die registrierte |
 | `register_cineinfo_source` | `web.cineinfo.registry` | Eine Metadatenquelle neben TMDB |
@@ -53,6 +53,46 @@ sich jederzeit ändern; wer so etwas importieren möchte, fragt besser nach eine
 | `notif_lang` | `web.notifications` | Die UI-Sprache (`"de"` / `"en"`) eines Benutzernamens aus der DB — als `lang` an `tr` geben |
 | `media_count_text` | `web.notifications` | Lokalisierter, korrekt gebeugter Name für den Job-Inhalt: `Film` / `1 Episode` / `12 Episoden` |
 | `error_count_text` | `web.notifications` | Lokalisierte, korrekt gebeugte Fehleranzahl: `1 Fehler` / `3 Fehler` |
+| `all_sources` / `all_source_ids` | `web.source_policy` | Alle aktuell existierenden Inhaltsquellen — **alle** Registries in einer Abfrage |
+
+### Einen Core-View ohne Session erreichen (`mediaforge_raw_views`)
+
+Jeder View wird beim Start mit `login_required` / `admin_required` umwickelt.
+Ein Modul, das sich anders authentifiziert (API-Key, interne Weiterleitung),
+kann einen Core-View also nicht direkt aufrufen. Statt die Originalfunktion aus
+dem Closure des Decorators zu graben — was bricht, sobald der Core einen
+zweiten Wrapper ergänzt — liest man den Schnappschuss, den der Core vor dem
+Umwickeln veröffentlicht:
+
+```python
+raw = (app.extensions.get("mediaforge_raw_views", {}).get("api_download")
+       or app.view_functions["api_download"])
+```
+
+Der Fallback gilt für eine App ohne Auth: dort wird nichts umwickelt, also
+steht in `view_functions` ohnehin der rohe View. Schlüssel sind Endpoint-Namen.
+Die Authentifizierung übernimmt dann das Modul selbst.
+
+### Eine Abfrage über alle Quell-Registries (`all_source_ids`)
+
+Der Core hält Quellen in mehreren Registries (Suche, Provider, Startseiten-
+Feed). `search_sources()` sieht eine Quelle nicht, die nur
+`register_home_feed_source()` aufgerufen hat — ein Modul bekam auf „gibt es
+diese ID?" also eine vollständig wirkende, aber halbe Antwort. `all_sources()`
+/ `all_source_ids()` in `web.source_policy` führen sie zusammen:
+
+```python
+from ...web.source_policy import all_source_ids
+
+if source_id not in all_source_ids():
+    ...
+```
+
+### Einem Core-View den Body übergeben (`payload=`)
+
+`api_download(payload=None)` nimmt den Request-Body als Keyword-Argument. Wird
+ein Dict übergeben, wird der HTTP-Body gar nicht gelesen — kein Mutieren des
+geparsten Request-Bodys, der für den Rest des Requests geteilter Zustand ist.
 
 ### TMDB-Metadaten (`lookup_media`)
 
@@ -311,12 +351,30 @@ seinen eigenen Katalog unter `<modul>/translations/<locale>/LC_MESSAGES/` mit.
 Nach dem Bearbeiten einer `.po` muss `pybabel compile` laufen — ohne diesen
 Schritt bleibt die Änderung zur Laufzeit wirkungslos.
 
-## `register_home_panel` — ein Knopf auf der Startseite
+## `register_home_panel` — eine Karte auf dem Dashboard-Tab
 
-Die Startseite hat unter dem Suchfeld eine Knopfleiste und darunter **ein**
-Feld, dessen Inhalt vom gewählten Knopf abhängt (Warteschlange, Aktivität,
-Mediathek und — für Admins — Speicher und System). Ein Modul ergänzt seinen
-eigenen:
+Jedes registrierte Panel wird eine eigene Karte im Tab **Dashboard**, neben
+den eingebauten (Warteschlange, Aktivität, Mediathek und — für Admins —
+Speicher und System). Die Übersicht besteht aus 2 oder 3 Spalten; jede Karte
+wählt eine Spalte und eine Position darin. Das Panel eines Moduls startet in
+der mittleren Spalte; das Konto kann es per Ziehen beliebig verschieben oder
+über Einstellungen/Profil → Startseite → „Spalten" / „Kartenreihenfolge".
+Beides ist eine Konto-Einstellung.
+
+Auf dem Handy stapeln sich die Spalten zu einer, in der Reihenfolge Spalte 1
+→ 2 → 3 — ein Modul-Panel braucht also nichts Mobil-Spezifisches.
+
+> Zwei frühere Layouts wurden entfernt: das frei positionierbare Kartenraster
+> (Beta) und die vier benannten Sektionen. An einem Modul ändert sich nichts —
+> Paneldaten und die Registrierung unten sind unverändert.
+
+Nur „Alles auf einer Seite" (Einstellungen → Startseite → „Startseiten-Tabs")
+nutzt noch die Ein-Knopf-ein-Feld-Leiste, die dieser Abschnitt früher
+beschrieb — siehe `static/home_panel_bar.js` für dieses ältere Layout, das
+dieselbe `register_home_panel()`-Registrierung unten liest, ohne
+Zusatzaufwand.
+
+Ein Modul ergänzt seinen eigenen:
 
 ```python
 from mediaforge.home_panels import register_home_panel
@@ -341,10 +399,17 @@ register_home_panel(
     badge_tone="info",           # OPTIONAL: info | err | level | muted
     admin_only=False,
     icon="M3 6h18M3 12h18",      # OPTIONAL, SVG-Pfaddaten für einen 24x24-Pfad
+    multi=False,                 # OPTIONAL, erlaubt eine 2./3. Karte im Dashboard
 )
 ```
 
 Was man wissen sollte:
+
+- **`multi` ist für Felder, deren Daten selbst variieren, nicht für mehr
+  Platz.** Es gibt keine Konfiguration pro Instanz — `view` bekommt keine
+  Argumente —, jede Karte deines Feldes zeigt also immer denselben Inhalt.
+  Auf `False` (Standard) lassen, außer deine Daten sind ein Shuffle/eine
+  Stichprobe, die tatsächlich zweimal auf demselben Board sehenswert ist.
 
 - **Ein Badge ist eine *Art* von Zahl — `badge_tone` sagt welche.** `info`
   (Standard) ist eine To-do-Zahl, `err` heißt "etwas ist kaputt", `level`

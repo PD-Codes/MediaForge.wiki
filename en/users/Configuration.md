@@ -181,6 +181,7 @@ they actually changed — see [Web UI](Web-UI#settings--start-page).
 | Types off by default | `home_default_types_off` | instance | `adult` | Same for the type chips |
 | Personal layout | `home_feed_layout` | account (`user_ui_prefs`) | empty | `o:<order>;h:<hidden>;n:<cards>` — only the parts the user changed |
 | Personal filters | `home_feed_filters` | account (`user_ui_prefs`) | empty | `s:<sources off>;t:<types off>` |
+| Open home tab | `home_tab` | account (`user_ui_prefs`) | empty | Which of the new home page's two tabs was last open — empty (follow the default), `dash` or `disc`. Set by the tab switch, never by an admin |
 
 ## Sources (start page & search)
 
@@ -434,7 +435,8 @@ These are read from the **real process environment** (Docker `-e`, `docker-compo
 
 Everything else is stored in the database and belongs in the WebUI: a value set there wins over the environment, because the database is written back into the process environment on every start.
 
-Other settings areas have dedicated pages: [Authentication](Authentication) (SSO/OIDC), [Notifications](Notifications), [Integrations](Integrations) (Jellyfin/Plex/Seerr/MediaScan/CineInfo), [Encoding](Encoding) and [Anime4K Upscaling](Anime4K-Upscaling).
+Other settings areas have dedicated pages: [Authentication](Authentication) (SSO/OIDC), [Notifications](Notifications), [Integrations](Integrations) (Jellyfin/Plex/Seerr/MediaScan/CineInfo), [Encoding](Encoding) and [Anime4K Upscaling](Anime4K-Upscaling).
+
 
 **MegaKino specifically.** The site moved off its JSON API onto DataLife Engine, and its URL scheme moved with it:
 

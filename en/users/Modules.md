@@ -6,6 +6,28 @@ The **Module Manager** (`/extensions`, admin only) lets you install and manage *
 
 Every installed module's settings live on **Module Manager → Module Settings** (`/module-settings`) — see [below](#module-settings). They are no longer also shown on **Integrations → Third Party**, which is now only about the integrations MediaForge itself ships (Crunchyroll, Fernsehserien.de, ComicVine, …).
 
+## The page: three views
+
+The Module Manager is one page with three views, switched by the segmented control under the title. The choice is kept in the URL (`#store`, `#settings`), so a link — and the reload that follows an install — lands where you were.
+
+| View | What it is for |
+|------|----------------|
+| **Installed** | Everything discovered on disk: one card per `web/thirdparties/` folder, plus the installed theme packs on their own tab. The left rail switches between **Modules** and **Theme Packs**, filters by state (All / Running / Off / Problems), and carries a small health block. |
+| **Store** | The catalog, as a split browser: facets left (type, status, trust), one row per entry in the middle, and the selected entry in full on the right. Below 1180px the detail column becomes a sheet over the list; below 640px each row's action button moves under its text. |
+| **Settings** | Where modules come from and what this install is willing to run: the official store, extra repositories, the unverified toggle, the module and theme folders, the trusted signing keys — plus the "build your own" links. These used to sit *above* the catalog, so reaching the modules meant scrolling past them. |
+
+### The three pills
+
+Every entry — in the catalog and on an installed card — answers three questions with one pill each, using the same words and colours in both views:
+
+| Pill | Meaning |
+|------|---------|
+| **Module** / **Theme** | Python running inside MediaForge, or inert CSS. |
+| **Installed vX.Y.Z** | This install already has it, at that version. |
+| **Update vX.Y.Z** | The repository has a newer version than the installed one. |
+
+A coloured stripe on the row's left edge repeats the same state (green = installed, amber = update, red = blocked), so the list can be scanned without reading a single pill.
+
 ## Module Store
 
 The store is built into the `/extensions` page: the catalog loads automatically in the browser, and the **Refresh** button bypasses the ~15 minute cache. The store URL and the trusted signing keys are **compiled into the build** and cannot be changed via the UI (shown read-only). Admins can, however, add **extra repository URLs** — one http(s) URL per line.

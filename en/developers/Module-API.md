@@ -16,9 +16,9 @@ function. Everything below is called from there.
 |---|---|---|
 | `register_thirdparty` | `web.thirdparties.registry` | The module itself: menu entry, settings card, dashboard widget, `extra_settings` fields, enable toggle. See "Where a settings card lands" below |
 | `register_provider` | `providers` | A content source (site) with its own series/season/episode classes |
-| `register_search_source` | `search` | An additional source for the global search. Registering it is all that is needed: `GET /api/search/sources` lists it and the WebUI fans every keyword out to that list, so your source gets its own result section, a chip under the search field and an on/off row in Settings → Sources. `adult=True` puts it behind the 18+ confirmation; `enabled_key=` reuses a settings key you already own; `media_types=` declares what your site publishes (see below). The `site_id` must match `[a-z0-9][a-z0-9_-]{1,39}` |
-| `register_home_feed_source` | `home_feed` | Rows and a chip for that source on the new home page |
-| `register_home_panel` | `home_panels` | A button in the home page's panel bar, with its own panel and an optional count badge |
+| `register_search_source` | `search` | An additional source for the global search. Registering it is all that is needed: `GET /api/search/sources` lists it and the WebUI fans every keyword out to that list, so your source gets its own result section, a chip under the search field and an on/off row in Settings → Sources. `adult=True` puts it behind the 18+ confirmation; `enabled_key=` reuses a settings key you already own; `media_types=` declares what your site publishes (see below). The `site_id` must match `[a-z0-9][a-z0-9_-]{1,39}`. Every hit's `url` must be resolvable by the `Provider` you registered with `register_provider` — hits that are not are dropped (with a warning naming your source) instead of being shown as cards that fail on click |
+| `register_home_feed_source` | `home_feed` | Rows and a source entry on the new home page's **Discover** tab |
+| `register_home_panel` | `home_panels` | A card on the Dashboard tab (or a panel-bar button in "All in one page"), with an optional count badge |
 | `register_hoster` | `extractors` | A hoster/extractor that resolves an embed URL to a stream |
 | `register_site_mirrors` | `mirrors` | Mirror domains for a site, with automatic failover. Build your URLs against `mirrors.canonical_host(site_id)` rather than a constant — it is served from a 30-second cache and stays right if the site's primary domain ever changes; `mirrors.shipped_canonical_host(site_id)` is the one you registered |
 | `register_cineinfo_source` | `web.cineinfo.registry` | A metadata source next to TMDB |
@@ -51,6 +51,45 @@ notice; if you find yourself importing one, ask for a public wrapper instead.
 | `notif_lang` | `web.notifications` | The UI language (`"de"` / `"en"`) of a username, read from the DB — pass it to `tr` |
 | `media_count_text` | `web.notifications` | Localized, correctly pluralized name for a job's contents: `Movie` / `1 episode` / `12 episodes` |
 | `error_count_text` | `web.notifications` | Localized, correctly pluralized error count: `1 error` / `3 errors` |
+| `all_sources` / `all_source_ids` | `web.source_policy` | Every content source that exists right now, from **all** registries in one call |
+
+### Reaching a core view without a session (`mediaforge_raw_views`)
+
+Every view is wrapped with `login_required` / `admin_required` at startup, so a
+module that authenticates its own way (an API key, an internal re-dispatch)
+cannot call a core view directly. Instead of digging the original function out
+of the decorator's closure — which breaks the moment the core adds a second
+wrapper — read the snapshot the core publishes before it wraps anything:
+
+```python
+raw = (app.extensions.get("mediaforge_raw_views", {}).get("api_download")
+       or app.view_functions["api_download"])
+```
+
+The fallback is for an app built without auth: nothing wraps there, so
+`view_functions` already holds the raw view. Keys are endpoint names.
+Authentication is then your module's responsibility.
+
+### One query over all source registries (`all_source_ids`)
+
+The core keeps sources in more than one registry (search, provider, home
+feed). `search_sources()` does not see a source that only called
+`register_home_feed_source()`, so a module asking "does this id exist" used to
+get a complete-looking but partial answer. `all_sources()` /
+`all_source_ids()` in `web.source_policy` merge them:
+
+```python
+from ...web.source_policy import all_source_ids
+
+if source_id not in all_source_ids():
+    ...
+```
+
+### Passing a body to a core view (`payload=`)
+
+`api_download(payload=None)` takes the request body as a keyword argument. Pass
+a dict and the HTTP body is not read at all — no mutating the parsed request
+body, which is shared state for the rest of the request.
 
 ### TMDB metadata (`lookup_media`)
 
@@ -289,11 +328,26 @@ own catalogue under `<module>/translations/<locale>/LC_MESSAGES/`. After
 editing a `.po` you must run `pybabel compile` — without it the change has no
 effect at runtime.
 
-## `register_home_panel` — a button on the home page
+## `register_home_panel` — a card on the Dashboard tab
 
-The home page has a row of buttons under the search field, and **one** panel
-below it whose content depends on the button (Queue, Activity, Library, and —
-for admins — Storage and System). A module adds its own:
+Every registered panel becomes its own card on the **Dashboard** tab, next to
+the built-ins (Queue, Activity, Library, and — for admins — Storage and
+System). The Dashboard is 2 or 3 columns; every card picks a column and a
+position inside it. A module's own panel starts in the middle column; the
+account can drag it anywhere, or use Settings/Profile → Start Page →
+"Dashboard columns" / "Card order". Both are per account.
+
+On a phone the columns stack into one, in the order column 1 → 2 → 3, so a
+module panel needs no mobile-specific handling.
+
+> Two earlier layouts were removed: the free-position card grid (Beta) and
+> the four named sections. Nothing has to change in a module — the panel data
+> and the registration below are unchanged.
+
+Only "All in one page" (Settings → Start Page → "Home tabs") still uses the
+one-button-one-panel bar this section used to describe — see
+`static/home_panel_bar.js` for that legacy layout, which reads the exact same
+`register_home_panel()` registration below, no extra work needed.
 
 ```python
 from mediaforge.home_panels import register_home_panel
@@ -318,10 +372,17 @@ register_home_panel(
     badge_tone="info",           # OPTIONAL: info | err | level | muted
     admin_only=False,
     icon="M3 6h18M3 12h18",      # OPTIONAL, SVG path data for a 24x24 path
+    multi=False,                 # OPTIONAL, let the Dashboard add a 2nd/3rd card
 )
 ```
 
 Rules worth knowing:
+
+- **`multi` is for panels whose data itself varies, not for extra screen
+  space.** There is no per-instance configuration -- `view` takes no
+  arguments -- so every card of your panel always shows the same output.
+  Leave it `False` (the default) unless your data is a shuffle/sample that is
+  genuinely worth seeing twice on the same board.
 
 - **A badge without a `badge_label` is a riddle.** The label becomes the
   button's tooltip and its accessible name, with `{}` replaced by the count.
