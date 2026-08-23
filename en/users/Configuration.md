@@ -235,6 +235,34 @@ The **Sources** tab lets you switch each source on or off. A disabled source is 
 | hanime enabled | `source_enabled_hanime` | `0` | Show/load hanime (18+) — off by default, enabling needs an age confirmation |
 | Hide disabled from search | `sources_hide_in_search` | `0` | Also skip disabled sources in search results |
 
+### Domain fallback (mirrors)
+
+Source sites move. Sometimes they only add a second domain for the same site (`s.to` also answers as `serienstream.to`), sometimes the current one is DNS-blocked by a German ISP, and sometimes the site abandons the domain entirely.
+
+MediaForge handles all three in one place, under **Settings → Sources → "Domain fallback (mirrors)"**. Each site has an ordered list of interchangeable domains; only the outgoing HTTP request is rewritten to whichever one is healthy. Everything you can see — favourites, the queue, the download history, links in the UI — keeps working, because the old domains stay in the list and still identify the site.
+
+| Setting | DB key | Default | Description |
+|---|---|---|---|
+| Mirror list per site | `site_mirrors_<site>` | see below | Comma-separated domains, primary first. Edited one per line in the UI |
+| Resolve domains automatically | `domain_resolver_enabled` | `1` | Look the current domain up from the domain feed (see below) |
+
+Shipped lists: `aniworld.to, aniworld.cc, 186.2.175.111` · `s.to, serienstream.to, 186.2.175.5` · one entry each for `filmpalast.to`, `filmo.to`, `9anime.or.at`, `aniwaves.ru`, `hanime.tv`. **MegaKino ships none at all** — see below. An IP address is called with the site's domain as its `Host` header, since the origin certificate never covers a bare IP. A non-primary domain is used for 10 minutes before the primary is tried again.
+
+**Rotating domains.** A hardcoded list only helps against domains somebody already knows. MegaKino does not switch between known domains, it mints new ones — `megakino.to` → `megakino14.com` → `megakino16.com` → … — so no shipped list can ever contain the current one. For sites like that MediaForge asks a small first-party endpoint, `https://mediaforge.softarchiv.com/domains.json`, which tracks the live domain:
+
+```json
+{"megakino": {"final_url": "https://megakino16.com",
+              "last_check": "2026-08-23T10:33:51.699325"}}
+```
+
+The answer becomes that site's primary domain and the mirror card shows it with an **auto-resolved** badge plus the time of the last check. There is deliberately no shipped domain to fall back to: any name written into the release is wrong by the next rotation, so the feed is the only source and a hand-added mirror the only alternative. What this does *not* do:
+
+- It does not touch any other site. Only sites explicitly opted in are resolved — today that is MegaKino alone; the rest are governed entirely by the lists above.
+- It does not blindly follow the endpoint. A domain is only accepted if it is a public hostname that still carries the site's own name; an IP address, `localhost`, an internal domain or an unrelated host is refused and logged.
+- It does not block anything. The lookup runs in the background (roughly every six hours) and the result is stored, so a restart without internet — or an endpoint that is down — simply keeps using the last known domain.
+
+Switch **Resolve domains automatically** off to use only the lists you configured. `MEDIAFORGE_NO_DOMAIN_LOOKUP=1` disables it for the whole installation regardless of that switch, and `MEGAKINO_BASE_URL` pins MegaKino to one origin of your choosing.
+
 ## AutoSync settings
 
 | Setting | DB key | Default | Values |
@@ -373,6 +401,9 @@ Some options exist only as environment variables (mostly relevant for Docker):
 | `MEDIAFORGE_INSTALL_FOLDER` | Location for auto-downloaded binaries (default `~/.mediaforge`) |
 | `MEDIAFORGE_SHOW_TLS_WARNINGS` | `1` = show urllib3's `InsecureRequestWarning` again. Suppressed by default: MediaForge only skips certificate verification for an explicitly configured bare-IP mirror, and some security suites make the warning appear spuriously on every request. |
 | `MEDIAFORGE_CAPTCHA_DEBUG_LOG` | `1` = mirror the captcha browser's console/network errors into the app log (noisy, troubleshooting only) |
+| `MEDIAFORGE_NO_DOMAIN_LOOKUP` | `1` = never look a source's current domain up remotely. Hard kill-switch: it overrides the *Resolve domains automatically* switch under Settings → Sources, so only the mirror lists configured there are used. See [Domain fallback](#domain-fallback-mirrors) |
+| `MEDIAFORGE_DOMAINS_URL` | Alternative domain feed, for a fork or a self-hosted endpoint (default `https://mediaforge.softarchiv.com/domains.json`). Must be `https://` — a plain-http value is ignored and the default is used |
+| `MEGAKINO_BASE_URL` | Pin MegaKino to one origin, e.g. `https://megakino16.com`. Wins over the domain lookup — set it only if you know the current domain and do not want it resolved |
 | `MEDIAFORGE_WEB_AUTH` | `1` = require login even when no admin has been created yet |
 | `MEDIAFORGE_USER_AGENT` | User-Agent used for stream proxying (default `Mozilla/5.0`) |
 | `MEDIAFORGE_CONCURRENT_FRAGMENTS` | Parallel HLS/DASH fragments per download (default `8`) |
@@ -403,4 +434,16 @@ These are read from the **real process environment** (Docker `-e`, `docker-compo
 
 Everything else is stored in the database and belongs in the WebUI: a value set there wins over the environment, because the database is written back into the process environment on every start.
 
-Other settings areas have dedicated pages: [Authentication](Authentication) (SSO/OIDC), [Notifications](Notifications), [Integrations](Integrations) (Jellyfin/Plex/Seerr/MediaScan/CineInfo), [Encoding](Encoding) and [Anime4K Upscaling](Anime4K-Upscaling).
+Other settings areas have dedicated pages: [Authentication](Authentication) (SSO/OIDC), [Notifications](Notifications), [Integrations](Integrations) (Jellyfin/Plex/Seerr/MediaScan/CineInfo), [Encoding](Encoding) and [Anime4K Upscaling](Anime4K-Upscaling).
+
+**MegaKino specifically.** The site moved off its JSON API onto DataLife Engine, and its URL scheme moved with it:
+
+```
+old   https://megakino.to/watch/<slug>/<24-hex-id>
+new   https://megakino16.com/<category>/<id>-<slug>.html
+```
+
+The old pages are gone and there is no redirect, so MegaKino rows already in your favourites, download queue, history and auto-sync jobs point at pages that no longer exist. They are **re-found automatically**: after the update, a background pass looks each title up through the site's own search and rewrites the stored URL. It runs in batches after startup, never blocks the app, and picks up where it left off on the next start. A title it cannot re-find with confidence is **left untouched** rather than guessed at — you will see it named in the log and can re-add it by hand.
+
+The category segment (`/films/`, `/serials/`, but also `/crime/`, `/action/`, …) varies per title and means nothing; only the numeric id is stable.
+

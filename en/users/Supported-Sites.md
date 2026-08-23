@@ -13,7 +13,7 @@ These are the websites you can pass URLs from:
 | AniWorld | aniworld.to | ✅ Working | Anime, German/English dub & sub |
 | SerienStream | serienstream.to | ✅ Working | Series, German/English dub (the old `s.to` domain was deactivated) |
 | FilmPalast | filmpalast.to | ✅ Working | Movies, German dub |
-| MegaKino | megakino.to | ✅ Working | Movies & series, German dub (one post = one season) |
+| MegaKino | resolved at runtime (no domain is shipped) | ✅ Working | Movies & series, German dub (one post = one season). The site mints a new numbered domain whenever the current one is blocked, so MediaForge looks the live one up instead of shipping it — see [Domain fallback (mirrors)](Configuration#domain-fallback-mirrors). It also moved to DataLife Engine; stored URLs from before that are rewritten automatically |
 | filmo.to | filmo.to | ✅ Working | Movies, multiple languages per movie (unlike FilmPalast/MegaKino) |
 | 9anime | 9anime.or.at | ✅ Working | Anime series, **English only** — disabled by default, enable in Settings → Sources. No age confirmation: this is not an adult source |
 | Aniwaves | aniwaves.ru | ✅ Working | Anime series, **English only** — disabled by default, enable in Settings → Sources. No age confirmation: this is not an adult source |

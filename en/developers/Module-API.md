@@ -20,7 +20,7 @@ function. Everything below is called from there.
 | `register_home_feed_source` | `home_feed` | Rows and a chip for that source on the new home page |
 | `register_home_panel` | `home_panels` | A button in the home page's panel bar, with its own panel and an optional count badge |
 | `register_hoster` | `extractors` | A hoster/extractor that resolves an embed URL to a stream |
-| `register_site_mirrors` | `mirrors` | Mirror domains for a site, with automatic failover |
+| `register_site_mirrors` | `mirrors` | Mirror domains for a site, with automatic failover. Build your URLs against `mirrors.canonical_host(site_id)` rather than a constant — it is served from a 30-second cache and stays right if the site's primary domain ever changes; `mirrors.shipped_canonical_host(site_id)` is the one you registered |
 | `register_cineinfo_source` | `web.cineinfo.registry` | A metadata source next to TMDB |
 | `register_subtitle_source` | `subtitle_sources` | An external subtitle source in the download path, next to the built-in OpenSubtitles lookup |
 | `register_monitor_site` | `web.uptime_monitor` | A card on the UpTime dashboard **and** a row in the DNS test (both read the same `_MONITOR_SITES` entry) -- one call covers both. Pass `enabled_setting_default=False` if your `enabled_setting_key` is opt-in; it defaults to `True` (an installed module source is on) |

@@ -13,6 +13,8 @@ src/mediaforge/
 ├── logger.py                  # Logging setup
 ├── autodeps.py                # Auto-download of dependencies (Chromium, mpv, …)
 ├── providers.py               # Source registry (AniWorld, SerienStream, FilmPalast, MegaKino, hanime)
+├── mirrors.py                 # Per-site domain lists + transparent host failover on egress
+├── domain_resolver.py         # Live domain lookup for sites that rotate theirs (MegaKino)
 ├── search.py                  # Search + browse lists (new/popular anime & series)
 ├── extractors/
 │   └── provider/              # One module per video host (voe.py, vidoza.py, …)
@@ -118,6 +120,8 @@ Three layers, merged by `create_app()` at startup:
 ## HTTP layer
 
 - **niquests** with a thread-local session pool (`GLOBAL_SESSION`), default DNS via DoH (Google), switchable per setting (`rebuild_global_session`).
+- **Domain failover** (`mirrors.py`): every request for a known source site is rewritten to whichever of that site's domains is currently healthy, and the winner is remembered for 10 minutes. Non-site URLs (TMDB, hosters, DoH) pass through untouched. Only `GLOBAL_SESSION` is wired to this — a bare `niquests` session never sees a mirror.
+- **Rotating domains** (`domain_resolver.py`): sites that mint a new domain instead of switching between known ones (MegaKino) have theirs looked up from `https://mediaforge.softarchiv.com/domains.json`, cached in memory, persisted in `app_settings`, and refreshed in the background. The answer becomes that site's canonical host in `mirrors.py`; the shipped domains stay behind it, so stored URLs keep resolving. Reads never block and never fetch — `resolved_host()` runs inside `_load_mirrors()`, i.e. on the egress path. Opt-in per site (`RESOLVABLE_SITES`), validated before use, off with `MEDIAFORGE_NO_DOMAIN_LOOKUP=1`.
 - **curl_cffi** (Chrome impersonation) as fallback/complement when resolving host redirects (Cloudflare bypass).
 - Availability detection: `is_source_unavailable()` recognises 404/410/451 plus typical "video removed" markers in the HTML.
 
@@ -144,7 +148,7 @@ on disable/uninstall:
 | `register_home_feed_source` | `home_feed.py` | Discovery rows + a filter chip for a new content source on the new home page (`/api/home-feed`) |
 | `register_home_panel` | `home_panels.py` | A button in the home page's panel bar, with its own panel and an optional count badge |
 | `register_hoster` | `extractors/__init__.py` | A new video hoster, the external-module equivalent of a file in `extractors/provider/` |
-| `register_site_mirrors` | `mirrors.py` | A domain fallback/mirror list for a content source, plus the Settings → Sources mirror-editing card for it, automatically |
+| `register_site_mirrors` | `mirrors.py` | A domain fallback/mirror list for a content source, plus the Settings → Sources mirror-editing card for it, automatically. Read the primary host back with `mirrors.canonical_host(site_id)` (what URLs are written with now) rather than a constant; `mirrors.shipped_canonical_host(site_id)` is the registered one. They differ only for a site whose domain is resolved remotely by `domain_resolver.py` — core-only and opt-in, so never for a module's own site |
 | `register_cineinfo_source` | `web/cineinfo/registry.py` | A metadata source next to TMDB |
 | `register_subtitle_source` | `subtitle_sources.py` | An external subtitle source in the download path, next to the built-in OpenSubtitles lookup |
 | `register_monitor_site` | `web/uptime_monitor.py` | An UpTime dashboard card + heartbeat tracking for a content source |

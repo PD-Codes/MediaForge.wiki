@@ -21,7 +21,7 @@ Ein Modul ist ein Ordner unter `web/thirdparties/<name>/` mit einer Funktion
 | `register_home_feed_source` | `home_feed` | Zeilen und einen Chip für diese Quelle auf der neuen Startseite |
 | `register_home_panel` | `home_panels` | Einen Knopf in der Leiste der Startseite, mit eigenem Feld und optionalem Zähler-Badge |
 | `register_hoster` | `extractors` | Einen Hoster/Extractor, der eine Embed-URL zu einem Stream auflöst |
-| `register_site_mirrors` | `mirrors` | Mirror-Domains einer Seite, mit automatischem Failover |
+| `register_site_mirrors` | `mirrors` | Mirror-Domains einer Seite, mit automatischem Failover. URLs gegen `mirrors.canonical_host(site_id)` bauen statt gegen eine Konstante — der Wert kommt aus einem 30-Sekunden-Cache und bleibt richtig, falls sich die primäre Domain der Seite je ändert; `mirrors.shipped_canonical_host(site_id)` ist die registrierte |
 | `register_cineinfo_source` | `web.cineinfo.registry` | Eine Metadatenquelle neben TMDB |
 | `register_subtitle_source` | `subtitle_sources` | Eine externe Untertitelquelle im Download-Pfad, neben der eingebauten OpenSubtitles-Abfrage |
 | `register_monitor_site` | `web.uptime_monitor` | Eine Karte auf dem UpTime-Dashboard **und** eine Zeile im DNS-Test (beide lesen denselben `_MONITOR_SITES`-Eintrag) -- ein Aufruf deckt beides ab. `enabled_setting_default=False` übergeben, wenn der `enabled_setting_key` opt-in ist; Standard ist `True` (eine installierte Modul-Quelle ist an) |

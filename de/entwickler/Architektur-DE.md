@@ -13,6 +13,8 @@ src/mediaforge/
 ├── logger.py                  # Logging-Setup
 ├── autodeps.py                # Auto-Download von Abhängigkeiten (Chromium, mpv, …)
 ├── providers.py               # Quellen-Registry (AniWorld, SerienStream, FilmPalast, MegaKino, hanime)
+├── mirrors.py                 # Domain-Listen pro Seite + transparentes Host-Failover beim Ausgang
+├── domain_resolver.py         # Ermittelt die aktive Domain von Seiten, die ihre wechseln (MegaKino)
 ├── search.py                  # Suche + Browse-Listen (neue/beliebte Animes & Serien)
 ├── extractors/
 │   └── provider/              # Ein Modul pro Video-Hoster (voe.py, vidoza.py, …)
@@ -120,6 +122,8 @@ Drei Schichten, die `create_app()` beim Start zusammenführt:
 ## HTTP-Schicht
 
 - **niquests** mit thread-lokalem Session-Pool (`GLOBAL_SESSION`), Standard-DNS über DoH (Google), per Einstellung umschaltbar (`rebuild_global_session`).
+- **Domain-Failover** (`mirrors.py`): Jede Anfrage an eine bekannte Quellseite wird auf diejenige ihrer Domains umgeschrieben, die gerade erreichbar ist; der Gewinner wird 10 Minuten gemerkt. URLs außerhalb der Quellseiten (TMDB, Hoster, DoH) laufen unverändert durch. Nur `GLOBAL_SESSION` ist daran angeschlossen — eine eigene `niquests`-Session sieht nie einen Mirror.
+- **Wechselnde Domains** (`domain_resolver.py`): Seiten, die neue Domains vergeben statt zwischen bekannten zu wechseln (MegaKino), bekommen ihre aktive Domain über `https://mediaforge.softarchiv.com/domains.json` ermittelt — im Speicher gecacht, in `app_settings` persistiert, im Hintergrund aktualisiert. Die Antwort wird in `mirrors.py` zum kanonischen Host dieser Seite; die mitgelieferten Domains bleiben dahinter stehen, damit gespeicherte URLs weiter aufgelöst werden. Lesen blockiert nie und lädt nie nach — `resolved_host()` läuft in `_load_mirrors()`, also auf dem Ausgangspfad. Opt-in pro Seite (`RESOLVABLE_SITES`), vor Verwendung validiert, abschaltbar mit `MEDIAFORGE_NO_DOMAIN_LOOKUP=1`.
 - **curl_cffi** (Chrome-Impersonation) als Fallback/Ergänzung beim Auflösen von Hoster-Redirects (Cloudflare-Umgehung).
 - Verfügbarkeitserkennung: `is_source_unavailable()` erkennt 404/410/451 sowie typische „Video gelöscht“-Marker im HTML.
 
@@ -147,7 +151,7 @@ aufräumt:
 | `register_home_feed_source` | `home_feed.py` | Entdecken-Zeilen + Filter-Chip für eine neue Content-Quelle auf der neuen Startseite (`/api/home-feed`) |
 | `register_home_panel` | `home_panels.py` | Einen Knopf in der Panel-Leiste der Startseite, mit eigenem Panel und optionalem Zähler-Badge |
 | `register_hoster` | `extractors/__init__.py` | Einen neuen Video-Hoster, das externe Gegenstück zu einer Datei in `extractors/provider/` |
-| `register_site_mirrors` | `mirrors.py` | Eine Domain-Fallback-/Mirror-Liste für eine Content-Quelle, inkl. der Mirror-Bearbeitungskarte unter Settings → Sources, automatisch |
+| `register_site_mirrors` | `mirrors.py` | Eine Domain-Fallback-/Mirror-Liste für eine Content-Quelle, inkl. der Mirror-Bearbeitungskarte unter Settings → Sources, automatisch. Den primären Host über `mirrors.canonical_host(site_id)` auslesen (die Domain, mit der URLs aktuell gebaut werden), nicht über eine Konstante; `mirrors.shipped_canonical_host(site_id)` ist die registrierte. Beide unterscheiden sich nur bei einer Seite, deren Domain `domain_resolver.py` remote ermittelt — das ist Core-only und opt-in, also nie bei der eigenen Seite eines Moduls |
 | `register_cineinfo_source` | `web/cineinfo/registry.py` | Eine Metadatenquelle neben TMDB |
 | `register_subtitle_source` | `subtitle_sources.py` | Eine externe Untertitelquelle im Download-Pfad, neben der eingebauten OpenSubtitles-Abfrage |
 | `register_monitor_site` | `web/uptime_monitor.py` | Eine UpTime-Dashboard-Karte + Heartbeat-Tracking für eine Content-Quelle |

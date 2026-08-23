@@ -13,7 +13,7 @@ Von diesen Seiten können URLs übergeben werden:
 | AniWorld | aniworld.to | ✅ Funktioniert | Anime, Deutsch/Englisch Dub & Sub |
 | SerienStream | serienstream.to | ✅ Funktioniert | Serien, Deutsch/Englisch Dub (die alte `s.to`-Domain wurde deaktiviert) |
 | FilmPalast | filmpalast.to | ✅ Funktioniert | Filme, Deutsch Dub |
-| MegaKino | megakino.to | ✅ Funktioniert | Filme & Serien, Deutsch Dub (ein Post = eine Staffel) |
+| MegaKino | wird zur Laufzeit ermittelt (keine mitgelieferte Domain) | ✅ Funktioniert | Filme & Serien, Deutsch Dub (ein Post = eine Staffel). Die Seite vergibt eine neue nummerierte Domain, sobald die aktuelle gesperrt wird — MediaForge ermittelt die aktive, statt sie mitzuliefern; siehe [Domain-Fallback (Mirrors)](Konfiguration-DE#domain-fallback-mirrors). Sie ist zudem auf DataLife Engine umgezogen; ältere gespeicherte URLs werden automatisch umgeschrieben |
 | filmo.to | filmo.to | ✅ Funktioniert | Filme, mehrere Sprachen pro Film (anders als FilmPalast/MegaKino) |
 | 9anime | 9anime.or.at | ✅ Funktioniert | Anime-Serien, **nur Englisch** — standardmäßig deaktiviert, aktivierbar unter Einstellungen → Quellen. Keine Altersbestätigung nötig: keine nicht jugendfreie Quelle |
 | Aniwaves | aniwaves.ru | ✅ Funktioniert | Anime-Serien, **nur Englisch** — standardmäßig deaktiviert, aktivierbar unter Einstellungen → Quellen. Keine Altersbestätigung nötig: keine nicht jugendfreie Quelle |
