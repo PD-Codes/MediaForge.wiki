@@ -219,7 +219,10 @@ restoring the series there brings it back to both places.
   account out of its own home page. The age limit is enforced by the **server**
   while the rows are built, so it cannot be undone by editing a URL, and the
   18+ entry becomes a stated fact rather than a switch. Entering the mode never
-  asks for anything; leaving it opens a PIN dialog. A note above the rows says
+  asks for anything; leaving it opens a PIN dialog. After five wrong PINs the
+  dialog asks you to wait before the next try (30 seconds, doubling with every
+  further miss, at most five minutes), so the PIN cannot be guessed by trying
+  them all. A note above the rows says
   the page is limited, because a limit with nothing to remove otherwise looks
   like the button did nothing.
 

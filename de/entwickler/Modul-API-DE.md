@@ -145,6 +145,18 @@ Upsert auf genau einen Schlüssel, das Speichern eines Werts kann also nie einen
 anderen leeren. Einen Sammel-Aufruf „alle meine Einstellungen schreiben" gibt es
 bewusst nicht.
 
+Den bereits gespeicherten Wert noch einmal zu schreiben, bewirkt nichts: Es wird
+nichts geschrieben und kein Änderungs-Listener läuft. `on_settings_changed(app,
+keys)` feuert deshalb nur bei echten Änderungen, und zwar einmal pro Schwung von
+Schreibvorgängen (alles, was ein Speichern schreibt, kommt gemeinsam in `keys`
+an); dein Hintergrund-Worker wird für diesen Schwung einmal neu gestartet.
+Schlüssel, die mit `module:<MODULE_ID>:__` beginnen, sind die interne
+Buchführung des Kerns (z. B. die installierte Version) und lösen den Hook nie
+aus. Ein Worker, der seinen eigenen Fortschritt per `set_setting` in seinem
+Namensraum ablegt, startet sich bei jeder Änderung weiterhin selbst neu — solchen
+Zustand besser in `registry.module_data_dir()` ablegen oder den Worker mit
+`restart_on_settings=False` registrieren.
+
 ## Untertitelquellen (`register_subtitle_source`)
 
 Der Download-Pfad sammelt Untertitel in drei Durchgängen: die Fassungen von
@@ -333,7 +345,24 @@ Statt eigenem CSS besser das vorhandene Vokabular nutzen:
   für alles, was ins HTML geht — quote-sicher, deckt also auch Attribute ab —
   und `window.mfSafeUrl()` für `href`/`src`. Keinen eigenen Escaper schreiben.
 - **Polling** (`mf_poll.js`): `window.mfPoll(fn, ms)` statt `setInterval`,
-  damit der Timer pausiert, solange der Tab versteckt ist.
+  damit der Timer pausiert, solange der Tab versteckt ist. Wird der Tab wieder
+  sichtbar, läuft ein Poll nur dann sofort, wenn sein letzter Lauf mindestens
+  ein Intervall zurückliegt.
+- **Schwere Bibliotheken bei Bedarf** (`base.html`): hls.js, pdf.js und
+  epub.js (samt JSZip) werden nicht mehr auf jeder Seite geladen.
+  `window.mfLoadLib("hls" | "pdf" | "epub")` aufrufen — das liefert ein
+  Promise, das erfüllt wird, sobald die Bibliothek bereitsteht (sofort, wenn sie
+  schon geladen ist) — und danach `Hls`, `pdfjsLib` bzw. `ePub` verwenden.
+- **Einstellungen für jedes Konto**: `GET /api/settings/client` liefert jedem
+  angemeldeten Konto die schreibgeschützte Teilmenge der Einstellungen, die die
+  Seiten brauchen (Sprachtrennung und -gruppen, Sync-Zeitplan,
+  CineInfo-Anzeige, Crunchyroll/Fernsehserien, Quellen-Layout).
+  `/api/settings` antwortet normalen Konten mit 403, eine Modulseite darf es
+  also nicht lesen.
+- **Request-Größe**: Bodys über 16 MB werden mit `413` abgewiesen, bevor sie
+  gelesen werden. Ein Modul-Endpoint unter `/api/`, der mehr braucht, kann die
+  Grenze für seine eigene Anfrage mit `request.max_content_length = <Bytes>`
+  anheben, bevor er den Body liest.
 - **Das geteilte Serien-/Detail-Modal** (`templates/shared_modals.html`): Ein
   schlichtes `{% include "shared_modals.html" %}` im eigenen Template genügt —
   die `<option>`-Werte für Sprache und Hoster (`lang_labels`,
@@ -342,7 +371,14 @@ Statt eigenem CSS besser das vorhandene Vokabular nutzen:
   an der Route. Vorher übergaben vier Routen sie und alle anderen nicht — das
   ergab zwei leere Auswahlfelder, ohne irgendeinen Fehler.
   `supported_providers` wird pro Request gelesen, ein über `register_hoster()`
-  ergänzter Hoster erscheint also ohne Neustart.
+  ergänzter Hoster erscheint also ohne Neustart — auch in den Hoster-Auswahlen
+  der Einstellungen und von Auto-Sync. Für in JS gebaute Selects enthält
+  `window.MF_PROVIDERS` dieselbe Liste, und `window.mfSelectValue(select, value)`
+  wählt einen gespeicherten Wert und ergänzt die Option, wenn sie fehlt (ein
+  abgeschalteter Hoster), damit ein späteres Speichern nie einen leeren Wert
+  schickt. Deaktivieren, Deinstallieren oder ein Live-Upgrade des Moduls
+  entfernt Name, Host-Muster und Header des Hosters wieder, sodass sein nächstes
+  `register(app)` ihn ohne Neustart neu registrieren kann.
 
 ## Übersetzungen
 

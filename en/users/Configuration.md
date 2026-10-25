@@ -397,6 +397,8 @@ Some options exist only as environment variables (mostly relevant for Docker):
 | `MEDIAFORGE_WEB_ADMIN_USER` / `MEDIAFORGE_WEB_ADMIN_PASS` | Auto-create the admin account on first start |
 | `MEDIAFORGE_HTTPS` | `1` = force secure cookies (behind a TLS proxy) |
 | `MEDIAFORGE_TRUSTED_PROXIES` | Number of reverse proxies in front of MediaForge (usually `1`, default `0` = off). Only with this set are `X-Forwarded-For`/`-Proto` honoured: the login rate limit then counts per real client instead of bucketing everyone behind the proxy together, and HTTPS is detected without `MEDIAFORGE_HTTPS`. Leave at `0` when MediaForge is reachable directly — otherwise any client could forge its own address. |
+| `MEDIAFORGE_WEB_THREADS` | Size of the web server's thread pool (default `32`, allowed `4`–`256`). SyncPlay's long-lived live connections may use all but 8 of them, so page loads and API calls always keep threads of their own. Raise it only for many simultaneous viewers. |
+| `MEDIAFORGE_DISABLE_COMPRESSION` | `1` = send pages, API answers and static files uncompressed. Off by default: MediaForge gzip-compresses them itself (scripts and pages shrink to about a quarter). Set it when a reverse proxy in front already compresses and you want to save the CPU. |
 | `MEDIAFORGE_REDIS_URL` | Redis storage for the login rate limit (in-memory otherwise) |
 | `MEDIAFORGE_VAPID_PRIVATE_KEY` / `MEDIAFORGE_VAPID_PUBLIC_KEY` / `MEDIAFORGE_VAPID_CLAIMS_EMAIL` | Custom Web Push keys (auto-generated otherwise) |
 | `MEDIAFORGE_INSTALL_FOLDER` | Location for auto-downloaded binaries (default `~/.mediaforge`) |
@@ -407,7 +409,8 @@ Some options exist only as environment variables (mostly relevant for Docker):
 | `MEGAKINO_BASE_URL` | Pin MegaKino to one origin, e.g. `https://megakino16.com`. Wins over the domain lookup — set it only if you know the current domain and do not want it resolved |
 | `MEDIAFORGE_WEB_AUTH` | `1` = require login even when no admin has been created yet |
 | `MEDIAFORGE_USER_AGENT` | User-Agent used for stream proxying (default `Mozilla/5.0`) |
-| `MEDIAFORGE_CONCURRENT_FRAGMENTS` | Parallel HLS/DASH fragments per download (default `8`) |
+| `MEDIAFORGE_CONCURRENT_FRAGMENTS` | Parallel HLS/DASH fragments per download (default `8`; Direct Link downloads always use `1`, because every connection of a Direct Link download is checked against private addresses) |
+| `MEDIAFORGE_INSECURE_DOWNLOAD_TLS` | `1` = accept invalid TLS certificates for downloads, subtitles and probes (default `0`: certificates are verified). Only for a hoster whose certificate chain is broken — it allows anyone on the network path to swap the downloaded media |
 | `MEDIAFORGE_HANG_TIMEOUT` / `MEDIAFORGE_STALL_TIMEOUT` | Watchdog thresholds in seconds (default `0` = off / `3600`) |
 | `MEDIAFORGE_BROWSER_PROFILE` / `MEDIAFORGE_NO_PERSISTENT_PROFILE` | Captcha browser profile path / disable the persistent profile |
 | `MEDIAFORGE_DISCORD_WEBHOOK` | Discord webhook fallback when none is configured in the WebUI |

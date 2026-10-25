@@ -47,7 +47,14 @@ The schedule is global and set in [Settings → Auto-Sync](Configuration). Two m
 - **Interval** — a fixed gap (`1min` to `24h`). Each job runs at `last check + interval`.
 - **Weekly plan** — clickable **weekdays** (Mon–Sun) and one or more **times**. A job runs once per time slot on the selected days. If the app was off at that time, the run is caught up on the next start. The time base is the local server time.
 
-The "Next check" on the job card shows the next slot or interval time depending on the mode — while a job is in Adaptive Auto-Sync pause mode (see below) it reflects the wider retry interval instead.
+The "Next check" on the job card shows the next slot or interval time depending on the mode — while a job is in Adaptive Auto-Sync pause mode (see below) it reflects the wider retry interval instead. Instead of a time it can also show:
+
+- **Running now** — the job is being synced at this moment.
+- **Queued** — the job waits for a free slot after *Sync now* / *Sync all* (see [Actions](#actions)).
+- **Due** — the time has passed; the background worker runs due jobs one after another, most overdue first.
+- **When path is reachable** — the job is on hold because its custom path is offline (see below).
+
+The page refreshes these states on its own (every few seconds while something runs, otherwise every 15 seconds while the tab is visible).
 
 ## Adaptive Auto-Sync (interval mode)
 
@@ -82,7 +89,7 @@ A group is just a free-form name assigned to a job (a job belongs to at most one
 
 **Phase 1 — online inventory:** All seasons of the series are fetched and the episodes included by the job filter are counted (the "Movies" collection only if enabled). The count is compared with the previous run to detect new episodes. The episode counters on the card (local / online) also reflect only the configured filter scope.
 
-**Phase 2 — local comparison per language:** The download folders (default path + all custom paths; with language separation enabled, the respective language folder) are scanned for files matching the `SxxExx` pattern. For every episode that exists online but not locally, the app additionally verifies that the target language is actually available at the host — only then is it queued. This prevents "language not available" errors in the queue. Movies/specials are — if enabled — queued separately and with their own path.
+**Phase 2 — local comparison per language:** The download folders (default path + all custom paths; with language separation enabled, the respective language folder) are scanned for files matching the `SxxExx` pattern. For every episode that exists online but not locally, the app additionally verifies that the target language is actually available at the host — only then is it queued. This prevents "language not available" errors in the queue. This check costs one request per episode, so it is only made for episodes that are actually missing: a series that is already complete on disk costs just the series and season pages per run. Movies/specials are — if enabled — queued separately and with their own path.
 
 If a download for the series in the same language is already queued or running, the job is skipped for this cycle.
 
@@ -91,7 +98,7 @@ If a download for the series in the same language is already queued or running, 
 If a job has a custom path that is unreachable:
 
 - **`skip`** (default): the run is skipped and recorded as an error; next attempt in the next interval.
-- **`hold`**: the job is **paused** ("on hold") and a notification is sent. As soon as the path is reachable again the job resumes automatically (with a notification).
+- **`hold`**: the job is **paused** ("on hold") and a notification is sent. The path is re-checked about once a minute; as soon as it is reachable again the job resumes automatically (with a notification).
 
 ## Errors & retries
 
@@ -104,8 +111,8 @@ If a job has a custom path that is unreachable:
 
 | Action | Description |
 |---|---|
-| **Sync now** | Run a single job immediately |
-| **Sync all** | Run all enabled jobs immediately |
+| **Sync now** | Run a single job immediately (queued behind a running *Sync all*, if any) |
+| **Sync all** | Queue all enabled jobs; they run **two at a time** instead of all at once, so a long list does not hit the site in one burst |
 | **Export / Import** | Back up all jobs as JSON / restore them |
 | **Batch add** | Add multiple series URLs at once |
 | **Set / remove group** | Assign selected jobs (bulk) to a group or remove them from it |

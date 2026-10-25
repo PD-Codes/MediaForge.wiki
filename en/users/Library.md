@@ -114,11 +114,17 @@ overlay, the same way a film opens in the player instead of a browser tab.
 EPUB, open the PDF later, and you carry on where you were — which only works
 because the library treats those files as one book in the first place.
 
+The position is also saved when you switch tabs or close the app, not only
+every few seconds while you read. The index EPUB percentages are computed from
+is built once per file and kept in your browser, so reopening a book does not
+read it through again.
+
 ## Automatic refresh
 
 - On startup the library is fully scanned once and cached in the DB.
 - A **file watcher** (watchdog) monitors all library paths and automatically rescans only the affected folder on changes.
 - A manual **refresh** can be triggered from the UI at any time.
+- Moving, renaming or deleting a title from the UI only rescans the library locations involved, not the whole library.
 - With language separation enabled, each title's volume tag reflects its language folder as well.
 
 ## File management (admin only)
@@ -137,7 +143,7 @@ Every file can be played directly in the browser:
 1. When playback starts, the app probes the file via ffprobe and starts an **HLS transcode session** (FFmpeg).
 2. The best available H.264 encoder is chosen automatically — hardware (NVENC, VAAPI, VideoToolbox) before software (libx264). The [Encoding](Encoding) page shows the detection and lets you reset it.
 3. The player supports seeking (the session restarts at the requested position).
-4. **Progress saving (per user):** the playback position is stored **per user and file**. When you reopen a partly-watched file a dialog offers **Resume** (at the saved position) or **Start over**. A "continue watching" pill in the library shows the percentage.
+4. **Progress saving (per user):** the playback position is stored **per user and file** — while playing, and also the moment you pause, switch tabs or close the player. When you reopen a partly-watched file a dialog offers **Resume** (at the saved position) or **Start over**. A "continue watching" pill in the library shows the percentage.
 
 For security, only files inside the configured library paths can be streamed; stream URLs are token-based and restricted to the app's own origin.
 

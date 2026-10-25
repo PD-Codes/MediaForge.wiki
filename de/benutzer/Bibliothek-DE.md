@@ -116,11 +116,17 @@ Roman als EPUB an, öffne später das PDF — du liest weiter, wo du warst. Das
 funktioniert nur, weil die Bibliothek diese Dateien überhaupt als ein Buch
 behandelt.
 
+Die Position wird außerdem gespeichert, wenn du den Tab wechselst oder die App
+schließt, nicht nur alle paar Sekunden beim Lesen. Den Index, aus dem
+EPUB-Prozentangaben berechnet werden, baut der Reader einmal pro Datei und merkt
+ihn sich im Browser — ein erneutes Öffnen liest das Buch nicht noch einmal durch.
+
 ## Automatische Aktualisierung
 
 - Beim Start wird die Bibliothek einmal vollständig gescannt und in der DB gecacht.
 - Ein **Datei-Watcher** (watchdog) überwacht alle Bibliothekspfade und scannt bei Änderungen automatisch nur den betroffenen Ordner neu.
 - Über die UI kann jederzeit ein manueller **Refresh** ausgelöst werden.
+- Verschieben, Umbenennen oder Löschen eines Titels über die UI scannt nur die betroffenen Bibliotheksorte neu, nicht die ganze Bibliothek.
 - Bei aktivierter Sprachen-Trennung spiegelt die Volume-Markierung jedes Titels auch dessen Sprachordner wider.
 
 ## Dateiverwaltung (nur Admin)
@@ -139,7 +145,7 @@ Jede Datei kann direkt im Browser abgespielt werden:
 1. Beim Start einer Wiedergabe prüft die App die Datei per ffprobe und startet eine **HLS-Transcode-Session** (FFmpeg).
 2. Als Encoder wird automatisch der beste verfügbare H.264-Encoder gewählt — Hardware (NVENC, VAAPI, VideoToolbox) vor Software (libx264). Auf der [Encoding](Encoding-DE)-Seite lässt sich die Erkennung einsehen und zurücksetzen.
 3. Der Player unterstützt Suchen/Springen (die Session startet an der gewünschten Position).
-4. **Fortschritts-Speicherung (pro Benutzer):** Die Abspielposition wird **pro Benutzer und Datei** gespeichert. Beim erneuten Öffnen einer teilweise gesehenen Datei erscheint ein Dialog mit **Fortsetzen** (an der gespeicherten Position) oder **Von vorne**. Eine „Weiterschauen“-Pille in der Bibliothek zeigt den Prozentsatz.
+4. **Fortschritts-Speicherung (pro Benutzer):** Die Abspielposition wird **pro Benutzer und Datei** gespeichert — während der Wiedergabe und zusätzlich in dem Moment, in dem du pausierst, den Tab wechselst oder den Player schließt. Beim erneuten Öffnen einer teilweise gesehenen Datei erscheint ein Dialog mit **Fortsetzen** (an der gespeicherten Position) oder **Von vorne**. Eine „Weiterschauen“-Pille in der Bibliothek zeigt den Prozentsatz.
 
 Aus Sicherheitsgründen können nur Dateien innerhalb der konfigurierten Bibliothekspfade gestreamt werden; die Stream-URLs sind token-basiert und nur für die eigene Origin freigegeben.
 

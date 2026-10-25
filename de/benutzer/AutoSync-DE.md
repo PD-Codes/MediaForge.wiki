@@ -47,7 +47,14 @@ Der Zeitplan ist global und wird in den [Einstellungen → Auto-Sync](Konfigurat
 - **Intervall** — fester Abstand (`1min` bis `24h`). Jeder Job wird `letzte Prüfung + Intervall` ausgeführt.
 - **Wochenplan** — anklickbare **Wochentage** (Mo–So) und eine oder mehrere **Uhrzeiten**. Ein Job läuft an gewählten Tagen einmal pro Uhrzeit-Slot. War die App zur Uhrzeit aus, wird der Lauf beim nächsten Start nachgeholt. Zeitbasis ist die lokale Serverzeit.
 
-Die „Nächste Prüfung“ auf der Job-Karte zeigt je nach Modus den nächsten Slot bzw. Intervall-Zeitpunkt — befindet sich ein Job im Adaptiven-Auto-Sync-Pausemodus (siehe unten), zeigt sie stattdessen das breitere Wiederholungs-Intervall.
+Die „Nächste Prüfung“ auf der Job-Karte zeigt je nach Modus den nächsten Slot bzw. Intervall-Zeitpunkt — befindet sich ein Job im Adaptiven-Auto-Sync-Pausemodus (siehe unten), zeigt sie stattdessen das breitere Wiederholungs-Intervall. Statt einer Uhrzeit kann dort auch stehen:
+
+- **Läuft gerade** — der Job wird in diesem Moment synchronisiert.
+- **In Warteschlange** — der Job wartet nach *Jetzt synchronisieren* / *Alle synchronisieren* auf einen freien Platz (siehe [Aktionen](#aktionen)).
+- **Fällig** — der Zeitpunkt ist erreicht; der Hintergrund-Worker arbeitet fällige Jobs nacheinander ab, die am längsten überfälligen zuerst.
+- **Wenn Pfad erreichbar** — der Job pausiert, weil sein Custom Path offline ist (siehe unten).
+
+Die Seite aktualisiert diese Zustände selbst (alle paar Sekunden, solange etwas läuft, sonst alle 15 Sekunden, solange der Tab sichtbar ist).
 
 ## Adaptiver Auto-Sync (Intervall-Modus)
 
@@ -82,7 +89,7 @@ Eine Gruppe ist ein frei wählbarer Name, der einem Job zugewiesen wird (ein Job
 
 **Phase 1 — Online-Bestand:** Alle Staffeln der Serie werden abgerufen und die im Job-Filter enthaltenen Episoden gezählt (die „Filme“-Sammlung nur, wenn aktiviert). Die Zahl wird mit dem letzten Lauf verglichen, um neue Folgen zu erkennen. Die Episoden-Zähler auf der Karte (lokal / online) zeigen ebenfalls nur den eingestellten Filter-Umfang.
 
-**Phase 2 — Lokaler Abgleich pro Sprache:** Die Download-Ordner (Standardpfad + alle Custom Paths, bei aktivierter Sprachen-Trennung der jeweilige Sprachordner) werden nach Dateien mit `SxxExx`-Muster durchsucht. Für jede online vorhandene, lokal fehlende Episode wird zusätzlich geprüft, ob die Ziel-Sprache beim Hoster wirklich verfügbar ist — erst dann wird sie in die Queue gestellt. So entstehen keine „Sprache nicht verfügbar“-Fehler in der Queue. Filme/Specials werden — falls aktiviert — separat und mit ihrem eigenen Pfad in die Queue gestellt.
+**Phase 2 — Lokaler Abgleich pro Sprache:** Die Download-Ordner (Standardpfad + alle Custom Paths, bei aktivierter Sprachen-Trennung der jeweilige Sprachordner) werden nach Dateien mit `SxxExx`-Muster durchsucht. Für jede online vorhandene, lokal fehlende Episode wird zusätzlich geprüft, ob die Ziel-Sprache beim Hoster wirklich verfügbar ist — erst dann wird sie in die Queue gestellt. So entstehen keine „Sprache nicht verfügbar“-Fehler in der Queue. Diese Prüfung kostet eine Anfrage pro Episode und wird deshalb nur für tatsächlich fehlende Episoden gemacht: Eine Serie, die schon vollständig auf der Platte liegt, kostet pro Lauf nur die Serien- und Staffelseiten. Filme/Specials werden — falls aktiviert — separat und mit ihrem eigenen Pfad in die Queue gestellt.
 
 Läuft für die Serie bereits ein Download in derselben Sprache, wird der Job in diesem Durchlauf übersprungen.
 
@@ -91,7 +98,7 @@ Läuft für die Serie bereits ein Download in derselben Sprache, wird der Job in
 Hat ein Job einen Custom Path und ist dieser nicht erreichbar:
 
 - **`skip`** (Standard): Der Durchlauf wird übersprungen und als Fehler vermerkt; nächster Versuch im nächsten Intervall.
-- **`hold`**: Der Job wird **pausiert** (Status „on hold“) und eine Benachrichtigung verschickt. Sobald der Pfad wieder erreichbar ist, wird der Job automatisch fortgesetzt (mit Benachrichtigung).
+- **`hold`**: Der Job wird **pausiert** (Status „on hold“) und eine Benachrichtigung verschickt. Der Pfad wird etwa einmal pro Minute erneut geprüft; sobald er wieder erreichbar ist, wird der Job automatisch fortgesetzt (mit Benachrichtigung).
 
 ## Fehler & Wiederholungen
 
@@ -104,8 +111,8 @@ Hat ein Job einen Custom Path und ist dieser nicht erreichbar:
 
 | Aktion | Beschreibung |
 |---|---|
-| **Jetzt synchronisieren** | Einzelnen Job sofort ausführen |
-| **Alle synchronisieren** | Alle aktiven Jobs sofort ausführen |
+| **Jetzt synchronisieren** | Einzelnen Job sofort ausführen (bei laufendem *Alle synchronisieren* reiht er sich ein) |
+| **Alle synchronisieren** | Alle aktiven Jobs einreihen; sie laufen **zu zweit gleichzeitig** statt alle auf einmal, damit eine lange Liste die Seite nicht auf einen Schlag belastet |
 | **Export / Import** | Alle Jobs als JSON sichern bzw. wiederherstellen |
 | **Batch-Hinzufügen** | Mehrere Serien-URLs auf einmal anlegen |
 | **Gruppe setzen / entfernen** | Ausgewählte Jobs (Bulk) einer Gruppe zuweisen oder daraus entfernen |

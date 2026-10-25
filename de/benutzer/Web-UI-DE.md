@@ -235,7 +235,10 @@ Stellen wieder.
   Startseite aus. Die Altersgrenze setzt der **Server** beim Bauen der Zeilen
   durch, sie ist also nicht durch Ändern einer URL zu umgehen, und der
   18+-Eintrag wird zur genannten Tatsache statt zum Schalter. Das Betreten fragt
-  nie nach etwas, das Verlassen öffnet einen PIN-Dialog. Über den Zeilen steht
+  nie nach etwas, das Verlassen öffnet einen PIN-Dialog. Nach fünf falschen PINs
+  bittet der Dialog, vor dem nächsten Versuch zu warten (30 Sekunden, mit jedem
+  weiteren Fehlversuch doppelt so lange, höchstens fünf Minuten) — die PIN lässt
+  sich so nicht durch Ausprobieren aller Kombinationen erraten. Über den Zeilen steht
   dann, dass die Seite begrenzt ist — sonst sieht eine Grenze, die nichts zu
   entfernen hatte, wie ein wirkungsloser Knopf aus.
 

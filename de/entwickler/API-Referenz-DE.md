@@ -30,7 +30,7 @@ Fehlender/falscher Key → `401 Unauthorized`.
 | GET | `/api/v1/library/series` | Nur Serien |
 | GET | `/api/v1/library/movies` | Nur Filme |
 | GET | `/api/v1/stats` | Download-Gesamtstatistiken |
-| GET | `/api/v1/autosync` | Auto-Sync-Jobs — alle Jobs aller Benutzer (das interne `/api/autosync` ist auf den Aufrufer gefiltert) |
+| GET | `/api/v1/autosync` | Auto-Sync-Jobs — alle Jobs aller Benutzer (das interne `/api/autosync` ist auf den Aufrufer gefiltert). Jeder Job trägt `running` (läuft gerade) und `queued` (wartet auf einen Platz für manuelle Syncs) |
 | GET | `/api/v1/history` | Download-Verlauf — alle Benutzer; Filter: `?status=`, `?limit=`, `?offset=` |
 | GET | `/api/v1/upscale` | Upscale-Warteschlange: Einträge, Badge-Zähler und Fortschritt des laufenden Jobs |
 | GET | `/api/v1/mediascan` | MediaScan (Plex/Jellyfin-Import): Lauf-Status und Anzahl der zwischengespeicherten Titel |
@@ -55,6 +55,8 @@ Fehlender/falscher Key → `401 Unauthorized`.
 ## Interne API (Auswahl)
 
 Alle internen Endpoints erfordern eine eingeloggte Session; POST/PUT/DELETE verlangen `Content-Type: application/json`. Mit *(Admin)* markierte zusätzlich die Admin-Rolle.
+
+Request-Bodys sind auf **16 MB** begrenzt; größere werden mit `413` und `{"error": "request body too large"}` abgewiesen, bevor sie gelesen werden. Einzige Ausnahme ist der Backup-Upload (`/api/backup/preview`, `/api/backup/import`) mit bis zu 129 MB (ein 64-MB-Backup, JSON-escaped). Antworten werden gzip-komprimiert, wenn der Client das annimmt.
 
 ### Suche & Browse
 
@@ -84,12 +86,13 @@ Alle internen Endpoints erfordern eine eingeloggte Session; POST/PUT/DELETE verl
 | Methode | Pfad | Beschreibung |
 |---|---|---|
 | POST | `/api/download` | Download-Auftrag anlegen |
-| GET | `/api/queue` | Queue inkl. Fortschritt |
+| GET | `/api/queue` | Queue inkl. Fortschritt. Die Zeilen enthalten keine `episodes`-Liste mehr (dafür `total_episodes`/`current_episode`; `/api/v1/queue` liefert sie weiterhin). Die Antwort trägt ein `ETag`: Ein Poll mit `If-None-Match` bekommt ein leeres `304`, solange sich nichts geändert hat |
+| GET | `/api/queue/badge` | Leichter Badge-Poll: `badge` (Anzahl aktiv), `queued`, `urls` (für Nicht-Admins nur eigene Serien), `running`, `ffmpeg_progress`, `paused`, dazu `encoding` und `upscale` (Anzahl wartend + laufend) — die Seitenleiste braucht so einen Poll statt drei. |
 | POST | `/api/queue/pause` / `/api/queue/resume` | Globale Pause |
 | POST | `/api/queue/<id>/cancel` / `restart` / `skip-episode` / `retry-episode` / `move` | Aktionen |
 | DELETE | `/api/queue/<id>` / `/api/queue/completed` | Eintrag bzw. alle erledigten löschen |
 | POST | `/api/autosync/<id>/dry-run` | Was der Job jetzt täte: Episoden online/lokal, was pro Sprache eingereiht würde, was übersprungen wurde. Schreibt nichts — weder Warteschlange noch Job-Zustand, auch nicht im Fehlerfall |
-| POST | `/api/queue/bulk` | Eine Aktion (`cancel`/`remove`/`retry`/`top`/`bottom`) auf bis zu 500 IDs; jede ID wird einzeln in `succeeded`/`failed` gemeldet |
+| POST | `/api/queue/bulk` | Eine Aktion (`cancel`/`remove`/`retry`/`top`/`bottom`) auf bis zu 500 IDs; jede ID wird einzeln in `succeeded`/`failed` gemeldet. `top`/`bottom` behalten die Reihenfolge der ausgewählten Einträge untereinander bei. `retry` verhält sich wie der einzelne Neustart: nur fehlgeschlagene/abgebrochene/fertige Einträge, und nur deren fehlgeschlagene Episoden, sofern welche vermerkt sind |
 
 ### AutoSync
 
@@ -98,7 +101,8 @@ Alle internen Endpoints erfordern eine eingeloggte Session; POST/PUT/DELETE verl
 | GET/POST | `/api/autosync` | Jobs auflisten / anlegen *(Anlegen: Admin)*; Body u. a. `language`, `provider`, `custom_path_id`, `episode_filter` (JSON), `movie_custom_path_id` |
 | POST | `/api/autosync/site-search` | Titel zu Kandidaten-Serien auf AniWorld/serienstream.to auflösen (für „Zu Auto-Sync hinzufügen“ in der Bibliothek); Body `{title}`, liefert `results[]` mit `site`, `site_label`, `title`, `url`, `score` |
 | PUT/DELETE | `/api/autosync/<id>` | Ändern (auch `episode_filter`, `movie_custom_path_id`, `group_name`) / löschen *(Admin)* |
-| POST | `/api/autosync/<id>/sync`, `/api/autosync/sync-all` | Sofort synchronisieren |
+| POST | `/api/autosync/<id>/sync`, `/api/autosync/sync-all` | Sofort synchronisieren. Beide reihen den/die Job(s) für manuelle Syncs ein, die zu zweit gleichzeitig laufen. `/sync` antwortet mit `status: queued` oder `pending` (wartet bereits), 409 solange der Job läuft; `sync-all` liefert `started` (eingereiht) und `skipped` (läuft/wartet bereits) |
+| GET | `/api/autosync/running` | IDs der gerade laufenden Jobs (`running`) und der auf einen Platz für manuelle Syncs wartenden (`queued`) |
 | GET/POST | `/api/autosync/export`, `/api/autosync/import`, `/api/autosync/batch` | Sichern / Wiederherstellen / Mehrfach-Anlage. `batch`-Aktionen: `enable`, `disable`, `set_path`, `set_group` (+`group_name`), `remove_group`, `delete` |
 | POST | `/api/autosync/group/rename` | Gruppe umbenennen; Body `{old, new}` — setzt `group_name` aller eigenen Jobs (Admin: aller) von `old` auf `new` |
 
@@ -106,7 +110,7 @@ Alle internen Endpoints erfordern eine eingeloggte Session; POST/PUT/DELETE verl
 
 | Methode | Pfad | Beschreibung |
 |---|---|---|
-| GET | `/api/calendar` | Aggregierte Kalender-Events des Benutzers (AutoSync + optionale Seerr-/Mediathek-Überlagerungen). Liefert `events[]`, einen `watcher`-Statusblock (`active`, `is_scanning`, `last_sync`) und `meta` (`seerr_active`, `seerr_count`). Erfordert aktivierten Kalender + TMDB-Key. |
+| GET | `/api/calendar` | Aggregierte Kalender-Events des Benutzers (AutoSync + optionale Seerr-/Mediathek-Überlagerungen). Liefert `events[]`, einen `watcher`-Statusblock (`active`, `is_scanning`, `last_sync`) und `meta` (`seerr_active`, `seerr_count`). Erfordert aktivierten Kalender + TMDB-Key. Sendet ein `ETag`; eine wiederholte Anfrage mit `If-None-Match` bekommt `304`. |
 | GET | `/api/history` | Download-Verlauf; Query: `?search=`, `?status=all\|completed\|failed\|cancelled\|skipped`, `?source=all\|manual\|autosync\|seerr`, `?range=all\|1d\|7d\|30d`, `?limit=` (max 200), `?offset=`. Benutzer sehen eigene Einträge, Admins alle. Liefert `entries[]` + `total`. |
 | GET | `/api/history/<id>` | Einzelner Verlaufseintrag (403, wenn nicht eigener und kein Admin) |
 | GET | `/api/history/export` | Gefilterte Ansicht exportieren; `?format=csv\|json` plus dieselben Filter wie `/api/history` |
@@ -120,6 +124,7 @@ Alle internen Endpoints erfordern eine eingeloggte Session; POST/PUT/DELETE verl
 | Methode | Pfad | Beschreibung |
 |---|---|---|
 | GET/PUT | `/api/settings` | Allgemeine Einstellungen. Enthält `default_ui_toggles`: den Instanz-Standard für die acht Design-Schalter, eine Komma-Liste der `ui_*`-Keys, die eingeschaltet starten sollen (`ui_glow_effect`, `ui_header_color`, `ui_header_color_help`, `ui_skeleton_loader`, `ui_choose_border`, `ui_active_download_glow`, `ui_click_effect`, `ui_icon_move`). Gepflegt unter Einstellungen → Design → „Standard-Aussehen für neue Konten" → Erweiterte Einstellungen, an die Templates gereicht als `appearance_defaults.ui`. **Fehlend (null) ist nicht dasselbe wie leer**: null heißt, dass kein Admin das je konfiguriert hat, und behält den alten Fallback über `localStorage` pro Browser; ein leerer String heißt „ausdrücklich alles aus". |
+| GET | `/api/settings/client` | **Jedes angemeldete Konto**, nicht nur Admins: die schreibgeschützte Teilmenge, die die Seiten brauchen — `lang_separation`, `language_groups`, `sync_language`, die `sync_*`-Zeitplanfelder, `cineinfo` (Anzeige-Schalter; `tmdb_api_key` nur als Boolean), `crunchyroll` / `fernsehserien` (`enabled`, `show_providers`, `locale`) und `sources` (Reihenfolge, Bereiche, aktiviert). Keine Geheimnisse. Statt `/api/settings` verwenden, das normalen Konten mit 403 antwortet |
 | GET/PUT | `/api/settings/sso`, `/api/settings/cineinfo`, `/api/settings/mediaplayer`, `/api/settings/mediascan`, `/api/settings/seerr`, `/api/settings/crunchyroll`, `/api/settings/dns` | Teilbereiche |
 | GET/POST | `/api/settings/api-key`, `/api/settings/api-key/regenerate` | Externer API-Key |
 | GET/POST | `/api/encoding/settings`, `/api/encoding/detect-hw` | Encoding |
@@ -140,7 +145,7 @@ Basiert auf `web/crunchyroll_service.py` — ein thread-sicherer Client-Cache (6
 
 | Methode | Pfad | Beschreibung |
 |---|---|---|
-| GET | `/api/library` / `/api/library/status` / `/api/library/watcher` | Bestand & Scan-Status |
+| GET | `/api/library` / `/api/library/status` / `/api/library/watcher` | Bestand & Scan-Status. `/api/library/status?kind=video\|book\|comic` antwortet nur für die Speicherorte dieser Bibliothek — `{is_scanning, last_updated, watcher: {available, active, watched}}` — und ist das, was die Seiten während eines Scans abfragen; die vollständige `/api/library`-Liste holen sie erst wieder, wenn sich `last_updated` bewegt |
 | POST | `/api/library/refresh` *(Admin)*, `/api/library/delete` *(Admin)*, `/api/library/rename` *(Admin)*, `/api/library/move` *(Admin)*, `/api/library/media_info` | Verwaltung |
 | POST | `/api/stream/start` / `/api/stream/stop` | HLS-Transcode-Session starten/beenden (Bibliotheksdateien) |
 | GET | `/api/stream/<token>/index.m3u8`, `/api/stream/<token>/segNNN.ts`, `/api/stream/<token>/status` | HLS-Auslieferung |
@@ -148,7 +153,7 @@ Basiert auf `web/crunchyroll_service.py` — ein thread-sicherer Client-Cache (6
 | POST | `/api/stream/start-proxy` / `/api/stream/close-proxy` | **Passthrough-Proxy**-Session für die native Provider-HLS starten/beenden (kein FFmpeg); liefert `{token, playlist_url, hls}` |
 | GET | `/api/proxy/<token>/r/<b64url>` | Provider-Playlist (umgeschrieben) bzw. Segment/Key (durchgeleitet) proxen; leitet `Range` weiter. SSRF-geschützt (nur http/https, private/Loopback-Hosts blockiert) |
 | POST/GET | `/api/progress/save`, `/api/progress/get`, `/api/progress/bulk` | Abspielfortschritt (**pro Benutzer**) |
-| GET | `/api/downloaded-folders` | Die Ordnernamen der Mediathek, Grundlage der „Vorhanden"-Badges. Trägt zusätzlich `aliases`: eine `{loose_title_key: folder}`-Zuordnung aus `web/library_aliases.py`, damit der Browser auch einen Ordner erkennt, dessen Name mit dem Titel der Karte nichts gemeinsam hat. Leer, solange der Hintergrund-Resolver noch nicht aufgeholt hat (und ohne TMDB-Schlüssel immer leer) — der Client fällt dann auf den reinen Textvergleich zurück. |
+| GET | `/api/downloaded-folders` | Die Ordnernamen der Mediathek, Grundlage der „Vorhanden"-Badges. Trägt zusätzlich `aliases`: eine `{loose_title_key: folder}`-Zuordnung aus `web/library_aliases.py`, damit der Browser auch einen Ordner erkennt, dessen Name mit dem Titel der Karte nichts gemeinsam hat. Leer, solange der Hintergrund-Resolver noch nicht aufgeholt hat (und ohne TMDB-Schlüssel immer leer) — der Client fällt dann auf den reinen Textvergleich zurück. Eingeschränkte Konten bekommen nur die Aliase der Ordner, die sie sehen dürfen. Sendet ein `ETag` (`304` bei `If-None-Match`). |
 
 ### Syncplay & Web-Konsole
 
@@ -166,8 +171,11 @@ Basiert auf `web/crunchyroll_service.py` — ein thread-sicherer Client-Cache (6
 |---|---|---|
 | GET | `/api/captcha/<queue_id>/screenshot` / `status`; POST `/api/captcha/<queue_id>/click` | Interaktive Captcha-Lösung |
 | GET/POST | `/api/notif/settings`, `/api/notif/user-settings`, `/api/notif/admin-settings`, `/api/notif/test` | Benachrichtigungen |
-| GET | `/api/seerr/requests`; POST `…/approve`, `…/decline`, `…/hide` | Seerr-Anfragen |
-| GET/POST | `/api/update-check` | Update-Prüfung |
+| GET | `/api/seerr/requests`; POST `…/approve`, `…/decline`, `…/hide` | Seerr-Anfragen. `&badge=1` (Badge in der Seitenleiste) akzeptiert eine bis zu 90 s alte Liste statt 8 s |
+| GET | `/api/devinfos/status?posts=0` | Nur die Anzahl ungelesener Dev-Info-Beiträge (`{count}`) für das Badge in der Seitenleiste — ohne jeden Beitrag zu rendern |
+| GET/POST | `/api/update-check` | Update-Prüfung. `{"force": true}` gilt nur für Admins und höchstens einmal pro Minute (GitHub erlaubt 60 Aufrufe ohne Anmeldung pro Stunde) |
+| POST | `/api/veev/check` | Ob eine bei VeeV gehostete Episode gerade abspielbar ist: `{available}` und, wenn nicht, ein `reason` (`missing_url`, `resolve_failed`, `check_failed`, `unavailable`, `busy`) neben dem deutschen `error`-Text. Höchstens zwei Prüfungen laufen gleichzeitig (`busy` = 429); ein Ergebnis wird pro Episode 10 Minuten gemerkt, und eine zweite Anfrage zu einer Episode, die gerade geprüft wird, wartet auf diese Prüfung |
+| GET | `/api/tmdb/details?id=<Zahl>&type=tv\|movie` | TMDB-Details für das Detail-Modal; `id` muss eine positive Zahl sein (sonst 400). Wird eine Stunde gecacht |
 | GET/POST/DELETE | `/api/favourites` | Favoriten |
 | GET/POST | `/api/user/preferences` | Aussehen pro Konto (`theme_pack`, `theme_mode`, `accent` sowie die acht `ui_*`-Design-Schalter) und Layout-Zustand pro Konto wie `home_tab` (`""`/`dash`/`disc` — welcher der beiden Startseiten-Tabs zuletzt offen war) — Keys serverseitig per Whitelist in `web/db/ui_prefs.py`, für Module über `db.register_ui_pref_key()` erweiterbar. Die Schalter kaskadieren jetzt über drei Ebenen wie Theme und Akzentfarbe: Konto (`user_ui_prefs` `ui_*`) → Instanz-Standard (`default_ui_toggles`) → `localStorage`-Spiegel |
 | GET | `/api/themes`; PUT `/api/themes/active` *(Admin)* | Installierte Theme-Packs / Instanz-Standard |

@@ -137,6 +137,16 @@ Each setting key is written on its own — `set_setting` is a single-key upsert,
 so saving one value can never clear another. There is deliberately no bulk
 "write all my settings" call.
 
+Writing the value that is already stored is a no-op: nothing is written and no
+change listener runs. `on_settings_changed(app, keys)` therefore fires only for
+real changes, once per burst of writes (everything one save writes arrives
+together in `keys`), and your background worker is restarted once for that
+burst. Keys starting with `module:<MODULE_ID>:__` are the core's own bookkeeping
+(e.g. the installed version) and never fire the hook. A worker that stores its
+own progress via `set_setting` under its namespace still restarts itself on
+every change — keep such state in `registry.module_data_dir()` instead, or
+register the worker with `restart_on_settings=False`.
+
 ## Subtitle sources (`register_subtitle_source`)
 
 The download path collects subtitles in three passes: yt-dlp's own renditions,
@@ -311,7 +321,23 @@ Reuse the existing design vocabulary rather than shipping your own CSS:
   anything that goes into HTML — it is quote-safe, so it covers attributes too
   — and `window.mfSafeUrl()` for `href`/`src`. Do not write your own escaper.
 - **Polling** (`mf_poll.js`): `window.mfPoll(fn, ms)` instead of
-  `setInterval`, so your timer pauses while the tab is hidden.
+  `setInterval`, so your timer pauses while the tab is hidden. When the tab
+  becomes visible again, a poll fires right away only if its last run is at
+  least one interval old.
+- **Heavy libraries on demand** (`base.html`): hls.js, pdf.js and epub.js
+  (with JSZip) are no longer loaded on every page. Call
+  `window.mfLoadLib("hls" | "pdf" | "epub")` — it returns a Promise that
+  resolves once the library is available (immediately if it already is) — and
+  use `Hls`, `pdfjsLib` or `ePub` afterwards.
+- **Settings for every account**: `GET /api/settings/client` returns the
+  read-only subset of the settings the pages need (language separation and
+  groups, sync schedule, CineInfo display flags, Crunchyroll/Fernsehserien,
+  source layout) to any logged-in account. `/api/settings` answers 403 for
+  normal accounts, so a module page must not read it.
+- **Request size**: bodies over 16 MB are refused with `413` before they are
+  read. A module endpoint under `/api/` that needs more can raise the limit for
+  its own request with `request.max_content_length = <bytes>` before it reads
+  the body.
 - **The shared series/detail modal** (`templates/shared_modals.html`): a plain
   `{% include "shared_modals.html" %}` in your own template is enough — the
   Language and Hoster `<option>`s it needs (`lang_labels`, `sto_lang_labels`,
@@ -319,7 +345,14 @@ Reuse the existing design vocabulary rather than shipping your own CSS:
   kwargs and no route change. It used to be four routes that passed them and
   everybody else that did not, which rendered two empty dropdowns with no error
   anywhere. `supported_providers` is read per request, so a hoster your module
-  adds through `register_hoster()` shows up without a restart.
+  adds through `register_hoster()` shows up without a restart — in the Settings
+  and Auto-Sync hoster selects too. For selects you build in JS,
+  `window.MF_PROVIDERS` holds the same list, and
+  `window.mfSelectValue(select, value)` selects a stored value and adds the
+  option when the list lacks it (a switched-off hoster), so a later save never
+  sends an empty value. Disabling, uninstalling or live-upgrading the module
+  removes the hoster's name, host patterns and headers again, so its next
+  `register(app)` can register it anew without a restart.
 
 ## Translations
 
